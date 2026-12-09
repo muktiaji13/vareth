@@ -1,19 +1,424 @@
+class_name MainGame
 extends Node3D
-## Boot scene for the prototype: arena + player + HUD + enemy encounter.
-## A real boot flow (menu, loading, save select) comes later.
+## Phase 4 vertical slice coordinator: manages zone loading (Eldoria <-> Sunken Vault),
+## Player, Inventory, Quests, WorldState, Dialogue, Boss/Encounters, Save/Load, HUD & Menus.
 
-@onready var _player: PlayerController = $Player
-@onready var _hud: Hud = $HUD
-@onready var _encounter: Encounter = $Encounter
+signal zone_loaded(zone_id: StringName)
+
+const ZONE_SCENES: Dictionary = {
+	&"eldoria": "res://scenes/regions/eldoria.tscn",
+	&"eldoria_vault": "res://scenes/dungeon/eldoria_vault.tscn",
+}
+const LOOT_PICKUP_PATH := "res://scenes/interactables/loot_pickup.tscn"
+const SFX_PICKUP := "res://assets/audio/sfx/pickup.wav"
+const SFX_CHEST := "res://assets/audio/sfx/chest_open.wav"
+const SFX_POTION := "res://assets/audio/sfx/potion.wav"
+const SFX_QUEST := "res://assets/audio/sfx/quest_update.wav"
+
+## Configurable paths so headless tests never touch the player's real user:// saves.
+var save_path := SaveSystem.MANUAL_SLOT_PATH
+var autosave_path := SaveSystem.AUTOSAVE_PATH
+var autosave_enabled := true
+
+var current_zone_id: StringName = &"eldoria"
+var checkpoint_zone_id: StringName = &"eldoria"
+var checkpoint_position := Vector3(0, 0.05, 8)
+var _current_zone: Node3D
+var _active_boss: BossController
+var _ui_audio: AudioStreamPlayer
+
+@onready var zone_container: Node3D = $ZoneContainer
+@onready var player: PlayerController = $Player
+@onready var hud: Hud = $HUD
+@onready var encounter: Encounter = $Encounter
+@onready var world_state: WorldState = $WorldState
+@onready var inventory: InventorySystem = $InventorySystem
+@onready var quests: QuestSystem = $QuestSystem
+@onready var menus: GameMenus = $GameMenus
 
 
 func _ready() -> void:
-	var spawns := get_tree().get_nodes_in_group(&"player_spawn")
-	if spawns.is_empty():
-		push_warning("Main: no node in group 'player_spawn'; player stays at its scene position")
+	_ui_audio = AudioStreamPlayer.new()
+	_ui_audio.name = &"UiAudio"
+	_ui_audio.bus = &"SFX"
+	_ui_audio.max_polyphony = 4
+	add_child(_ui_audio)
+
+	inventory.load_default_items()
+	quests.load_default_quests()
+	player.inventory = inventory
+
+	hud.bind_player(player)
+	hud.bind_session(inventory, quests)
+	menus.setup(hud, inventory, quests, player, _has_any_save)
+	menus.save_requested.connect(_on_manual_save_requested)
+	menus.load_requested.connect(_on_manual_load_requested)
+	menus.quit_requested.connect(func() -> void: get_tree().quit())
+	menus.toast_requested.connect(hud.show_message)
+
+	inventory.changed.connect(_on_inventory_changed)
+	quests.quest_started.connect(_on_quest_started)
+	quests.quest_updated.connect(_on_quest_updated)
+	quests.quest_completed.connect(_on_quest_completed)
+
+	encounter.setup(player)
+	encounter.enemy_died.connect(_on_enemy_died)
+	encounter.cleared.connect(_on_encounter_cleared)
+	player.revived.connect(_on_player_revived)
+
+	load_zone(&"eldoria", &"default", false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if menus.is_any_open() or player.is_dead():
+		return
+	if event.is_action_pressed(&"quick_heal"):
+		_use_quick_potion(&"health_potion", "Health Potion")
+	elif event.is_action_pressed(&"quick_mana"):
+		_use_quick_potion(&"mana_potion", "Mana Potion")
+
+
+func load_zone(zone_id: StringName, spawn_name: StringName = &"default", do_autosave: bool = false,
+		explicit_position: Variant = null, explicit_yaw: Variant = null) -> bool:
+	var scene_path := String(ZONE_SCENES.get(zone_id, ""))
+	if scene_path.is_empty():
+		push_error("MainGame: unknown zone_id '%s'" % zone_id)
+		return false
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_error("MainGame: failed to load zone scene " + scene_path)
+		return false
+
+	# Clean up previous zone, enemies, projectiles, and boss bar.
+	player.spell_caster.clear_active_projectiles()
+	encounter.clear_enemies()
+	hud.unbind_boss()
+	_active_boss = null
+	if _current_zone != null and is_instance_valid(_current_zone):
+		zone_container.remove_child(_current_zone)
+		_current_zone.queue_free()
+		_current_zone = null
+
+	current_zone_id = zone_id
+	_current_zone = packed.instantiate() as Node3D
+	zone_container.add_child(_current_zone)
+	_wire_zone(_current_zone)
+
+	var spawn_xform := _resolve_spawn(_current_zone, spawn_name)
+	if explicit_position is Vector3:
+		spawn_xform = Transform3D(Basis.IDENTITY, explicit_position as Vector3)
+	player.set_spawn(spawn_xform)
+	if explicit_yaw is float:
+		player.camera_rig.yaw = float(explicit_yaw)
+		player.camera_rig.snap_to_target()
+	checkpoint_zone_id = zone_id
+	checkpoint_position = spawn_xform.origin
+
+	encounter.zone_root = _current_zone
+	encounter.start()
+	quests.notify_zone_entered(zone_id)
+	_refresh_npc_markers()
+	zone_loaded.emit(zone_id)
+	if do_autosave and autosave_enabled:
+		save_game(autosave_path)
+	return true
+
+
+func capture_save_data() -> Dictionary:
+	return {
+		"version": SaveSystem.SAVE_VERSION,
+		"zone_id": String(current_zone_id),
+		"player": {
+			"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
+			"yaw": player.camera_rig.yaw,
+			"hp": player.health.current,
+			"mana": player.mana.current,
+		},
+		"checkpoint": {
+			"zone_id": String(checkpoint_zone_id),
+			"pos": [checkpoint_position.x, checkpoint_position.y, checkpoint_position.z],
+		},
+		"inventory": inventory.to_dict(),
+		"quests": quests.to_dict(),
+		"world_flags": world_state.to_dict(),
+	}
+
+
+func save_game(path: String = "") -> Error:
+	var target := save_path if path.is_empty() else path
+	return SaveSystem.save_atomic(target, capture_save_data())
+
+
+func load_game(path: String = "") -> bool:
+	var target := path
+	if target.is_empty():
+		target = save_path if SaveSystem.has_save(save_path) else autosave_path
+	var result := SaveSystem.load_validated(target)
+	if not bool(result.get("ok", false)):
+		return false
+	apply_save_data(result["data"] as Dictionary)
+	return true
+
+
+func apply_save_data(data: Dictionary) -> void:
+	world_state.from_dict(data["world_flags"] as Dictionary)
+	inventory.from_dict(data["inventory"] as Dictionary)
+	quests.from_dict(data["quests"] as Dictionary)
+	var p: Dictionary = data["player"]
+	var pos_arr: Array = p["pos"]
+	var pos := Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+	var yaw := float(p.get("yaw", 0.0))
+	var target_zone := StringName(String(data["zone_id"]))
+	load_zone(target_zone, &"default", false, pos, yaw)
+	var saved_hp := clampf(float(p["hp"]), 1.0, player.health.max_health)
+	player.health.current = saved_hp
+	player.health.changed.emit(player.health.current, player.health.max_health)
+	var saved_mana := clampf(float(p["mana"]), 0.0, player.mana.max_mana)
+	player.mana.current = saved_mana
+	player.mana.changed.emit(player.mana.current, player.mana.max_mana)
+	if data.has("checkpoint") and data["checkpoint"] is Dictionary:
+		var cp: Dictionary = data["checkpoint"]
+		checkpoint_zone_id = StringName(String(cp.get("zone_id", String(target_zone))))
+		var cp_pos = cp.get("pos", pos_arr)
+		if cp_pos is Array and (cp_pos as Array).size() == 3:
+			checkpoint_position = Vector3(float(cp_pos[0]), float(cp_pos[1]), float(cp_pos[2]))
+	quests.sync_inventory(inventory)
+	_refresh_npc_markers()
+
+
+# --- Zone wiring ------------------------------------------------------------
+
+func _wire_zone(zone: Node3D) -> void:
+	for node in _all_descendants(zone):
+		if node is BurnableBarrier:
+			var barrier := node as BurnableBarrier
+			barrier.apply_world_state(world_state)
+			if not barrier.is_queued_for_deletion() and not barrier.world_flag.is_empty():
+				barrier.burned.connect(_on_barrier_burned.bind(barrier.world_flag))
+		elif node is LootPickup:
+			var pickup := node as LootPickup
+			pickup.apply_world_state(world_state)
+			if not pickup.is_queued_for_deletion():
+				pickup.collected.connect(_on_loot_collected)
+		elif node is LootChest:
+			var chest := node as LootChest
+			chest.apply_world_state(world_state)
+			chest.opened.connect(_on_chest_opened)
+		elif node is Waystone:
+			var waystone := node as Waystone
+			waystone.rested.connect(_on_waystone_rested)
+		elif node is ZonePortal:
+			var portal := node as ZonePortal
+			portal.apply_world_state(world_state)
+			portal.portal_entered.connect(_on_portal_entered)
+		elif node is NpcInteractable:
+			var npc := node as NpcInteractable
+			npc.dialogue_requested.connect(_on_npc_dialogue_requested)
+		elif node is BossController:
+			var boss := node as BossController
+			boss.apply_world_state(world_state)
+			if not boss.is_queued_for_deletion():
+				_active_boss = boss
+				boss.engaged.connect(_on_boss_engaged)
+				boss.defeated.connect(_on_boss_defeated)
+
+
+func _resolve_spawn(zone: Node3D, spawn_name: StringName) -> Transform3D:
+	var named := zone.get_node_or_null("Spawn_" + String(spawn_name)) as Node3D
+	if named != null:
+		return named.global_transform
+	for node in get_tree().get_nodes_in_group(&"player_spawn"):
+		if zone.is_ancestor_of(node):
+			return (node as Node3D).global_transform
+	return Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0))
+
+
+func _refresh_npc_markers() -> void:
+	if _current_zone == null or not is_instance_valid(_current_zone):
+		return
+	for node in _all_descendants(_current_zone):
+		if node is NpcInteractable:
+			var npc := node as NpcInteractable
+			npc.set_marker(quests.get_npc_marker(npc.npc_id))
+
+
+func _refresh_zone_portals() -> void:
+	if _current_zone == null or not is_instance_valid(_current_zone):
+		return
+	for node in _all_descendants(_current_zone):
+		if node is ZonePortal:
+			(node as ZonePortal).apply_world_state(world_state)
+
+
+# --- Gameplay event handlers ------------------------------------------------
+
+func _on_barrier_burned(flag: String) -> void:
+	world_state.set_flag(flag, true)
+
+
+func _on_loot_collected(item_id: StringName, count: int, flag: String) -> void:
+	if not flag.is_empty():
+		world_state.set_flag(flag, true)
+	var added := inventory.add_item(item_id, count)
+	_play_sfx(SFX_PICKUP)
+	if added > 0:
+		var def := inventory.get_definition(item_id)
+		var label := def.display_name if def != null else String(item_id)
+		hud.show_message("Collected %s x%d" % [label, added])
+
+
+func _on_chest_opened(contents: Dictionary, flag: String) -> void:
+	if not flag.is_empty():
+		world_state.set_flag(flag, true)
+	for raw_id in contents.keys():
+		inventory.add_item(StringName(String(raw_id)), int(contents[raw_id]))
+	_play_sfx(SFX_CHEST)
+	if autosave_enabled:
+		save_game(autosave_path)
+
+
+func _on_waystone_rested(waystone: Waystone) -> void:
+	player.health.heal(player.health.max_health)
+	player.mana.refill()
+	var rest_pos := waystone.global_position + Vector3(0, 0.05, 1.8)
+	player.spawn_transform = Transform3D(Basis.IDENTITY, rest_pos)
+	checkpoint_zone_id = current_zone_id
+	checkpoint_position = rest_pos
+	_play_sfx(SFX_QUEST)
+	if autosave_enabled:
+		save_game(autosave_path)
+
+
+func _on_portal_entered(target_zone_id: StringName, target_spawn_name: StringName) -> void:
+	load_zone(target_zone_id, target_spawn_name, true)
+	hud.show_message("Entered " + ("Sunken Vault" if target_zone_id == &"eldoria_vault" else "Eldoria"))
+
+
+func _on_npc_dialogue_requested(npc: NpcInteractable) -> void:
+	var runner := DialogueRunner.new()
+	if not runner.load_dialogue(npc.dialogue_path):
+		return
+	runner.bind_context(world_state, quests, inventory)
+	menus.open_dialogue(runner)
+
+
+func _on_enemy_died(enemy: EnemyController) -> void:
+	quests.notify_enemy_killed(enemy.enemy_id)
+	if enemy.drop_item_id == &"" or enemy.drop_count <= 0 or _current_zone == null:
+		return
+	var pickup_scene := load(LOOT_PICKUP_PATH) as PackedScene
+	if pickup_scene == null:
+		return
+	var pickup := pickup_scene.instantiate() as LootPickup
+	pickup.item_id = enemy.drop_item_id
+	pickup.count = enemy.drop_count
+	var def := inventory.get_definition(enemy.drop_item_id)
+	if def != null:
+		pickup.prompt_text = "Pick up " + def.display_name
+		pickup.tint = def.icon_color
+	pickup.position = _current_zone.to_local(enemy.global_position + Vector3(0, 0.05, 0))
+	_current_zone.add_child(pickup)
+	pickup.collected.connect(_on_loot_collected)
+
+
+func _on_encounter_cleared() -> void:
+	if current_zone_id == &"eldoria":
+		hud.show_message("Whispering Woods cleared of beasts.")
+
+
+func _on_boss_engaged(boss: BossController) -> void:
+	hud.bind_boss(boss)
+
+
+func _on_boss_defeated(boss: BossController) -> void:
+	if not boss.definition.world_flag.is_empty():
+		world_state.set_flag(boss.definition.world_flag, true)
+	quests.notify_boss_defeated(boss.get_boss_id())
+	_refresh_zone_portals()
+	_refresh_npc_markers()
+	_play_sfx(SFX_QUEST)
+	hud.show_message("The Fractured Warden defeated! Claim the Relic Chest or take the Return Portal.")
+	if autosave_enabled:
+		save_game(autosave_path)
+
+
+func _on_player_revived() -> void:
+	hud.unbind_boss()
+	if _active_boss != null and is_instance_valid(_active_boss) and not _active_boss.health.is_dead():
+		_active_boss.reset_boss()
+
+
+func _on_inventory_changed() -> void:
+	quests.sync_inventory(inventory)
+	_refresh_npc_markers()
+
+
+func _on_quest_started(quest: QuestDefinition) -> void:
+	_play_sfx(SFX_QUEST)
+	hud.show_message("Quest Accepted: " + quest.title)
+	_refresh_npc_markers()
+	if autosave_enabled:
+		save_game(autosave_path)
+
+
+func _on_quest_updated(quest: QuestDefinition) -> void:
+	hud.show_message("Quest Updated: " + quests.get_current_objective_text(quest.id))
+	_refresh_npc_markers()
+
+
+func _on_quest_completed(quest: QuestDefinition) -> void:
+	_play_sfx(SFX_QUEST)
+	hud.show_message("Quest Completed: " + quest.title)
+	_refresh_npc_markers()
+	if autosave_enabled:
+		save_game(autosave_path)
+
+
+func _use_quick_potion(item_id: StringName, fallback_name: String) -> void:
+	if not inventory.has_item(item_id):
+		hud.show_message("No %s left" % fallback_name)
+		return
+	if inventory.use_item(item_id, player):
+		_play_sfx(SFX_POTION)
+		hud.show_message("Used " + fallback_name)
 	else:
-		_player.set_spawn((spawns[0] as Node3D).global_transform)
-	_hud.bind_player(_player)
-	_encounter.setup(_player)
-	_encounter.cleared.connect(func() -> void: _hud.show_message("All enemies defeated."))
-	_encounter.start()
+		hud.show_message("Already full")
+
+
+func _on_manual_save_requested() -> void:
+	var err := save_game(save_path)
+	if err == OK:
+		menus.pause_menu.set_status("Game saved.")
+		hud.show_message("Game saved.")
+	else:
+		menus.pause_menu.set_status("Save failed: " + error_string(err))
+
+
+func _on_manual_load_requested() -> void:
+	if load_game(save_path if SaveSystem.has_save(save_path) else autosave_path):
+		menus.close_all()
+		hud.show_message("Save loaded.")
+	else:
+		menus.pause_menu.set_status("No valid save found.")
+
+
+func _has_any_save() -> bool:
+	return SaveSystem.has_save(save_path) or SaveSystem.has_save(autosave_path)
+
+
+func _play_sfx(path: String) -> void:
+	if _ui_audio == null:
+		return
+	var stream := load(path) as AudioStream
+	if stream != null:
+		_ui_audio.stream = stream
+		_ui_audio.pitch_scale = randf_range(0.97, 1.03)
+		_ui_audio.play()
+
+
+func _all_descendants(node: Node) -> Array[Node]:
+	var result: Array[Node] = []
+	for child in node.get_children():
+		result.append(child)
+		result.append_array(_all_descendants(child))
+	return result

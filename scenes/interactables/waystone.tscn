@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/waystone.gd" id="1_way"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_int"]
+radius = 2.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stone"]
+size = Vector3(0.9, 2.2, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+size = Vector3(1.4, 0.3, 1.4)
+
+[sub_resource type="PrismMesh" id="PrismMesh_obelisk"]
+size = Vector3(0.8, 2.2, 0.8)
+
+[sub_resource type="SphereMesh" id="SphereMesh_orb"]
+radius = 0.24
+height = 0.48
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.36, 0.39, 0.46, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rune"]
+albedo_color = Color(0.45, 0.82, 1, 1)
+emission_enabled = true
+emission = Color(0.38, 0.76, 1, 1)
+emission_energy_multiplier = 2.2
+
+[node name="Waystone" type="Area3D"]
+script = ExtResource("1_way")
+prompt_text = "Rest & Save at Waystone"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_int")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_stone")
+
+[node name="Plinth" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("BoxMesh_plinth")
+material_override = SubResource("StandardMaterial3D_stone")
+
+[node name="Obelisk" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+mesh = SubResource("PrismMesh_obelisk")
+material_override = SubResource("StandardMaterial3D_stone")
+
+[node name="Orb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+mesh = SubResource("SphereMesh_orb")
+material_override = SubResource("StandardMaterial3D_rune")

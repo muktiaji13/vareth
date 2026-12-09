@@ -1,27 +1,37 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/core/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://scenes/world/test_arena.tscn" id="2_arena"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
-[ext_resource type="Script" path="res://scripts/combat/encounter.gd" id="5_enc"]
-[ext_resource type="Script" path="res://scripts/core/pause_controller.gd" id="7_pause"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/corrupted_beast.tscn" id="6_beast"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/combat/encounter.gd" id="4_enc"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/corrupted_beast.tscn" id="5_beast"]
+[ext_resource type="Script" path="res://scripts/world/world_state.gd" id="6_ws"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory_system.gd" id="7_inv"]
+[ext_resource type="Script" path="res://scripts/quests/quest_system.gd" id="8_quest"]
+[ext_resource type="Script" path="res://scripts/ui/game_menus.gd" id="9_menus"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
-[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+[node name="ZoneContainer" type="Node3D" parent="."]
 
-[node name="Player" parent="." instance=ExtResource("3_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 8)
 
-[node name="HUD" parent="." instance=ExtResource("4_hud")]
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
 
 [node name="Encounter" type="Node" parent="."]
-script = ExtResource("5_enc")
-enemy_scene = ExtResource("6_beast")
+script = ExtResource("4_enc")
+enemy_scene = ExtResource("5_beast")
 
-[node name="PauseController" type="Node" parent="." node_paths=PackedStringArray("hud")]
-script = ExtResource("7_pause")
-hud = NodePath("../HUD")
+[node name="WorldState" type="Node" parent="."]
+script = ExtResource("6_ws")
+
+[node name="InventorySystem" type="Node" parent="."]
+script = ExtResource("7_inv")
+
+[node name="QuestSystem" type="Node" parent="."]
+script = ExtResource("8_quest")
+
+[node name="GameMenus" type="CanvasLayer" parent="."]
+script = ExtResource("9_menus")

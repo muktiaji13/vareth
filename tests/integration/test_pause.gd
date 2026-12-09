@@ -27,10 +27,11 @@ func test_pause_freezes_the_game_and_resume_restores_it() -> void:
 	tree.root.add_child(main)
 	await ticks(60)
 	var player := main.get_node("Player") as PlayerController
+	var start_z := player.global_position.z
 	player_input.move_vector = Vector2(0, -1)
 	await ticks(20)
 	var z_before := player.global_position.z
-	check(z_before < -1.0, "player is walking")
+	check(z_before < start_z - 1.0, "player is walking")
 
 	_press_pause()
 	await ticks(5)

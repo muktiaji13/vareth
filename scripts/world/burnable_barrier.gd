@@ -9,6 +9,8 @@ signal burned
 @export var required_element: StringName = &"flame"
 @export_range(0.2, 6.0, 0.1) var burn_time := 1.2
 @export_range(0.0, 8.0, 0.1) var peak_glow := 3.5
+## Optional WorldState flag set when burned; if already true on load, the barrier removes itself.
+@export var world_flag := ""
 
 var is_burning := false
 var is_burned := false
@@ -52,3 +54,11 @@ func _physics_process(delta: float) -> void:
 
 func _mesh_height() -> float:
 	return _mesh.get_aabb().size.y
+
+
+func apply_world_state(world_state: WorldState) -> void:
+	if world_state == null or world_flag.is_empty():
+		return
+	if world_state.has_flag(world_flag):
+		is_burned = true
+		queue_free()

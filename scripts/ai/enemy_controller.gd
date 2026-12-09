@@ -13,6 +13,10 @@ signal died(enemy: EnemyController)
 @export var ai_enabled := true
 ## Hit flash and windup glow (the body's emission). Off = "reduce flashing" accessibility option.
 @export var flash_enabled := true
+## Stable archetype ID for quests and loot drops.
+@export var enemy_id: StringName = &"corrupted_beast"
+@export var drop_item_id: StringName = &"corrupted_fang"
+@export_range(0, 10, 1) var drop_count := 1
 
 var display_name := "Enemy"
 var home_position := Vector3.ZERO

@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/zone_portal.gd" id="1_portal"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_int"]
+size = Vector3(3.4, 3.0, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+size = Vector3(0.65, 3.8, 0.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
+size = Vector3(4.2, 0.7, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_glow"]
+size = Vector3(2.8, 3.3, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_arch"]
+albedo_color = Color(0.32, 0.34, 0.4, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+transparency = 1
+albedo_color = Color(0.45, 0.3, 0.9, 0.45)
+emission_enabled = true
+emission = Color(0.55, 0.35, 1, 1)
+emission_energy_multiplier = 2.0
+
+[node name="ZonePortal" type="Area3D"]
+script = ExtResource("1_portal")
+prompt_text = "Enter Portal"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_int")
+
+[node name="LeftPillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.9, 0)
+mesh = SubResource("BoxMesh_pillar")
+material_override = SubResource("StandardMaterial3D_arch")
+
+[node name="RightPillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.9, 0)
+mesh = SubResource("BoxMesh_pillar")
+material_override = SubResource("StandardMaterial3D_arch")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.95, 0)
+mesh = SubResource("BoxMesh_lintel")
+material_override = SubResource("StandardMaterial3D_arch")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+mesh = SubResource("BoxMesh_glow")
+material_override = SubResource("StandardMaterial3D_glow")

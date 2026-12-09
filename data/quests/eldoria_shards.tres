@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Obj_enter"]
+script = ExtResource("2_obj")
+id = &"enter_vault"
+description = "Enter the Sunken Vault north of Whispering Woods"
+kind = 0
+target_id = &"eldoria_vault"
+required_count = 1
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Obj_warden"]
+script = ExtResource("2_obj")
+id = &"defeat_warden"
+description = "Defeat The Fractured Warden inside the Sunken Vault"
+kind = 3
+target_id = &"fractured_warden"
+required_count = 1
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Obj_return"]
+script = ExtResource("2_obj")
+id = &"return_rowan"
+description = "Return to Elder Rowan in Eldoria Village"
+kind = 4
+target_id = &"elder_rowan"
+required_count = 1
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_quest")
+id = &"eldoria_shards"
+title = "The Fractured Vault"
+description = "Corrupted beasts have poured out of the northern woods since the Sunken Vault unsealed. Enter the Vault, defeat The Fractured Warden, and report back to Elder Rowan."
+is_main = true
+giver_npc_id = &"elder_rowan"
+turn_in_npc_id = &"elder_rowan"
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_enter"), SubResource("Obj_warden"), SubResource("Obj_return")])
+reward_items = {
+"health_potion": 2,
+"mana_potion": 2,
+"warden_blade": 1
+}

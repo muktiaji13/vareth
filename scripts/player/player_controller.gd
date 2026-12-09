@@ -30,6 +30,7 @@ var spawn_transform := Transform3D.IDENTITY
 var dodge_cooldown_left := 0.0
 ## States that must control facing themselves (attacks, dodge) set this.
 var facing_locked := false
+var inventory: InventorySystem
 var _hit_invulnerability_left := 0.0
 
 ## True after a teleport until the next move_and_slide: is_on_floor() describes the old position.
@@ -178,6 +179,10 @@ func is_dead() -> bool:
 
 func can_dodge() -> bool:
 	return dodge_cooldown_left <= 0.0
+
+
+func get_melee_bonus_damage() -> float:
+	return inventory.get_attack_bonus() if inventory != null else 0.0
 
 
 ## Starts a buffered dodge, heavy or light attack if one is pending. Returns true if it did.

@@ -8,10 +8,14 @@ const DEBUG_REFRESH_SECONDS := 0.25
 const TARGET_BAR_SECONDS := 4.0
 
 var _player: PlayerController
+var _inventory: InventorySystem
+var _quests: QuestSystem
+var _boss: BossController
 var _message_time_left := 0.0
 var _debug_accumulator := 0.0
 var _target_health: Health
 var _target_time_left := 0.0
+var _modal_open := false
 
 @onready var _prompt_label: Label = $PromptLabel
 @onready var _message_label: Label = $MessageLabel
@@ -26,6 +30,12 @@ var _target_time_left := 0.0
 @onready var _mana_label: Label = $ManaBar/ManaLabel
 @onready var _spell_bar: HBoxContainer = $SpellBar
 @onready var _crosshair: Control = $Crosshair
+@onready var _boss_bar: ProgressBar = $BossBar
+@onready var _boss_label: Label = $BossBar/BossLabel
+@onready var _boss_status_label: Label = $BossStatusLabel
+@onready var _quest_tracker: PanelContainer = $QuestTracker
+@onready var _quest_tracker_label: Label = $QuestTracker/QuestTrackerLabel
+@onready var _quick_bar_label: Label = $QuickBarLabel
 
 var _slot_widgets: Array[SpellSlotWidget] = []
 
@@ -37,7 +47,55 @@ func _ready() -> void:
 	_target_bar.visible = false
 	_death_label.visible = false
 	_pause_label.visible = false
+	_boss_bar.visible = false
+	_boss_status_label.visible = false
+	_quest_tracker.visible = false
 	_update_crosshair()
+
+
+func bind_session(inventory: InventorySystem, quests: QuestSystem) -> void:
+	if _inventory != null and is_instance_valid(_inventory) and _inventory.changed.is_connected(_refresh_quick_bar):
+		_inventory.changed.disconnect(_refresh_quick_bar)
+	if _quests != null and is_instance_valid(_quests) and _quests.changed.is_connected(_refresh_quest_tracker):
+		_quests.changed.disconnect(_refresh_quest_tracker)
+	_inventory = inventory
+	_quests = quests
+	if _inventory != null:
+		_inventory.changed.connect(_refresh_quick_bar)
+		_refresh_quick_bar()
+	if _quests != null:
+		_quests.changed.connect(_refresh_quest_tracker)
+		_refresh_quest_tracker()
+
+
+func bind_boss(boss: BossController) -> void:
+	unbind_boss()
+	if boss == null or not is_instance_valid(boss):
+		return
+	_boss = boss
+	_hide_target()
+	_boss.health.changed.connect(_on_boss_health_changed)
+	_boss.phase_changed.connect(_on_boss_phase_changed)
+	_boss.shield_changed.connect(_on_boss_shield_changed)
+	_boss.defeated.connect(_on_boss_defeated)
+	_boss_bar.visible = true
+	_on_boss_health_changed(_boss.health.current, _boss.health.max_health)
+	_on_boss_shield_changed(_boss.crystal_shield_active)
+
+
+func unbind_boss() -> void:
+	if _boss != null and is_instance_valid(_boss):
+		if _boss.health.changed.is_connected(_on_boss_health_changed):
+			_boss.health.changed.disconnect(_on_boss_health_changed)
+		if _boss.phase_changed.is_connected(_on_boss_phase_changed):
+			_boss.phase_changed.disconnect(_on_boss_phase_changed)
+		if _boss.shield_changed.is_connected(_on_boss_shield_changed):
+			_boss.shield_changed.disconnect(_on_boss_shield_changed)
+		if _boss.defeated.is_connected(_on_boss_defeated):
+			_boss.defeated.disconnect(_on_boss_defeated)
+	_boss = null
+	_boss_bar.visible = false
+	_boss_status_label.visible = false
 
 
 func bind_player(player: PlayerController) -> void:
@@ -108,6 +166,13 @@ func show_pause(paused: bool) -> void:
 	_update_crosshair()
 
 
+func set_modal_open(open: bool) -> void:
+	_modal_open = open
+	if open:
+		_prompt_label.visible = false
+	_update_crosshair()
+
+
 func refresh_key_labels() -> void:
 	for slot in mini(_slot_widgets.size(), PlayerInput.SPELL_ACTIONS.size()):
 		_slot_widgets[slot].set_key_text(get_action_label(PlayerInput.SPELL_ACTIONS[slot]))
@@ -174,10 +239,12 @@ func _on_player_revived() -> void:
 
 
 func _update_crosshair() -> void:
-	_crosshair.visible = not _death_label.visible and not _pause_label.visible
+	_crosshair.visible = not _death_label.visible and not _pause_label.visible and not _modal_open
 
 
 func _on_player_hit_landed(hurtbox: Hurtbox, _info: DamageInfo) -> void:
+	if _boss != null and is_instance_valid(_boss) and hurtbox.actor == _boss:
+		return # boss uses the dedicated BossBar
 	_hide_target()
 	if hurtbox.target_health == null:
 		return
@@ -187,6 +254,61 @@ func _on_player_hit_landed(hurtbox: Hurtbox, _info: DamageInfo) -> void:
 	_target_bar.visible = true
 	_target_time_left = TARGET_BAR_SECONDS # set first: a killing blow shortens it below
 	_on_target_health_changed(_target_health.current, _target_health.max_health)
+
+
+func _on_boss_health_changed(current: float, maximum: float) -> void:
+	_boss_bar.max_value = maximum
+	_boss_bar.value = current
+	var phase_num := _boss.phase if is_instance_valid(_boss) else 1
+	var boss_name := _boss.display_name if is_instance_valid(_boss) else "Boss"
+	_boss_label.text = "%s  —  Phase %d  (%d / %d)" % [boss_name, phase_num, ceili(current), int(maximum)]
+
+
+func _on_boss_phase_changed(new_phase: int) -> void:
+	if is_instance_valid(_boss):
+		_on_boss_health_changed(_boss.health.current, _boss.health.max_health)
+	if new_phase == 3:
+		show_message("The Fractured Warden enters Phase 3!")
+
+
+func _on_boss_shield_changed(active: bool) -> void:
+	_boss_status_label.visible = active
+	if active:
+		_boss_status_label.text = "CRYSTAL BARRIER — Break with Magic (%s / %s)!" % [
+				get_action_label(&"spell_1"), get_action_label(&"spell_2")]
+		show_message("Crystal Barrier raised! Hit the Warden with a spell to shatter it.")
+
+
+func _on_boss_defeated(_boss_node: BossController) -> void:
+	unbind_boss()
+
+
+func _refresh_quick_bar() -> void:
+	if _inventory == null:
+		return
+	var hp_n := _inventory.get_count(&"health_potion")
+	var mp_n := _inventory.get_count(&"mana_potion")
+	_quick_bar_label.text = "[%s] HP x%d   [%s] MP x%d   [%s] Pack   [%s] Quests" % [
+		get_action_label(&"quick_heal"), hp_n,
+		get_action_label(&"quick_mana"), mp_n,
+		get_action_label(&"inventory"),
+		get_action_label(&"journal"),
+	]
+
+
+func _refresh_quest_tracker() -> void:
+	if _quests == null:
+		_quest_tracker.visible = false
+		return
+	var active := _quests.get_active_quests()
+	if active.is_empty():
+		_quest_tracker.visible = false
+		return
+	var lines: Array[String] = []
+	for quest in active:
+		lines.append("%s\n  • %s" % [quest.title, _quests.get_current_objective_text(quest.id)])
+	_quest_tracker_label.text = "\n".join(lines)
+	_quest_tracker.visible = true
 
 
 func _on_target_health_changed(current: float, maximum: float) -> void:

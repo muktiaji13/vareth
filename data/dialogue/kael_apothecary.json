@@ -1,0 +1,56 @@
+{
+  "start": "intro_gift",
+  "entry": [
+    { "if": { "quest_state": ["woods_herbs", "ready_to_turn_in"] }, "to": "turn_in" },
+    { "if": { "quest_state": ["woods_herbs", "completed"] }, "to": "after" },
+    { "if": { "quest_state": ["woods_herbs", "active"] }, "to": "active" },
+    { "if": { "flag": ["kael_gift_given", true] }, "to": "quest_offer" },
+    { "to": "intro_gift" }
+  ],
+  "nodes": {
+    "intro_gift": {
+      "speaker": "Kael the Apothecary",
+      "line": "KAEL_INTRO",
+      "actions": [
+        { "set_flag": ["kael_gift_given", true] },
+        { "give_item": ["health_potion", 2] }
+      ],
+      "next": "quest_offer"
+    },
+    "quest_offer": {
+      "speaker": "Kael the Apothecary",
+      "line": "KAEL_QUEST_OFFER",
+      "choices": [
+        { "text": "OPT_ACCEPT_HERBS", "to": "accepted", "actions": [{ "start_quest": "woods_herbs" }] },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "accepted": {
+      "speaker": "Kael the Apothecary",
+      "line": "KAEL_ACCEPTED",
+      "next": "end"
+    },
+    "active": {
+      "speaker": "Kael the Apothecary",
+      "line": "KAEL_ACTIVE",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "turn_in": {
+      "speaker": "Kael the Apothecary",
+      "line": "KAEL_TURNIN",
+      "choices": [
+        { "text": "OPT_TURNIN_HERBS", "to": "end", "actions": [{ "complete_quest": "woods_herbs" }] }
+      ]
+    },
+    "after": {
+      "speaker": "Kael the Apothecary",
+      "line": "KAEL_AFTER",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "end": { "end": true }
+  }
+}

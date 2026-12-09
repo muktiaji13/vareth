@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_controller.gd" id="1_boss"]
+[ext_resource type="Resource" path="res://data/enemies/fractured_warden.tres" id="2_def"]
+[ext_resource type="Script" path="res://scripts/combat/health.gd" id="3_hp"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="4_hurt"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="5_hit"]
+[ext_resource type="Script" path="res://scripts/combat/status_effects.gd" id="6_status"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.9
+height = 2.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurt"]
+radius = 1.05
+height = 2.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slam"]
+size = Vector3(2.4, 2.0, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+size = Vector3(1.5, 2.1, 1.1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_core"]
+size = Vector3(0.7, 0.9, 0.7)
+
+[sub_resource type="SphereMesh" id="SphereMesh_shield"]
+radius = 1.65
+height = 3.3
+radial_segments = 14
+rings = 7
+
+[sub_resource type="BoxMesh" id="BoxMesh_swing"]
+size = Vector3(2.4, 2.0, 2.6)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ring"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.12
+radial_segments = 18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.18, 0.16, 0.24, 1)
+roughness = 0.7
+emission_enabled = true
+emission = Color(0.75, 0.35, 1, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+albedo_color = Color(0.78, 0.45, 1, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.78, 0.45, 1, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shield"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.84, 0.28, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_swing"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.18, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.82, 0.34, 1, 0.32)
+
+[node name="FracturedWarden" type="CharacterBody3D"]
+script = ExtResource("1_boss")
+definition = ExtResource("2_def")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3_hp")
+
+[node name="StatusEffects" type="Node" parent="."]
+script = ExtResource("6_status")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+script = ExtResource("4_hurt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("CapsuleShape3D_hurt")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+mesh = SubResource("BoxMesh_torso")
+material_override = SubResource("StandardMaterial3D_body")
+
+[node name="Core" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+mesh = SubResource("PrismMesh_core")
+material_override = SubResource("StandardMaterial3D_core")
+
+[node name="ShieldVisual" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+visible = false
+mesh = SubResource("SphereMesh_shield")
+material_override = SubResource("StandardMaterial3D_shield")
+
+[node name="SlamHitbox" type="Area3D" parent="Model"]
+script = ExtResource("5_hit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/SlamHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -1.7)
+shape = SubResource("BoxShape3D_slam")
+
+[node name="SwingVisual" type="MeshInstance3D" parent="Model/SlamHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -1.7)
+visible = false
+mesh = SubResource("BoxMesh_swing")
+material_override = SubResource("StandardMaterial3D_swing")
+
+[node name="ShockwaveRing" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+visible = false
+mesh = SubResource("CylinderMesh_ring")
+material_override = SubResource("StandardMaterial3D_ring")
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+bus = &"SFX"
+max_distance = 35.0

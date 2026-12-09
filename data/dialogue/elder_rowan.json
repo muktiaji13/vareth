@@ -1,0 +1,55 @@
+{
+  "start": "intro",
+  "entry": [
+    { "if": { "quest_state": ["eldoria_shards", "ready_to_turn_in"] }, "to": "turn_in" },
+    { "if": { "quest_state": ["eldoria_shards", "completed"] }, "to": "after" },
+    { "if": { "quest_state": ["eldoria_shards", "active"] }, "to": "active" },
+    { "to": "intro" }
+  ],
+  "nodes": {
+    "intro": {
+      "speaker": "Elder Rowan",
+      "line": "ROWAN_INTRO",
+      "choices": [
+        { "text": "OPT_TELL_MORE", "to": "ask_vault" },
+        { "text": "OPT_ACCEPT_VAULT", "to": "accepted", "actions": [{ "start_quest": "eldoria_shards" }, { "set_flag": ["met_rowan", true] }] },
+        { "text": "OPT_LATER", "to": "end", "actions": [{ "set_flag": ["met_rowan", true] }] }
+      ]
+    },
+    "ask_vault": {
+      "speaker": "Elder Rowan",
+      "line": "ROWAN_ASK_VAULT",
+      "choices": [
+        { "text": "OPT_ACCEPT_VAULT", "to": "accepted", "actions": [{ "start_quest": "eldoria_shards" }, { "set_flag": ["met_rowan", true] }] },
+        { "text": "OPT_LATER", "to": "end", "actions": [{ "set_flag": ["met_rowan", true] }] }
+      ]
+    },
+    "accepted": {
+      "speaker": "Elder Rowan",
+      "line": "ROWAN_ACCEPTED",
+      "next": "end"
+    },
+    "active": {
+      "speaker": "Elder Rowan",
+      "line": "ROWAN_ACTIVE",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "turn_in": {
+      "speaker": "Elder Rowan",
+      "line": "ROWAN_TURNIN",
+      "choices": [
+        { "text": "OPT_TURNIN_VAULT", "to": "end", "actions": [{ "complete_quest": "eldoria_shards" }, { "set_flag": ["eldoria_saved", true] }] }
+      ]
+    },
+    "after": {
+      "speaker": "Elder Rowan",
+      "line": "ROWAN_AFTER",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "end": { "end": true }
+  }
+}

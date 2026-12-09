@@ -2,7 +2,7 @@
 
 3D open-world fantasy action RPG prototype built with **Godot 4.7 (GDScript)**, Compatibility renderer, stylized low-poly look. Single-player, third-person.
 
-> **Status: Phases 0-3 (foundation, movement, combat, first magic).** Quests, NPCs, inventory, save/load, world streaming and the remaining elements in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
+> **Status: Phases 0-4 (foundation, movement, combat, first magic, Eldoria vertical slice).** Leveling/skill trees, crafting, remaining magic elements/combinations, and regions beyond Eldoria in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
 
 ## Run it
 
@@ -27,6 +27,9 @@ godot --headless --path . --import   # first time on a fresh checkout: builds .g
 | Spell slot 1 — Frost Bolt (projectile + chill) | Q | Left bumper (LB) |
 | Spell slot 2 — Flame Burst (close AoE + burns wood) | R | Right bumper (RB) |
 | Spell slots 3 & 4 (empty for now) | F / C | D-pad Up / Down |
+| Quick Health / Mana Potion | 1 / 2 | D-pad Left / Right |
+| Inventory | Tab | - |
+| Quest Journal | J | - |
 | Retry after dying | Enter | Back / Select |
 | Toggle walk | X | (tilt the stick lightly) |
 | Interact | E | Y / Triangle |
@@ -35,18 +38,13 @@ godot --headless --path . --import   # first time on a fresh checkout: builds .g
 
 Bindings live in the Input Map. `tools/generate_input_map.gd` is the single source of truth for the defaults; a rebinding UI is planned (Settings, later phase).
 
-### Test arena (what to try)
+### Eldoria vertical slice (boot scene: `scenes/boot/main.tscn`)
 
-- **Ramps (left):** 15°, 30°, 40° walkable; 50° is a wall.
-- **Jump course (right):** blocks of 0.5, 1.0, 1.4 m are reachable; the 2.0 m block is not (jump height is 1.5 m).
-- **Stairs (far right):** ten 0.1 m steps, walkable without jumping.
-- **Corridor:** 2.5 m wide, 3 m tall, to see the camera squeeze in.
-- **Back wall (behind spawn):** walk backwards into it to see camera collision.
-- **Tower (ahead):** climb the 30° ramp, jump off for a hard landing.
-- **Pedestal and sign near the spawn:** press E (interaction prompt + message).
-- Fall off the world edge to respawn.
-- **Enemies (south-west):** one Corrupted Beast waits near (-14, 22) and two more in the pillar ring near (-32, 28). Their attack glows red during a 0.55 s windup: dodge through it, trade melee hits, or cast Frost Bolt (`Q`, slows them) and Flame Burst (`R`, close-range AoE knockback/stagger). Dying shows YOU DIED; press Enter to retry (player, mana, and enemies reset).
-- **Ember Alcove (north-east, near 30, -34):** a wooden barricade seals an alcove holding an Ember Cache pedestal. Cast Flame Burst (`R`) next to it to burn the barricade away and reach the pedestal (Frost Bolt does not burn it).
+- **Eldoria Village (safe hub):** Talk to **Elder Rowan** (`!`) for the main quest (*The Fractured Vault*) and **Kael the Apothecary** (`!`) for starter Health Potions + the *Apothecary's Remedy* herb quest. Rest & autosave at the **Village Waystone** (left), open the **Village Supply Chest** (right).
+- **Whispering Woods (north road):** Fight 3 Corrupted Beasts (they drop **Corrupted Fangs**), gather 2 glowing **Moonleaf Herbs**, and burn the wooden barricade at the eastern trail with Flame Burst (`R`) to reach a hidden chest.
+- **Sunken Vault (mini-dungeon, far north):** Clear the Guardian Hall beasts & chest, burn the Sealed Passage barricade (`R`), rest/autosave at the **Sanctum Waystone**, then battle **The Fractured Warden** (3-phase boss — shatter its golden Phase 2 **Crystal Barrier** with Frost Bolt `Q` or Flame Burst `R`!). Claim the **Eldoria Origin Shard**, take the unsealed Return Portal back to Eldoria Village, and turn in the quest to earn **Warden's Blade** (+8 melee damage, equip in `Tab` Inventory).
+- **Save & Load:** Press `Esc` for the Pause Menu (**Resume / Save Game / Load Game / Quit**). Waystones, chests, quests, zone transitions, and boss defeats also autosave.
+- The original movement/combat/magic greybox test arena remains available at `scenes/world/test_arena.tscn`.
 
 ## Test
 

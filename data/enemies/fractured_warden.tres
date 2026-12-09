@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="BossDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_definition.gd" id="1_boss"]
+[ext_resource type="Script" path="res://scripts/combat/attack_definition.gd" id="2_atk"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_slam.wav" id="3_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shield_break.wav" id="4_break"]
+
+[sub_resource type="Resource" id="Attack_slam"]
+script = ExtResource("2_atk")
+id = &"warden_slam"
+base_damage = 22.0
+multiplier = 1.0
+damage_type = &"physical"
+windup = 0.72
+active = 0.14
+recovery = 0.72
+move_multiplier = 0.0
+lunge_speed = 0.0
+knockback_force = 10.0
+stagger_time = 0.4
+hit_stop = 0.06
+shake = 0.45
+hitbox_scale = 1.15
+
+[sub_resource type="Resource" id="Attack_shockwave"]
+script = ExtResource("2_atk")
+id = &"warden_shockwave"
+base_damage = 18.0
+multiplier = 1.0
+damage_type = &"aether"
+windup = 0.85
+active = 0.18
+recovery = 0.85
+move_multiplier = 0.0
+lunge_speed = 0.0
+knockback_force = 12.0
+stagger_time = 0.45
+hit_stop = 0.06
+shake = 0.5
+hitbox_scale = 1.0
+
+[resource]
+script = ExtResource("1_boss")
+boss_id = &"fractured_warden"
+display_name = "The Fractured Warden"
+world_flag = "boss_warden_defeated"
+max_health = 260.0
+move_speed = 3.4
+acceleration = 14.0
+turn_rate = 6.0
+engage_range = 15.0
+slam_range = 3.3
+shockwave_radius = 4.8
+phase2_threshold = 0.65
+phase3_threshold = 0.30
+shield_physical_resistance = 0.75
+shield_break_stagger = 1.6
+attack_cooldown = 1.4
+phase3_speed_multiplier = 1.28
+slam_attack = SubResource("Attack_slam")
+shockwave_attack = SubResource("Attack_shockwave")
+slam_sound = ExtResource("3_slam")
+shield_break_sound = ExtResource("4_break")

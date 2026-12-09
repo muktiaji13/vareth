@@ -6,11 +6,14 @@ extends Node
 signal started
 signal cleared
 signal reset_done
+signal enemy_died(enemy: EnemyController)
 
 @export var enemy_scene: PackedScene
 @export var spawn_group: StringName = &"enemy_spawn"
 
 var player: PlayerController
+## Optional root node to restrict spawn lookup (used when swapping zones cleanly).
+var zone_root: Node
 var _enemies: Array[EnemyController] = []
 var _alive := 0
 
@@ -27,6 +30,8 @@ func start() -> void:
 		push_warning("Encounter.start() called while enemies exist; use reset() to restart")
 		return
 	for marker in get_tree().get_nodes_in_group(spawn_group):
+		if zone_root != null and not zone_root.is_ancestor_of(marker):
+			continue
 		_spawn_at(marker as Node3D)
 	started.emit()
 
@@ -35,8 +40,8 @@ func get_alive_count() -> int:
 	return _alive
 
 
-## Removes every enemy (alive or not) and spawns a fresh set at the markers.
-func reset() -> void:
+## Removes every enemy (alive or not) without respawning.
+func clear_enemies() -> void:
 	for enemy in _enemies:
 		if is_instance_valid(enemy):
 			enemy.process_mode = Node.PROCESS_MODE_DISABLED
@@ -45,6 +50,11 @@ func reset() -> void:
 			enemy.queue_free()
 	_enemies.clear()
 	_alive = 0
+
+
+## Removes every enemy (alive or not) and spawns a fresh set at the markers.
+func reset() -> void:
+	clear_enemies()
 	start()
 	reset_done.emit()
 
@@ -77,7 +87,8 @@ func _spawn_at(marker: Node3D) -> void:
 	_alive += 1
 
 
-func _on_enemy_died(_enemy: EnemyController) -> void:
+func _on_enemy_died(enemy: EnemyController) -> void:
+	enemy_died.emit(enemy)
 	_alive = maxi(_alive - 1, 0)
 	if _alive == 0:
 		cleared.emit()

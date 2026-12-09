@@ -7,8 +7,8 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 | 0 | Project foundation | **Done**: project runs headless with no script errors |
 | 1 | Movement prototype | **Implemented and tested headless**; manual feel check pending (see TEST_PLAN) |
 | 2 | Combat prototype (light/heavy attack, dodge, hitbox/hurtbox, health, one enemy AI, hit reaction) | **Implemented and tested headless**; user play-tested & confirmed smooth after freeze fix |
-| 3 | First magic (mana, Frost Bolt, Flame Burst, cooldowns, slots, VFX/SFX, first utility) | **Implemented and tested headless**; manual feel & audio check pending (see TEST_PLAN) |
-| 4 | Vertical slice Eldoria (village, forest, NPC, quest, dungeon, boss, inventory, loot, save/load, HUD/menus) | Not started |
+| 3 | First magic (mana, Frost Bolt, Flame Burst, cooldowns, slots, VFX/SFX, first utility) | **Implemented and tested**; user play-tested; Frost SFX reworked in Phase 4 |
+| 4 | Vertical slice Eldoria (village, forest, NPC, quest, dungeon, boss, inventory, loot, save/load, HUD/menus) | **Implemented and tested headless**; manual play-test & quit/relaunch save check pending (see TEST_PLAN) |
 | 5 | RPG systems | Not started |
 | 6 | World expansion (regions, terrain generation, streaming) | Not started |
 | 7 | Magic expansion | Not started |
@@ -48,13 +48,25 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 | Magic utility in exploration | `BurnableBarrier` in arena's Ember Alcove: resists Frost Bolt, burns away on Flame Burst to unlock the Ember Cache pedestal |
 | Spell *feel* & audio loudness | **Not verifiable headless.** Needs a manual play session on real hardware. |
 
-## Next: Phase 4 plan (not started) — Vertical Slice Eldoria
+## Phase 4 acceptance (GDD): "player can start the game, accept a quest, explore, fight, complete the dungeon, earn rewards, save, load, and continue"
 
-1. Compact playable Eldoria slice: village hub + surrounding frontier woods + small dungeon entrance/interior.
-2. First NPCs (dialogue tree data + quest giver), starter quest (accept -> objective -> turn in -> reward).
-3. Basic inventory, loot drops/pickups, and HUD/menu panels (inventory + quest journal).
-4. Mini-dungeon with enemy encounter and first multi-phase boss encounter.
-5. Versioned Save/Load system (position, stats, inventory, quest state, world flags) with validation and recovery.
+| Criterion | Evidence |
+|---|---|
+| Eldoria Village + Whispering Woods + NPCs (`Elder Rowan`, `Kael`) | `scenes/regions/eldoria.tscn` (305 nodes, 412 nav polys), `test_eldoria_vertical_slice`, visual frames verified |
+| Data-driven Quests & Dialogue (`!`/`?` markers, journal, HUD tracker) | `test_quests_and_dialogue`, `test_eldoria_vertical_slice` |
+| Mini-dungeon (`Sunken Vault`) + Burnable Barricade + Waystone checkpoint | `scenes/dungeon/eldoria_vault.tscn` (148 nodes, 143 nav polys), `test_eldoria_vertical_slice` |
+| Multi-phase Boss (`The Fractured Warden`) with magic Crystal Barrier counterplay | `test_boss_phases_crystal_barrier_magic_shatter_and_no_shader_flag_flip`, visual frame verified |
+| Inventory, Loot drops, Chests, Consumable Potions, Equipment (`Warden's Blade`) | `test_inventory_and_items`, `test_equipped_weapon_increases_melee_damage_and_potions_restore_only_when_needed` |
+| Versioned atomic Save/Load + `.bak` recovery + persistence across zones | `test_save_system`, `test_full_eldoria_vertical_slice_quest_dungeon_boss_save_load_and_turn_in` |
+| Frost Bolt SFX rework + boss/quest/UI feel + full quit/relaunch save check | **Audio & real-hardware feel not verifiable headless.** Needs manual play session. |
+
+## Next: Phase 5 plan (not started) — RPG Systems
+
+1. Leveling & configurable XP curve (XP from combat, quests, boss, exploration milestones).
+2. Attributes (Vitality, Intelligence, Agility, Strength) wired into `Health`, `Mana`, `DamageSystem`, and movement/equipment scaling.
+3. Skill Tree (Magic Mastery, Combat Mastery, Exploration, Survival) with UI panel and persistence in `SaveSystem` (bump `SAVE_VERSION` to 2 with a 1 -> 2 migration!).
+4. Expanded Equipment slots (Weapon, Armor, Accessory, Catalyst) and Crafting station (potions, weapon upgrades using materials like Corrupted Fangs & Moonleaf Herbs).
+5. Branching quest outcomes & expanded NPC dialogue flags.
 
 ## Review follow-ups
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"warden_blade"
+display_name = "Warden's Blade"
+description = "Ancient rune-edged sword gifted by Elder Rowan. Adds +8 physical melee damage when equipped."
+category = 3
+max_stack = 1
+heal_hp = 0.0
+restore_mana = 0.0
+attack_bonus = 8.0
+icon_color = Color(0.95, 0.78, 0.35, 1)

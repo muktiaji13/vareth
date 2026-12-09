@@ -32,6 +32,11 @@ const BINDINGS: Array[Dictionary] = [
 	{"action": "spell_2", "keys": [KEY_R], "buttons": [JOY_BUTTON_RIGHT_SHOULDER], "axes": []},
 	{"action": "spell_3", "keys": [KEY_F], "buttons": [JOY_BUTTON_DPAD_UP], "axes": []},
 	{"action": "spell_4", "keys": [KEY_C], "buttons": [JOY_BUTTON_DPAD_DOWN], "axes": []},
+	# Quick potions & menus (Phase 4).
+	{"action": "quick_heal", "keys": [KEY_1], "buttons": [JOY_BUTTON_DPAD_LEFT], "axes": []},
+	{"action": "quick_mana", "keys": [KEY_2], "buttons": [JOY_BUTTON_DPAD_RIGHT], "axes": []},
+	{"action": "inventory", "keys": [KEY_TAB], "buttons": [], "axes": []},
+	{"action": "journal", "keys": [KEY_J], "buttons": [], "axes": []},
 	# Retry after dying. Enter/Back so it does not collide with future spell keys (Q/E/R/F).
 	{"action": "retry", "keys": [KEY_ENTER], "buttons": [JOY_BUTTON_BACK], "axes": []},
 	{"action": "pause", "keys": [KEY_ESCAPE], "buttons": [JOY_BUTTON_START], "axes": []},

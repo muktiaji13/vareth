@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"origin_shard_eldoria"
+display_name = "Eldoria Origin Shard"
+description = "A humming violet crystal recovered from the Sunken Vault."
+category = 2
+max_stack = 1
+heal_hp = 0.0
+restore_mana = 0.0
+attack_bonus = 0.0
+icon_color = Color(0.72, 0.42, 1, 1)

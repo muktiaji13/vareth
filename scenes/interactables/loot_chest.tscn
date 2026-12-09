@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/loot_chest.gd" id="1_chest"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_int"]
+radius = 1.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_solid"]
+size = Vector3(1.2, 0.85, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(1.2, 0.55, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lid"]
+size = Vector3(1.24, 0.26, 0.84)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gem"]
+size = Vector3(0.24, 0.24, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.42, 0.26, 0.14, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trim"]
+albedo_color = Color(0.62, 0.52, 0.28, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gem"]
+albedo_color = Color(0.95, 0.78, 0.25, 1)
+emission_enabled = true
+emission = Color(1, 0.82, 0.28, 1)
+emission_energy_multiplier = 1.6
+
+[node name="LootChest" type="Area3D"]
+script = ExtResource("1_chest")
+prompt_text = "Open Chest"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_int")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+shape = SubResource("BoxShape3D_solid")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+mesh = SubResource("BoxMesh_base")
+material_override = SubResource("StandardMaterial3D_wood")
+
+[node name="LidPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.4)
+
+[node name="LidMesh" type="MeshInstance3D" parent="LidPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.4)
+mesh = SubResource("BoxMesh_lid")
+material_override = SubResource("StandardMaterial3D_trim")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0.42)
+mesh = SubResource("BoxMesh_gem")
+material_override = SubResource("StandardMaterial3D_gem")

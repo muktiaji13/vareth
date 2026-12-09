@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Obj_herbs"]
+script = ExtResource("2_obj")
+id = &"gather_moonleaf"
+description = "Gather Moonleaf Herbs in Whispering Woods"
+kind = 2
+target_id = &"moonleaf_herb"
+required_count = 2
+consume_on_turn_in = true
+
+[sub_resource type="Resource" id="Obj_turnin"]
+script = ExtResource("2_obj")
+id = &"return_kael"
+description = "Deliver the Moonleaf Herbs to Kael in Eldoria Village"
+kind = 4
+target_id = &"kael_apothecary"
+required_count = 1
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_quest")
+id = &"woods_herbs"
+title = "Apothecary's Remedy"
+description = "Kael needs two glowing Moonleaf Herbs from Whispering Woods to brew restorative tonics for the village."
+is_main = false
+giver_npc_id = &"kael_apothecary"
+turn_in_npc_id = &"kael_apothecary"
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_herbs"), SubResource("Obj_turnin")])
+reward_items = {
+"health_potion": 1,
+"mana_potion": 2
+}

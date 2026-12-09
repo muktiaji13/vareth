@@ -1,0 +1,22 @@
+{
+  "ROWAN_INTRO": "Wanderer — the Origin fragment bound to you hums loud enough to wake the stones. Three days ago the old Sunken Vault north of Whispering Woods cracked open, and corrupted beasts have spilled onto our roads.",
+  "ROWAN_ASK_VAULT": "An ancient construct — The Fractured Warden — guards the Vault's sanctum. Ordinary steel barely scratches its crystal barrier; you will need both blade and magic. Will you investigate the Vault for Eldoria?",
+  "ROWAN_ACCEPTED": "Thank you. Follow the north road through Whispering Woods. Rest at any glowing Waystone to mend your wounds and record your journey. Return to me when the Warden falls.",
+  "ROWAN_ACTIVE": "The Sunken Vault lies straight north beyond Whispering Woods. If the Warden raises a golden barrier, shatter it with Frost Bolt (Q) or Flame Burst (R).",
+  "ROWAN_TURNIN": "You actually brought back an Eldoria Origin Shard... and the air over the woods already feels calmer. Take this Warden's Blade and our supplies — you have earned Eldoria's gratitude.",
+  "ROWAN_AFTER": "Eldoria stands safe because of you, wanderer. Beyond these valleys lie Ashen Valley and deeper mysteries of The Fracture, whenever you are ready.",
+  "OPT_TELL_MORE": "What lies inside the Sunken Vault?",
+  "OPT_ACCEPT_VAULT": "I'll clear the Sunken Vault.",
+  "OPT_LATER": "Not right now.",
+  "OPT_TURNIN_VAULT": "The Fractured Warden is defeated. Here is what I found.",
+  "OPT_FAREWELL": "Farewell.",
+
+  "KAEL_INTRO": "Ah, another traveller with Origin sparks in their fingertips! Take these two Health Potions on the house — press [1] in a tight spot, or open your pack with [Tab].",
+  "KAEL_QUEST_OFFER": "If you are heading north into Whispering Woods, could you gather two glowing Moonleaf Herbs? Flame Burst (R) can also clear dry brush barricades hiding caches in the woods.",
+  "KAEL_ACCEPTED": "Wonderful! Watch for the pale green Moonleaf blooms off the forest path. Bring two back and I'll brew fresh Mana Potions for you.",
+  "KAEL_ACTIVE": "Still hunting for those two Moonleaf Herbs in Whispering Woods? Look near the eastern rocks and the old forest arch.",
+  "KAEL_TURNIN": "Fresh Moonleaf! Still glowing with clean Aether. Here are your Mana and Health Potions — safe travels in the Vault.",
+  "KAEL_AFTER": "May those tonics keep your mana flowing and your boots moving, friend.",
+  "OPT_ACCEPT_HERBS": "I'll gather two Moonleaf Herbs for you.",
+  "OPT_TURNIN_HERBS": "Here are the two Moonleaf Herbs."
+}

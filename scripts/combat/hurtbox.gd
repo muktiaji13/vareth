@@ -26,7 +26,10 @@ func receive_hit(attack: AttackDefinition, attacker: Node, direction: Vector3) -
 	if target_health == null or target_health.is_dead() or target_health.is_invulnerable():
 		return null
 	var resistance: float = resistances.get(attack.damage_type, 0.0)
-	var info := DamageSystem.create_info(attack, attacker, direction, resistance, armor)
+	var bonus := 0.0
+	if attack.damage_type == &"physical" and attacker != null and attacker.has_method(&"get_melee_bonus_damage"):
+		bonus = float(attacker.call(&"get_melee_bonus_damage"))
+	var info := DamageSystem.create_info(attack, attacker, direction, resistance, armor, bonus)
 	if target_health.apply_damage(info.amount) <= 0.0:
 		return null
 	hit_received.emit(info)

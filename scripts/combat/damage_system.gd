@@ -19,12 +19,12 @@ static func compute(base_damage: float, multiplier: float, resistance: float, ar
 
 
 static func create_info(attack: AttackDefinition, attacker: Node, direction: Vector3,
-		resistance: float, armor: float) -> DamageInfo:
+		resistance: float, armor: float, bonus_damage: float = 0.0) -> DamageInfo:
 	var info := DamageInfo.new()
 	info.attack = attack
 	info.attacker = attacker
 	info.direction = direction
-	info.amount = compute(attack.base_damage, attack.multiplier, resistance, armor)
+	info.amount = compute(attack.base_damage + bonus_damage, attack.multiplier, resistance, armor)
 	info.knockback = direction * attack.knockback_force
 	info.stagger_time = attack.stagger_time
 	return info

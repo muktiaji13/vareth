@@ -46,6 +46,15 @@ func refill() -> void:
 	changed.emit(current, max_mana)
 
 
+func restore(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	var next := minf(current + amount, max_mana)
+	if not is_equal_approx(next, current):
+		current = next
+		changed.emit(current, max_mana)
+
+
 func get_fraction() -> float:
 	return current / max_mana
 

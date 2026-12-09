@@ -1,0 +1,124 @@
+class_name GameMenus
+extends CanvasLayer
+## Coordinates all modal Phase 4 UI screens (Pause, Dialogue, Inventory, Quest Journal) so only
+## one screen is open at a time and pause/mouse-capture state stays consistent.
+
+signal save_requested
+signal load_requested
+signal quit_requested
+signal toast_requested(text: String)
+
+enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL }
+
+var active_screen: Screen = Screen.NONE
+var _hud: Hud
+var _save_check_callable: Callable
+
+var pause_menu := PauseMenu.new()
+var dialogue_panel := DialoguePanel.new()
+var inventory_panel := InventoryPanel.new()
+var journal_panel := QuestJournalPanel.new()
+
+
+func _ready() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(pause_menu)
+	add_child(dialogue_panel)
+	add_child(inventory_panel)
+	add_child(journal_panel)
+
+	pause_menu.resume_requested.connect(close_all)
+	pause_menu.save_requested.connect(func() -> void: save_requested.emit())
+	pause_menu.load_requested.connect(func() -> void: load_requested.emit())
+	pause_menu.quit_requested.connect(func() -> void: quit_requested.emit())
+	dialogue_panel.dialogue_finished.connect(close_all)
+	inventory_panel.closed.connect(close_all)
+	inventory_panel.item_used_feedback.connect(func(msg: String) -> void: toast_requested.emit(msg))
+	journal_panel.closed.connect(close_all)
+
+
+func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: PlayerController,
+		has_save_fn: Callable) -> void:
+	_hud = hud
+	_save_check_callable = has_save_fn
+	inventory_panel.bind(inventory, player)
+	journal_panel.bind(quests)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		if active_screen == Screen.NONE:
+			open_pause()
+		else:
+			close_all()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"inventory"):
+		if active_screen == Screen.INVENTORY:
+			close_all()
+		elif active_screen == Screen.NONE:
+			open_inventory()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"journal"):
+		if active_screen == Screen.JOURNAL:
+			close_all()
+		elif active_screen == Screen.NONE:
+			open_journal()
+		get_viewport().set_input_as_handled()
+
+
+func open_pause() -> void:
+	_close_panels_only()
+	active_screen = Screen.PAUSE
+	var has_save := bool(_save_check_callable.call()) if _save_check_callable.is_valid() else false
+	pause_menu.open(has_save)
+	_apply_pause_state(true, true)
+
+
+func open_dialogue(runner: DialogueRunner) -> bool:
+	_close_panels_only()
+	if not dialogue_panel.open(runner):
+		close_all()
+		return false
+	active_screen = Screen.DIALOGUE
+	_apply_pause_state(true, false)
+	return true
+
+
+func open_inventory() -> void:
+	_close_panels_only()
+	active_screen = Screen.INVENTORY
+	inventory_panel.open()
+	_apply_pause_state(true, false)
+
+
+func open_journal() -> void:
+	_close_panels_only()
+	active_screen = Screen.JOURNAL
+	journal_panel.open()
+	_apply_pause_state(true, false)
+
+
+func close_all() -> void:
+	_close_panels_only()
+	active_screen = Screen.NONE
+	_apply_pause_state(false, false)
+
+
+func is_any_open() -> bool:
+	return active_screen != Screen.NONE
+
+
+func _close_panels_only() -> void:
+	pause_menu.close()
+	dialogue_panel.close()
+	inventory_panel.close()
+	journal_panel.close()
+
+
+func _apply_pause_state(paused: bool, show_pause_label: bool) -> void:
+	get_tree().paused = paused
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+	if _hud != null:
+		_hud.set_modal_open(paused)
+		_hud.show_pause(show_pause_label)

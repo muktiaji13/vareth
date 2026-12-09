@@ -34,6 +34,10 @@ Engine shutdown diagnostics about resources still in use at exit are filtered ou
 | `integration/test_interaction_and_boot.gd` | Focus/perform/release, nearest wins, no shared pedestal state, the real boot scene settles at the spawn. |
 | `unit/test_mana.gd`, `unit/test_status_effects.gd`, `unit/test_spell_data.gd` | Mana spend/delay/regen/reset; StatusEffects apply/refresh/expire/speed multiplier; shipped Frost Bolt, Flame Burst, and PlayerMagicConfig validate cleanly and satisfy gameplay invariants. |
 | `integration/test_player_magic.gd` | Frost Bolt spend/cooldown/flight/damage/chill slow (verified on chasing enemy), Flame Burst AoE damage/knockback/stagger, wall blocking (swept ray & point-blank muzzle check), soft aim assist, out-of-mana & cooldown & empty-slot rejections, interrupt on hit, mana reset on retry, burnable barricade burns on Flame Burst and resists Frost Bolt (without flipping `emission_enabled`), HUD mana bar / spell bar / cast-failed messages, arena Ember Alcove presence. |
+| `unit/test_inventory_and_items.gd` | All 6 shipped `.tres` items validate; stack caps, unknown IDs, equip/unequip bonus, auto-unequip on removal, `to_dict`/`from_dict` serialization round-trip. |
+| `unit/test_quests_and_dialogue.gd` | Both shipped quests validate; objective tracking, pre-collected item sync, `consume_on_turn_in`, rewards, NPC `!`/`?` markers, `DialogueRunner.validate_graph()` (including negative dead-end/broken-link control), full Rowan & Kael dialogue walkthroughs (one-time gift flag). |
+| `unit/test_save_system.gd` | Atomic save + load round-trip, `.bak` fallback when primary is truncated/corrupted, newer-version refusal (`newer_version`), invalid-payload rejection. |
+| `integration/test_eldoria_vertical_slice.gd` | Boss phases 1–3, Phase 2 Crystal Barrier physical resistance + magic shatter stagger + zero `emission_enabled` toggles + `reset_boss()`; `warden_blade` +8 melee damage & potion full-HP guard; end-to-end Eldoria -> Elder Rowan quest -> Village Chest -> Beast drop -> Sunken Vault -> Burn barricade -> Waystone rest/autosave -> Boss defeat -> Origin Shard -> Manual Save -> Fresh `MainGame` Load -> Return Portal -> Turn-in -> `warden_blade` reward; modal menu focus & pause checks. |
 
 Integration tests use a small deterministic world built in `tests/integration/player_test_case.gd` (geometry documented in its header), not the arena, so arena edits do not break them.
 
@@ -63,6 +67,8 @@ Feel and visuals need a person at the keyboard. Checklist for each milestone:
 9. Try to break it: retry mid-fight, die during a dodge, fight two beasts at once, kite a beast across the arena.
 10. Magic feel & audio: cast Frost Bolt (`Q`) and Flame Burst (`R`) at Corrupted Beasts — verify aim assist feels helpful (not jarring), projectile speed & hit feedback feel snappy, chilled enemy glow and slow are readable, HUD mana bar and cooldown sweep read clearly, and synthesized SFX play at comfortable volume without clipping.
 11. Magic utility: find the wooden barricade in the north-east Ember Alcove; hit it with Frost Bolt (stays intact), then Flame Burst (ignites, dissolves smoothly without any frame hitch), then interact (`E`) with the Ember Cache pedestal inside.
+12. Frost SFX rework: cast and land Frost Bolt (`Q`) — verify the sound is now an icy wind whoosh + ice-shard shatter (no rising whistle).
+13. Eldoria vertical slice & quit/relaunch save test: talk to Elder Rowan & Kael (`E`), accept quests, loot chests/herbs/beasts, enter Sunken Vault, burn the barricade (`R`), rest at Sanctum Waystone, fight The Fractured Warden (break Phase 2 Crystal Barrier with `Q`/`R`), save via `Esc -> Save Game`, **quit the game completely, relaunch, load**, and verify zone, position, HP/Mana, inventory, quest state, burned barriers, opened chests, and defeated boss stay intact, then return to Eldoria Village and turn in the quest.
 
 ## Performance measurements
 
