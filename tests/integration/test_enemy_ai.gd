@@ -187,3 +187,40 @@ func test_enemy_paths_around_a_wall_using_the_navmesh() -> void:
 		if closest < 3.0:
 			break
 	check(closest < 3.0, "enemy reached the player by walking around the wall (closest %.1f m)" % closest)
+
+
+## Flipping StandardMaterial3D feature flags (like emission_enabled) at runtime makes Godot rebuild and
+## recompile the material's shader: measured at 150-500 ms per flip (tools/material_toggle_probe.gd).
+## Glow must therefore only ever change emission *strength*, never the flag.
+func _emission_flag_values_seen_during(enemy: EnemyController, ticks_to_watch: int) -> Dictionary:
+	var material := enemy.get_node("Model/Body").material_override as StandardMaterial3D
+	var seen := {material.emission_enabled: true}
+	for i in ticks_to_watch:
+		await tree.physics_frame
+		seen[material.emission_enabled] = true
+	return seen
+
+
+func test_enemy_glow_never_flips_a_material_flag_at_runtime() -> void:
+	var enemy := spawn_enemy(Vector3(0, 0.05, -2.0), FACE_SOUTH)
+	var player := await spawn_settled_player(Vector3(0, 0.05, 0))
+	var seen: Dictionary = await _emission_flag_values_seen_during(enemy, 60) # includes a windup glow
+	enemy.hurtbox.receive_hit(make_attack(5.0, 1.0, 0.3), player, Vector3(0, 0, -1)) # hit flash
+	var seen_after_hit: Dictionary = await _emission_flag_values_seen_during(enemy, 20)
+	seen.merge(seen_after_hit)
+	enemy.hurtbox.receive_hit(make_attack(500.0), player, Vector3(0, 0, -1)) # death
+	var seen_after_death: Dictionary = await _emission_flag_values_seen_during(enemy, 20)
+	seen.merge(seen_after_death)
+	check_eq(seen.size(), 1, "emission_enabled never changed through windup, flash and death (saw %s)" % str(seen.keys()))
+
+
+func test_enemy_flash_and_windup_still_glow_by_strength() -> void:
+	var enemy := spawn_enemy(Vector3(0, 0.05, -2.0), FACE_SOUTH)
+	var player := await spawn_settled_player(Vector3(0, 0.05, 0))
+	var material := enemy.get_node("Model/Body").material_override as StandardMaterial3D
+	check_near(material.emission_energy_multiplier, 0.0, 0.0001, "no glow at rest")
+	enemy.hurtbox.receive_hit(make_attack(1.0), player, Vector3(0, 0, -1))
+	await ticks(2)
+	check(material.emission_energy_multiplier > 1.0, "hit flash is visible (%.2f)" % material.emission_energy_multiplier)
+	await ticks(30)
+	check(material.emission_energy_multiplier < 0.5 or enemy_state(enemy) == &"Attack", "flash fades")

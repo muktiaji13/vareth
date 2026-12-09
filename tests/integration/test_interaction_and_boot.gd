@@ -56,8 +56,10 @@ func test_pedestals_do_not_share_glow_state() -> void:
 	first.interact(null)
 	var first_material := first.get_node("Crystal").material_override as StandardMaterial3D
 	var second_material := second.get_node("Crystal").material_override as StandardMaterial3D
-	check(first_material.emission_enabled, "first glows")
-	check(not second_material.emission_enabled, "second does not glow (materials not shared)")
+	check(first_material.emission_energy_multiplier > 0.0, "first glows")
+	check_near(second_material.emission_energy_multiplier, 0.0, 0.0001, "second does not glow (materials not shared)")
+	check_eq(first_material.emission_enabled, second_material.emission_enabled,
+			"the emission flag itself never changes at runtime (that recompiles the shader)")
 	await ticks(1)
 
 

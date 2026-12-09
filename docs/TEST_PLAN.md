@@ -40,6 +40,8 @@ Integration tests use a small deterministic world built in `tests/integration/pl
 | Tool | Use |
 |---|---|
 | `tools/rate_probe.gd` | Run at `--fixed-fps 30/60/144`; player end position must be identical (simulation is in `_physics_process`). |
+| `tools/material_toggle_probe.gd` | Shows the shader-recompile hitch of flipping a material flag at runtime (`-- toggle` vs `-- constant`, run under `xvfb-run ... --resolution 320x180`). |
+| `tools/frame_probe.gd` | Plays a scripted fight in real time and prints frames slower than a threshold next to hit/kill events (`-- spike=130 nostop noflash`). Run it on the machine that stutters; under software GL only CPU-side costs show. |
 | `tools/perf_probe.gd` | Headless CPU-side numbers: nodes, objects, memory, script/physics time. No GPU data. |
 | `tools/build_test_arena.gd` | Regenerates `scenes/world/test_arena.tscn`. |
 | `tools/generate_input_map.gd` | Regenerates the `[input]` section of `project.godot`. |

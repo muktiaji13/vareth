@@ -22,7 +22,7 @@ func _on_interact(_interactor: Node) -> String:
 		glow_on = not glow_on
 		var mat := _crystal.material_override as StandardMaterial3D
 		if mat != null:
-			mat.emission_enabled = glow_on
+			# Strength only: flipping emission_enabled at runtime recompiles the shader (a visible hitch).
 			mat.emission = glow_color
-			mat.emission_energy_multiplier = glow_energy
+			mat.emission_energy_multiplier = glow_energy if glow_on else 0.0
 	return message

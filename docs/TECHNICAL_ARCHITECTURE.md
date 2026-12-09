@@ -115,6 +115,12 @@ AttackDefinition (data)                         DamageInfo -> Health.apply_damag
 
 Not yet implemented in combat: lock-on, block/parry, status effects, critical hits, attribute scaling, air attacks, enemy ranged/caster types, multiple enemy archetypes, boss phases.
 
+## Performance rules learned the hard way
+
+- **Never flip `StandardMaterial3D` feature flags at runtime** (`emission_enabled`, `transparency`, `shading_mode`, textures on/off, ...). Godot rebuilds and recompiles the material's shader on every flip, and frees it when no material uses that variant any more. Measured with `tools/material_toggle_probe.gd`: 150-500 ms per flip versus 6-28 ms when only the strength changes. This caused a freeze on every hit and kill (the enemy hit flash); fixed by shipping `emission_enabled = true` with strength 0 and only animating `emission_energy_multiplier` and `emission`. Regression tests: `test_enemy_glow_never_flips_a_material_flag_at_runtime` and the pedestal glow test.
+- Toggle visibility (`visible`) for effects such as the swing box instead; it does not touch the shader.
+- Hit-stop is intentionally short (about 35-75 ms of wall time, measured) and is controlled per attack (`AttackDefinition.hit_stop`) and globally (`CombatFeedback.hit_stop_time_scale`, `enabled`).
+
 ## Extension points for the next phases
 
 - New player states: add a script plus a child node of `StateMachine` named after the state.

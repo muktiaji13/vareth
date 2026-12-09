@@ -11,6 +11,8 @@ signal died(enemy: EnemyController)
 @export var definition: EnemyDefinition
 ## Tests and cutscenes can switch the brain off; gravity and knockback still apply.
 @export var ai_enabled := true
+## Hit flash and windup glow (the body's emission). Off = "reduce flashing" accessibility option.
+@export var flash_enabled := true
 
 var display_name := "Enemy"
 var home_position := Vector3.ZERO
@@ -289,8 +291,12 @@ func _on_died() -> void:
 	died.emit(self)
 
 
+## Glow = emission *strength and colour* only. The material ships with emission_enabled = true
+## and strength 0; flipping the flag at runtime recompiles the shader (150-500 ms hitch).
 func _update_visuals(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
+	if not flash_enabled:
+		return
 	var energy := 0.0
 	var color := Color(1.0, 0.15, 0.1)
 	if _flash_left > 0.0:
@@ -298,6 +304,7 @@ func _update_visuals(delta: float) -> void:
 		color = Color(1, 1, 1)
 	elif _telegraph > 0.0:
 		energy = 0.5 + 3.0 * _telegraph
-	_body_material.emission_enabled = energy > 0.0
-	_body_material.emission = color
-	_body_material.emission_energy_multiplier = energy
+	if not is_equal_approx(energy, _body_material.emission_energy_multiplier):
+		_body_material.emission_energy_multiplier = energy
+	if _body_material.emission != color:
+		_body_material.emission = color

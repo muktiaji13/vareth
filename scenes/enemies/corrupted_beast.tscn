@@ -33,6 +33,9 @@ rings = 3
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
 albedo_color = Color(0.45, 0.14, 0.2, 1)
 roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.15, 0.1, 1)
+emission_energy_multiplier = 0.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_head"]
 size = Vector3(0.55, 0.4, 0.6)
