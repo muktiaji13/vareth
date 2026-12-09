@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactable_pedestal.gd" id="1_ped"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_trigger"]
+radius = 1.2
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_base"]
+height = 1.0
+radius = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+top_radius = 0.4
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.55, 0.55, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_crystal"]
+size = Vector3(0.35, 0.55, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crystal"]
+albedo_color = Color(0.45, 0.75, 0.95, 1)
+roughness = 0.3
+
+[node name="InteractablePedestal" type="Area3D"]
+script = ExtResource("1_ped")
+prompt_text = "Examine"
+
+[node name="Trigger" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("SphereShape3D_trigger")
+
+[node name="Base" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CylinderShape3D_base")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("CylinderMesh_pillar")
+surface_material_override/0 = SubResource("StandardMaterial3D_stone")
+
+[node name="Crystal" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 0, 1.4, 0)
+mesh = SubResource("BoxMesh_crystal")
+material_override = SubResource("StandardMaterial3D_crystal")

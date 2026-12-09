@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PlayerMovementConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_movement_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+walk_speed = 2.2
+run_speed = 5.0
+sprint_speed = 8.0
+ground_acceleration = 45.0
+ground_deceleration = 55.0
+air_acceleration = 14.0
+air_deceleration = 3.0
+turn_rate = 14.0
+jump_height = 1.5
+gravity = 24.0
+fall_gravity_multiplier = 1.35
+terminal_speed = 40.0
+jump_cut_multiplier = 0.5
+coyote_time = 0.1
+jump_buffer_time = 0.12
+hard_land_speed = 14.0
+min_fall_time_for_land = 0.12
+soft_land_time = 0.05
+hard_land_time = 0.3
+hard_land_speed_multiplier = 0.25
+walk_stick_threshold = 0.55
+floor_snap_length = 0.35
+floor_max_angle_degrees = 46.0

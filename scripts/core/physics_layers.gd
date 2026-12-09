@@ -1,0 +1,9 @@
+class_name PhysicsLayers
+extends RefCounted
+## Collision layer bit values. Names must match [layer_names] in project.godot.
+## A body is ON its layer and SCANS its mask.
+
+const WORLD := 1 << 0        # layer 1: static level geometry
+const PLAYER := 1 << 1       # layer 2
+const ENEMY := 1 << 2        # layer 3
+const INTERACTABLE := 1 << 3 # layer 4: Area3D triggers the player can interact with

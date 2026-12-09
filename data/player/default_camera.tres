@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CameraConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/camera_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+distance = 4.5
+pivot_height = 1.5
+fov_degrees = 70.0
+mouse_sensitivity = 0.0025
+stick_sensitivity = 3.0
+invert_y = false
+pitch_min_degrees = -70.0
+pitch_max_degrees = 40.0
+start_pitch_degrees = -15.0
+follow_rate_horizontal = 20.0
+follow_rate_vertical = 9.0
+probe_radius = 0.25
+collision_margin = 0.05

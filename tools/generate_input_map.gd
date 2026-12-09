@@ -1,0 +1,58 @@
+extends SceneTree
+## Writes the default input actions into project.godot.
+## Usage: godot --headless --path . --script res://tools/generate_input_map.gd
+##
+## Bindings use physical keycodes so WASD stays in place on AZERTY/Dvorak layouts.
+## Planned (not yet defined) bindings are listed in docs/TECHNICAL_ARCHITECTURE.md.
+
+const DEADZONE := 0.2
+
+# Each entry: action, keys (physical keycodes), buttons (joypad), axes ([axis, sign]).
+const BINDINGS: Array[Dictionary] = [
+	{"action": "move_forward", "keys": [KEY_W], "buttons": [], "axes": [[JOY_AXIS_LEFT_Y, -1.0]]},
+	{"action": "move_back", "keys": [KEY_S], "buttons": [], "axes": [[JOY_AXIS_LEFT_Y, 1.0]]},
+	{"action": "move_left", "keys": [KEY_A], "buttons": [], "axes": [[JOY_AXIS_LEFT_X, -1.0]]},
+	{"action": "move_right", "keys": [KEY_D], "buttons": [], "axes": [[JOY_AXIS_LEFT_X, 1.0]]},
+	# Arrow keys are a keyboard alternative to the right stick (mouse look is raw motion).
+	{"action": "look_left", "keys": [KEY_LEFT], "buttons": [], "axes": [[JOY_AXIS_RIGHT_X, -1.0]]},
+	{"action": "look_right", "keys": [KEY_RIGHT], "buttons": [], "axes": [[JOY_AXIS_RIGHT_X, 1.0]]},
+	{"action": "look_up", "keys": [KEY_UP], "buttons": [], "axes": [[JOY_AXIS_RIGHT_Y, -1.0]]},
+	{"action": "look_down", "keys": [KEY_DOWN], "buttons": [], "axes": [[JOY_AXIS_RIGHT_Y, 1.0]]},
+	{"action": "sprint", "keys": [KEY_SHIFT], "buttons": [JOY_BUTTON_LEFT_STICK], "axes": []},
+	{"action": "jump", "keys": [KEY_SPACE], "buttons": [JOY_BUTTON_A], "axes": []},
+	# Toggles walk speed on keyboard. Gamepad walks by tilting the stick lightly.
+	{"action": "walk_toggle", "keys": [KEY_X], "buttons": [], "axes": []},
+	{"action": "interact", "keys": [KEY_E], "buttons": [JOY_BUTTON_X], "axes": []},
+	{"action": "pause", "keys": [KEY_ESCAPE], "buttons": [JOY_BUTTON_START], "axes": []},
+	{"action": "toggle_debug_overlay", "keys": [KEY_F3], "buttons": [], "axes": []},
+]
+
+
+func _initialize() -> void:
+	for entry in BINDINGS:
+		var events: Array = []
+		for keycode: int in entry["keys"]:
+			var key_event := InputEventKey.new()
+			key_event.device = -1
+			key_event.physical_keycode = keycode as Key
+			events.append(key_event)
+		for button: int in entry["buttons"]:
+			var button_event := InputEventJoypadButton.new()
+			button_event.device = -1 # all pads, not just pad 0
+			button_event.button_index = button as JoyButton
+			events.append(button_event)
+		for axis_pair: Array in entry["axes"]:
+			var motion_event := InputEventJoypadMotion.new()
+			motion_event.device = -1 # all pads, not just pad 0
+			motion_event.axis = int(axis_pair[0]) as JoyAxis
+			motion_event.axis_value = float(axis_pair[1])
+			events.append(motion_event)
+		ProjectSettings.set_setting("input/" + String(entry["action"]),
+				{"deadzone": DEADZONE, "events": events})
+	var err := ProjectSettings.save()
+	if err != OK:
+		printerr("Failed to save project.godot: ", error_string(err))
+		quit(1)
+		return
+	print("Wrote %d input actions to project.godot" % BINDINGS.size())
+	quit(0)
