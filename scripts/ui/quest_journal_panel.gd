@@ -46,6 +46,8 @@ func _init() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override(&"separation", 12)
@@ -69,7 +71,7 @@ func close() -> void:
 
 
 func refresh() -> void:
-	if _quests == null:
+	if not visible or _quests == null:
 		return
 	for child in _list_box.get_children():
 		child.queue_free()
@@ -98,7 +100,11 @@ func _add_section(heading: String, quests: Array[QuestDefinition], done: bool) -
 		box.add_theme_constant_override(&"separation", 4)
 		_list_box.add_child(box)
 		var q_title := Label.new()
-		q_title.text = ("• [Main] " if quest.is_main else "• [Side] ") + quest.title
+		var branch := _quests.get_completed_branch(quest.id)
+		var branch_tag := ""
+		if done and not branch.is_empty():
+			branch_tag = " — [%s]" % ("Restoration Order" if branch == "restoration" else "Free Arcanists" if branch == "arcanists" else branch.capitalize())
+		q_title.text = ("• [Main] " if quest.is_main else "• [Side] ") + quest.title + branch_tag
 		q_title.add_theme_font_size_override(&"font_size", 16)
 		box.add_child(q_title)
 		var desc := Label.new()

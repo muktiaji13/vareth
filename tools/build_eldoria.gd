@@ -315,32 +315,28 @@ func _add_npcs_and_interactables() -> void:
 	hidden_chest.position = Vector3(19.5, 0, -25.5)
 	hidden_chest.rotation_degrees = Vector3(0, -90, 0)
 	hidden_chest.set("world_flag", "chest_woods_hidden")
-	hidden_chest.set("contents", {"health_potion": 2, "mana_potion": 2})
-	hidden_chest.set("message", "Opened Hidden Alcove Chest: +2 Health Potions, +2 Mana Potions")
+	hidden_chest.set("contents", {"health_potion": 2, "mana_potion": 2, "moonleaf_herb": 2})
+	hidden_chest.set("message", "Opened Hidden Alcove Chest: +2 Health Potions, +2 Mana Potions, +2 Moonleaf Herbs")
 	_root.add_child(hidden_chest)
 
+	# Wild Moonleaf Herbs have no world_flag so they regrow on zone re-entry (preventing crafting/quest soft-locks).
 	var pickup_scene: PackedScene = load(PICKUP_SCENE)
-	var herb_1: Node3D = pickup_scene.instantiate()
-	herb_1.name = "MoonleafHerb_1"
-	herb_1.position = Vector3(-10.5, 0, -25.5)
-	herb_1.set("item_id", &"moonleaf_herb")
-	herb_1.set("count", 1)
-	herb_1.set("world_flag", "herb_woods_1")
-	herb_1.set("prompt_text", "Gather Moonleaf Herb")
-	herb_1.set("message", "Gathered Moonleaf Herb")
-	herb_1.set("tint", Color(0.35, 0.9, 0.56, 1.0))
-	_root.add_child(herb_1)
-
-	var herb_2: Node3D = pickup_scene.instantiate()
-	herb_2.name = "MoonleafHerb_2"
-	herb_2.position = Vector3(9.5, 0, -39.5)
-	herb_2.set("item_id", &"moonleaf_herb")
-	herb_2.set("count", 1)
-	herb_2.set("world_flag", "herb_woods_2")
-	herb_2.set("prompt_text", "Gather Moonleaf Herb")
-	herb_2.set("message", "Gathered Moonleaf Herb")
-	herb_2.set("tint", Color(0.35, 0.9, 0.56, 1.0))
-	_root.add_child(herb_2)
+	for i in 3:
+		var herb_positions: Array[Vector3] = [
+			Vector3(-10.5, 0, -25.5),
+			Vector3(9.5, 0, -39.5),
+			Vector3(-8.5, 0, -49.0),
+		]
+		var herb: Node3D = pickup_scene.instantiate()
+		herb.name = "MoonleafHerb_%d" % (i + 1)
+		herb.position = herb_positions[i]
+		herb.set("item_id", &"moonleaf_herb")
+		herb.set("count", 1)
+		herb.set("world_flag", "")
+		herb.set("prompt_text", "Gather Moonleaf Herb")
+		herb.set("message", "Gathered Moonleaf Herb")
+		herb.set("tint", Color(0.35, 0.9, 0.56, 1.0))
+		_root.add_child(herb)
 
 
 func _add_navigation() -> void:

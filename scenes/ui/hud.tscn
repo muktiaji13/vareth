@@ -329,11 +329,12 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -78.0
-offset_right = 680.0
+offset_top = -98.0
+offset_right = 430.0
 offset_bottom = -56.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
-text = "[1] HP x0   [2] MP x0   [Tab] Pack   [J] Quests"
+text = "Lv 1 (0/100 XP)
+[1] HP:0  [2] MP:0  [Tab] Pack  [J] Quest  [K] Skills"

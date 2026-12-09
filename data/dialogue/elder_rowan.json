@@ -3,6 +3,7 @@
   "entry": [
     { "if": { "quest_state": ["eldoria_shards", "ready_to_turn_in"] }, "to": "turn_in" },
     { "if": { "quest_state": ["fate_of_the_shard", "ready_to_turn_in"] }, "to": "shard_decide" },
+    { "if": { "quest_state": ["fate_of_the_shard", "active"] }, "to": "shard_need_item" },
     { "if": { "flag_eq": ["faction_choice", "restoration"] }, "to": "chose_restoration" },
     { "if": { "flag_eq": ["faction_choice", "arcanists"] }, "to": "chose_arcanists" },
     { "if": { "quest_state": ["eldoria_shards", "completed"] }, "to": "after" },
@@ -64,6 +65,13 @@
       "line": "ROWAN_SHARD_ACCEPTED",
       "next": "end"
     },
+    "shard_need_item": {
+      "speaker": "Elder Rowan",
+      "line": "ROWAN_SHARD_NEED_ITEM",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
     "shard_decide": {
       "speaker": "Elder Rowan",
       "line": "ROWAN_SHARD_DECIDE",
@@ -71,9 +79,10 @@
         {
           "text": "OPT_SIDE_RESTORATION",
           "to": "chose_restoration",
+          "if": { "has_item": ["origin_shard_eldoria", 1] },
           "actions": [
-            { "set_flag": ["faction_choice", "restoration"] },
-            { "complete_quest_branch": ["fate_of_the_shard", "restoration"] }
+            { "complete_quest_branch": ["fate_of_the_shard", "restoration"] },
+            { "set_flag": ["faction_choice", "restoration"] }
           ]
         },
         { "text": "OPT_LATER", "to": "end" }

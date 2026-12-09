@@ -112,3 +112,51 @@ func test_all_crafting_recipes_validate_and_craft_consumes_ingredients() -> void
 
 	inv.free()
 	craft.free()
+
+
+func test_progression_from_dict_strips_orphan_tier2_skills_caps_armor_and_zeroes_max_level_xp() -> void:
+	var prog := ProgressionSystem.new()
+	prog.load_defaults()
+
+	# Orphan tier-2 skill ("elemental_surge" without "arcane_flow") must be stripped on deserialize,
+	# while a valid chain stored out-of-order (["keen_edge", "spellblade_tempo"] reversed) is kept.
+	prog.from_dict({
+		"level": prog.config.max_level + 5,
+		"xp": 999,
+		"attribute_points": 0,
+		"skill_points": 0,
+		"attributes": {"vitality": 0, "intelligence": 0, "agility": 0, "strength": 0},
+		"unlocked_skills": ["elemental_surge", "spellblade_tempo", "keen_edge", "unknown_skill"],
+	})
+	check_eq(prog.level, prog.config.max_level, "level clamped to max_level")
+	check_eq(prog.xp, 0, "xp zeroed when at max_level")
+	check(not prog.has_skill(&"elemental_surge"), "orphan tier-2 skill stripped")
+	check(not prog.has_skill(&"unknown_skill"), "unknown skill ignored")
+	check(prog.has_skill(&"keen_edge") and prog.has_skill(&"spellblade_tempo"),
+			"valid out-of-order prerequisite chain preserved")
+
+	# Armor cap: Iron Resolve (+2) + stacked high-armor gear cannot exceed config.max_armor (10).
+	var inv := InventorySystem.new()
+	inv.load_default_items()
+	var mega_armor := ItemDefinition.new()
+	mega_armor.id = &"test_mega_armor"
+	mega_armor.display_name = "Test Mega Armor"
+	mega_armor.category = ItemDefinition.Category.EQUIPMENT
+	mega_armor.equip_slot = ItemDefinition.EquipSlot.ARMOR
+	mega_armor.armor_bonus = 25.0
+	inv.register_items([mega_armor])
+	inv.add_item(&"test_mega_armor", 1)
+	inv.equip_item(&"test_mega_armor")
+	var stats := prog.compute_stats(inv)
+	check_near(float(stats["armor"]), prog.config.max_armor, 0.001,
+			"derived armor clamped to config.max_armor (10.0)")
+
+	# Invalid/empty crafting recipe rejected cleanly without mutating inventory.
+	var craft := CraftingSystem.new()
+	var bad_recipe := CraftingRecipe.new()
+	check(not craft.can_craft(bad_recipe, inv), "empty/invalid recipe rejected by can_craft")
+	check(not craft.craft(bad_recipe, inv), "empty/invalid recipe rejected by craft")
+
+	inv.free()
+	prog.free()
+	craft.free()

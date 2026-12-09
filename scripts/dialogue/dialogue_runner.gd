@@ -113,21 +113,29 @@ func eval_condition(cond: Variant) -> bool:
 				return false
 		return true
 	if d.has("quest_state"):
+		if not (d["quest_state"] is Array):
+			return false
 		var args: Array = d["quest_state"]
 		if _quests == null or args.size() < 2:
 			return false
 		return _quests.get_state_name(StringName(String(args[0]))) == String(args[1])
 	if d.has("flag"):
+		if not (d["flag"] is Array):
+			return false
 		var args: Array = d["flag"]
 		if _world_state == null or args.size() < 2:
 			return false
 		return _world_state.has_flag(String(args[0])) == bool(args[1])
 	if d.has("flag_eq"):
+		if not (d["flag_eq"] is Array):
+			return false
 		var args: Array = d["flag_eq"]
 		if _world_state == null or args.size() < 2:
 			return false
 		return str(_world_state.get_flag(String(args[0]), "")) == str(args[1])
 	if d.has("has_item"):
+		if not (d["has_item"] is Array):
+			return false
 		var args: Array = d["has_item"]
 		if _inventory == null or args.size() < 2:
 			return false
@@ -146,15 +154,15 @@ func apply_actions(actions: Variant) -> void:
 			_quests.start_quest(StringName(String(act["start_quest"])), _inventory, _world_state)
 		if act.has("complete_quest") and _quests != null:
 			_quests.complete_quest(StringName(String(act["complete_quest"])), _inventory)
-		if act.has("complete_quest_branch") and _quests != null:
+		if act.has("complete_quest_branch") and _quests != null and act["complete_quest_branch"] is Array:
 			var b_args: Array = act["complete_quest_branch"]
 			if b_args.size() >= 2:
 				_quests.complete_quest(StringName(String(b_args[0])), _inventory, String(b_args[1]))
-		if act.has("give_item") and _inventory != null:
+		if act.has("give_item") and _inventory != null and act["give_item"] is Array:
 			var args: Array = act["give_item"]
 			if args.size() >= 2:
 				_inventory.add_item(StringName(String(args[0])), int(args[1]))
-		if act.has("set_flag") and _world_state != null:
+		if act.has("set_flag") and _world_state != null and act["set_flag"] is Array:
 			var args: Array = act["set_flag"]
 			if args.size() >= 2:
 				_world_state.set_flag(String(args[0]), args[1])
@@ -188,6 +196,7 @@ static func validate_graph(graph: Dictionary, strings: Dictionary) -> PackedStri
 			problems.append("node '%s' is not a Dictionary" % id)
 			continue
 		var d := node as Dictionary
+		_validate_actions(d.get("actions", []), id, problems)
 		if bool(d.get("end", false)):
 			continue
 		var line_key := String(d.get("line", ""))
@@ -210,7 +219,29 @@ static func validate_graph(graph: Dictionary, strings: Dictionary) -> PackedStri
 				if not node_map.has(to_id):
 					problems.append("node '%s' choice target '%s' does not exist" % [id, to_id])
 				_validate_cond(c.get("if", {}), id, problems)
+				_validate_actions(c.get("actions", []), id, problems)
 	return problems
+
+
+static func _validate_actions(actions: Variant, owner_id: String, problems: PackedStringArray) -> void:
+	if not (actions is Array):
+		problems.append("node '%s' actions must be an Array" % owner_id)
+		return
+	for raw in actions:
+		if not (raw is Dictionary):
+			problems.append("node '%s' action must be a Dictionary" % owner_id)
+			continue
+		var act := raw as Dictionary
+		for key in act.keys():
+			var k := String(key)
+			if k in ["start_quest", "complete_quest"]:
+				if not (act[key] is String) or String(act[key]).is_empty():
+					problems.append("node '%s' action '%s' expects non-empty String" % [owner_id, k])
+			elif k in ["complete_quest_branch", "give_item", "set_flag"]:
+				if not (act[key] is Array) or (act[key] as Array).size() < 2:
+					problems.append("node '%s' action '%s' expects 2-element Array" % [owner_id, k])
+			else:
+				problems.append("node '%s' uses unknown action '%s'" % [owner_id, k])
 
 
 static func _validate_cond(cond: Variant, owner_id: String, problems: PackedStringArray) -> void:

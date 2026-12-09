@@ -65,6 +65,8 @@ static func load_validated(path: String) -> Dictionary:
 			continue
 		var version := int(data["version"])
 		data["version"] = version
+		if version < 1:
+			continue
 		if version > SAVE_VERSION:
 			saw_newer = true
 			continue

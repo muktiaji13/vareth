@@ -48,6 +48,8 @@ func _init() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override(&"separation", 10)
@@ -72,7 +74,7 @@ func close() -> void:
 
 
 func refresh() -> void:
-	if _crafting == null or _inventory == null:
+	if not visible or _crafting == null or _inventory == null:
 		return
 	for child in _list_box.get_children():
 		_list_box.remove_child(child)
@@ -113,13 +115,18 @@ func refresh() -> void:
 		var req_lbl := Label.new()
 		req_lbl.text = "Needs: " + ", ".join(parts)
 		req_lbl.add_theme_font_size_override(&"font_size", 12)
-		var craftable := _crafting.can_craft(recipe, _inventory)
-		req_lbl.add_theme_color_override(&"font_color", Color(0.58, 0.92, 0.62) if craftable else Color(0.92, 0.52, 0.48))
+		var has_mats := _crafting.has_ingredients(recipe, _inventory)
+		var has_space := _crafting.has_output_space(recipe, _inventory)
+		var craftable := has_mats and has_space
+		req_lbl.add_theme_color_override(&"font_color", Color(0.58, 0.92, 0.62) if has_mats else Color(0.92, 0.52, 0.48))
 		info.add_child(req_lbl)
 
 		var btn := Button.new()
-		btn.text = "Craft"
-		btn.custom_minimum_size = Vector2(88, 34)
+		if not has_space:
+			btn.text = "Owned" if out_def != null and out_def.max_stack == 1 else "Pack Full"
+		else:
+			btn.text = "Craft"
+		btn.custom_minimum_size = Vector2(92, 34)
 		btn.disabled = not craftable
 		btn.pressed.connect(func() -> void:
 			if _crafting.craft(recipe, _inventory):

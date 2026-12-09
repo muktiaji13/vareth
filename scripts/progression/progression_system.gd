@@ -190,7 +190,7 @@ func compute_stats(inventory: InventorySystem = null) -> Dictionary:
 		"max_health": maxf(max_hp, 1.0),
 		"max_mana": maxf(max_mana, 1.0),
 		"mana_regen": maxf(mana_regen, 0.0),
-		"armor": maxf(armor, 0.0),
+		"armor": clampf(armor, 0.0, cfg.max_armor),
 		"melee_flat": melee_flat,
 		"melee_mult": maxf(1.0 + melee_pct, 0.1),
 		"spell_flat": spell_flat,
@@ -233,17 +233,29 @@ func to_dict() -> Dictionary:
 func from_dict(data: Dictionary) -> void:
 	var max_lv := config.max_level if config != null else 20
 	level = clampi(int(data.get("level", 1)), 1, max_lv)
-	xp = maxi(int(data.get("xp", 0)), 0)
+	xp = 0 if level >= max_lv else maxi(int(data.get("xp", 0)), 0)
 	attribute_points = maxi(int(data.get("attribute_points", 0)), 0)
 	skill_points = maxi(int(data.get("skill_points", 0)), 0)
 	var raw_attrs = data.get("attributes", {})
 	for k in ATTRIBUTE_KEYS:
 		attributes[k] = maxi(int(raw_attrs.get(String(k), 0)), 0) if raw_attrs is Dictionary else 0
 	unlocked_skills.clear()
+	var candidates: Array[StringName] = []
 	var raw_skills = data.get("unlocked_skills", [])
 	if raw_skills is Array:
 		for raw_id in raw_skills:
 			var id := StringName(String(raw_id))
-			if _skills.has(id) and not (id in unlocked_skills):
+			if _skills.has(id) and not (id in candidates):
+				candidates.append(id)
+	# Fixed-point pass: keep valid prerequisite chains regardless of array order, strip orphans.
+	var progressed := true
+	while progressed:
+		progressed = false
+		for id in candidates:
+			if id in unlocked_skills:
+				continue
+			var s := get_skill(id)
+			if s.prerequisite_id == &"" or (s.prerequisite_id in unlocked_skills):
 				unlocked_skills.append(id)
+				progressed = true
 	changed.emit()

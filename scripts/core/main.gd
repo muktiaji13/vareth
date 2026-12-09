@@ -29,6 +29,7 @@ var checkpoint_position := Vector3(0, 0.05, 8)
 var _current_zone: Node3D
 var _active_boss: BossController
 var _ui_audio: AudioStreamPlayer
+var _loading_save := false
 
 @onready var zone_container: Node3D = $ZoneContainer
 @onready var player: PlayerController = $Player
@@ -199,9 +200,10 @@ func load_game(path: String = "") -> bool:
 
 
 func apply_save_data(data: Dictionary) -> void:
+	_loading_save = true
 	world_state.from_dict(data["world_flags"] as Dictionary)
-	inventory.from_dict(data["inventory"] as Dictionary)
 	quests.from_dict(data["quests"] as Dictionary)
+	inventory.from_dict(data["inventory"] as Dictionary)
 	progression.from_dict(data["progression"] as Dictionary)
 	player.refresh_rpg_stats()
 	var p: Dictionary = data["player"]
@@ -221,6 +223,7 @@ func apply_save_data(data: Dictionary) -> void:
 			checkpoint_position = Vector3(float(cp_pos[0]), float(cp_pos[1]), float(cp_pos[2]))
 	if checkpoint_zone_id == current_zone_id:
 		player.spawn_transform = Transform3D(Basis.IDENTITY, checkpoint_position)
+	_loading_save = false
 	quests.sync_inventory(inventory)
 	quests.sync_world_state(world_state)
 	_refresh_npc_markers()
@@ -398,6 +401,8 @@ func _on_player_revived() -> void:
 
 
 func _on_inventory_changed() -> void:
+	if _loading_save:
+		return
 	quests.sync_inventory(inventory)
 	_refresh_npc_markers()
 

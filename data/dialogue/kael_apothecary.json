@@ -3,12 +3,12 @@
   "entry": [
     { "if": { "quest_state": ["woods_herbs", "ready_to_turn_in"] }, "to": "turn_in" },
     { "if": { "quest_state": ["fate_of_the_shard", "ready_to_turn_in"] }, "to": "shard_decide" },
+    { "if": { "flag": ["kael_gift_given", false] }, "to": "intro_gift" },
     { "if": { "quest_state": ["woods_herbs", "active"] }, "to": "active" },
     { "if": { "flag_eq": ["faction_choice", "arcanists"] }, "to": "chose_arcanists" },
     { "if": { "flag_eq": ["faction_choice", "restoration"] }, "to": "chose_restoration" },
     { "if": { "quest_state": ["woods_herbs", "completed"] }, "to": "after" },
-    { "if": { "flag": ["kael_gift_given", true] }, "to": "quest_offer" },
-    { "to": "intro_gift" }
+    { "to": "quest_offer" }
   ],
   "nodes": {
     "intro_gift": {
@@ -54,10 +54,17 @@
         {
           "text": "OPT_SIDE_ARCANISTS",
           "to": "chose_arcanists",
+          "if": { "has_item": ["origin_shard_eldoria", 1] },
           "actions": [
-            { "set_flag": ["faction_choice", "arcanists"] },
-            { "complete_quest_branch": ["fate_of_the_shard", "arcanists"] }
+            { "complete_quest_branch": ["fate_of_the_shard", "arcanists"] },
+            { "set_flag": ["faction_choice", "arcanists"] }
           ]
+        },
+        {
+          "text": "OPT_ACCEPT_HERBS",
+          "to": "accepted",
+          "if": { "quest_state": ["woods_herbs", "available"] },
+          "actions": [{ "start_quest": "woods_herbs" }]
         },
         { "text": "OPT_LATER", "to": "end" }
       ]
@@ -66,6 +73,12 @@
       "speaker": "Kael the Apothecary",
       "line": "KAEL_CHOSE_ARCANISTS",
       "choices": [
+        {
+          "text": "OPT_ACCEPT_HERBS",
+          "to": "accepted",
+          "if": { "quest_state": ["woods_herbs", "available"] },
+          "actions": [{ "start_quest": "woods_herbs" }]
+        },
         { "text": "OPT_FAREWELL", "to": "end" }
       ]
     },
@@ -73,6 +86,12 @@
       "speaker": "Kael the Apothecary",
       "line": "KAEL_CHOSE_RESTORATION",
       "choices": [
+        {
+          "text": "OPT_ACCEPT_HERBS",
+          "to": "accepted",
+          "if": { "quest_state": ["woods_herbs", "available"] },
+          "actions": [{ "start_quest": "woods_herbs" }]
+        },
         { "text": "OPT_FAREWELL", "to": "end" }
       ]
     },

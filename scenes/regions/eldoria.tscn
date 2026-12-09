@@ -902,12 +902,12 @@ agent_height = 1.8
 agent_radius = 0.6
 agent_max_climb = 0.4
 
-[node name="Eldoria" type="Node3D" unique_id=1156383496]
+[node name="Eldoria" type="Node3D" unique_id=1790897863]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2129973446]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=141824894]
 environment = SubResource("Environment_m8mar")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1067019209]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=823508172]
 transform = Transform3D(0.88294756, -0.31413782, 0.34888536, 0, 0.7431448, 0.6691306, -0.46947157, -0.59080726, 0.6561579, 0, 0, 0)
 light_color = Color(1, 0.95, 0.86, 1)
 light_energy = 0.68
@@ -915,996 +915,996 @@ shadow_enabled = true
 directional_shadow_mode = 0
 directional_shadow_max_distance = 65.0
 
-[node name="Terrain" type="Node3D" parent="." unique_id=1389121576]
+[node name="Terrain" type="Node3D" parent="." unique_id=2142991963]
 
-[node name="Ground" type="StaticBody3D" parent="Terrain" unique_id=1116164407]
+[node name="Ground" type="StaticBody3D" parent="Terrain" unique_id=478170671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -21)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Terrain/Ground" unique_id=1257664884]
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Ground" unique_id=1671125520]
 material_override = SubResource("StandardMaterial3D_8rw74")
 mesh = SubResource("BoxMesh_c1qmb")
 
-[node name="Collision" type="CollisionShape3D" parent="Terrain/Ground" unique_id=64265792]
+[node name="Collision" type="CollisionShape3D" parent="Terrain/Ground" unique_id=934225711]
 shape = SubResource("BoxShape3D_3imtp")
 
-[node name="VillageSquare" type="MeshInstance3D" parent="Terrain" unique_id=1598608287]
+[node name="VillageSquare" type="MeshInstance3D" parent="Terrain" unique_id=919563427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 material_override = SubResource("StandardMaterial3D_1p8n6")
 mesh = SubResource("BoxMesh_wlnga")
 
-[node name="NorthRoad" type="MeshInstance3D" parent="Terrain" unique_id=1190722360]
+[node name="NorthRoad" type="MeshInstance3D" parent="Terrain" unique_id=1662789135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
 material_override = SubResource("StandardMaterial3D_5afdq")
 mesh = SubResource("BoxMesh_flpk7")
 
-[node name="EastTrail" type="MeshInstance3D" parent="Terrain" unique_id=762457430]
+[node name="EastTrail" type="MeshInstance3D" parent="Terrain" unique_id=47684902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -25.5)
 material_override = SubResource("StandardMaterial3D_5afdq")
 mesh = SubResource("BoxMesh_7cq8t")
 
-[node name="Village" type="Node3D" parent="." unique_id=1723025158]
+[node name="Village" type="Node3D" parent="." unique_id=840267000]
 
-[node name="CottageWest" type="Node3D" parent="Village" unique_id=839340723]
+[node name="CottageWest" type="Node3D" parent="Village" unique_id=49683933]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, 5)
 
-[node name="Walls" type="StaticBody3D" parent="Village/CottageWest" unique_id=1339335393]
+[node name="Walls" type="StaticBody3D" parent="Village/CottageWest" unique_id=1192174829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/CottageWest/Walls" unique_id=1300457570]
+[node name="Mesh" type="MeshInstance3D" parent="Village/CottageWest/Walls" unique_id=1959439463]
 material_override = SubResource("StandardMaterial3D_pmpyt")
 mesh = SubResource("BoxMesh_kn613")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/CottageWest/Walls" unique_id=1453359706]
+[node name="Collision" type="CollisionShape3D" parent="Village/CottageWest/Walls" unique_id=1419944689]
 shape = SubResource("BoxShape3D_cxmxj")
 
-[node name="Roof" type="MeshInstance3D" parent="Village/CottageWest" unique_id=32859852]
+[node name="Roof" type="MeshInstance3D" parent="Village/CottageWest" unique_id=616511622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
 material_override = SubResource("StandardMaterial3D_7qdan")
 mesh = SubResource("PrismMesh_l803p")
 
-[node name="Door" type="MeshInstance3D" parent="Village/CottageWest" unique_id=1289326020]
+[node name="Door" type="MeshInstance3D" parent="Village/CottageWest" unique_id=1586814774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -2.42)
 material_override = SubResource("StandardMaterial3D_anh2v")
 mesh = SubResource("BoxMesh_7522k")
 
-[node name="CottageEast" type="Node3D" parent="Village" unique_id=2050393837]
+[node name="CottageEast" type="Node3D" parent="Village" unique_id=76234492]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, 5)
 
-[node name="Walls" type="StaticBody3D" parent="Village/CottageEast" unique_id=1254009729]
+[node name="Walls" type="StaticBody3D" parent="Village/CottageEast" unique_id=844414569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/CottageEast/Walls" unique_id=1832037136]
+[node name="Mesh" type="MeshInstance3D" parent="Village/CottageEast/Walls" unique_id=1901304747]
 material_override = SubResource("StandardMaterial3D_pmpyt")
 mesh = SubResource("BoxMesh_h0s86")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/CottageEast/Walls" unique_id=155286591]
+[node name="Collision" type="CollisionShape3D" parent="Village/CottageEast/Walls" unique_id=1315559748]
 shape = SubResource("BoxShape3D_gf1us")
 
-[node name="Roof" type="MeshInstance3D" parent="Village/CottageEast" unique_id=1096466561]
+[node name="Roof" type="MeshInstance3D" parent="Village/CottageEast" unique_id=1038224268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
 material_override = SubResource("StandardMaterial3D_7qdan")
 mesh = SubResource("PrismMesh_78xrm")
 
-[node name="Door" type="MeshInstance3D" parent="Village/CottageEast" unique_id=853332586]
+[node name="Door" type="MeshInstance3D" parent="Village/CottageEast" unique_id=1847352871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -2.42)
 material_override = SubResource("StandardMaterial3D_anh2v")
 mesh = SubResource("BoxMesh_b68xo")
 
-[node name="CottageSouth" type="Node3D" parent="Village" unique_id=726854005]
+[node name="CottageSouth" type="Node3D" parent="Village" unique_id=1728426802]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17)
 
-[node name="Walls" type="StaticBody3D" parent="Village/CottageSouth" unique_id=640360199]
+[node name="Walls" type="StaticBody3D" parent="Village/CottageSouth" unique_id=408167616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/CottageSouth/Walls" unique_id=1966325694]
+[node name="Mesh" type="MeshInstance3D" parent="Village/CottageSouth/Walls" unique_id=828049249]
 material_override = SubResource("StandardMaterial3D_pmpyt")
 mesh = SubResource("BoxMesh_a5mia")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/CottageSouth/Walls" unique_id=90228473]
+[node name="Collision" type="CollisionShape3D" parent="Village/CottageSouth/Walls" unique_id=1821711175]
 shape = SubResource("BoxShape3D_pqtgj")
 
-[node name="Roof" type="MeshInstance3D" parent="Village/CottageSouth" unique_id=2078026219]
+[node name="Roof" type="MeshInstance3D" parent="Village/CottageSouth" unique_id=1661073254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
 material_override = SubResource("StandardMaterial3D_7qdan")
 mesh = SubResource("PrismMesh_pl3n4")
 
-[node name="Door" type="MeshInstance3D" parent="Village/CottageSouth" unique_id=872167166]
+[node name="Door" type="MeshInstance3D" parent="Village/CottageSouth" unique_id=151016602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -2.42)
 material_override = SubResource("StandardMaterial3D_anh2v")
 mesh = SubResource("BoxMesh_gtvrn")
 
-[node name="CenterPlinth" type="StaticBody3D" parent="Village" unique_id=424068475]
+[node name="CenterPlinth" type="StaticBody3D" parent="Village" unique_id=415527290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/CenterPlinth" unique_id=1395498624]
+[node name="Mesh" type="MeshInstance3D" parent="Village/CenterPlinth" unique_id=1261629803]
 material_override = SubResource("StandardMaterial3D_enfjq")
 mesh = SubResource("BoxMesh_8u3np")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/CenterPlinth" unique_id=791341989]
+[node name="Collision" type="CollisionShape3D" parent="Village/CenterPlinth" unique_id=596240985]
 shape = SubResource("BoxShape3D_fmy70")
 
-[node name="CenterColumn" type="StaticBody3D" parent="Village" unique_id=1088098464]
+[node name="CenterColumn" type="StaticBody3D" parent="Village" unique_id=1339698405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/CenterColumn" unique_id=2096950745]
+[node name="Mesh" type="MeshInstance3D" parent="Village/CenterColumn" unique_id=703003285]
 material_override = SubResource("StandardMaterial3D_enfjq")
 mesh = SubResource("CylinderMesh_wd6px")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/CenterColumn" unique_id=1696339188]
+[node name="Collision" type="CollisionShape3D" parent="Village/CenterColumn" unique_id=1299192633]
 shape = SubResource("CylinderShape3D_0titb")
 
-[node name="CenterLantern" type="MeshInstance3D" parent="Village" unique_id=1170309117]
+[node name="CenterLantern" type="MeshInstance3D" parent="Village" unique_id=1034279687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -1.5)
 material_override = SubResource("StandardMaterial3D_c0x5c")
 mesh = SubResource("BoxMesh_axcub")
 
-[node name="GateLeft" type="StaticBody3D" parent="Village" unique_id=115099973]
+[node name="GateLeft" type="StaticBody3D" parent="Village" unique_id=758483621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.1, -8)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/GateLeft" unique_id=1613344820]
+[node name="Mesh" type="MeshInstance3D" parent="Village/GateLeft" unique_id=133444919]
 material_override = SubResource("StandardMaterial3D_enfjq")
 mesh = SubResource("BoxMesh_kdtvn")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/GateLeft" unique_id=1689966059]
+[node name="Collision" type="CollisionShape3D" parent="Village/GateLeft" unique_id=1331505532]
 shape = SubResource("BoxShape3D_k8821")
 
-[node name="GateRight" type="StaticBody3D" parent="Village" unique_id=1281597428]
+[node name="GateRight" type="StaticBody3D" parent="Village" unique_id=333531630]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.1, -8)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/GateRight" unique_id=540001792]
+[node name="Mesh" type="MeshInstance3D" parent="Village/GateRight" unique_id=1278655425]
 material_override = SubResource("StandardMaterial3D_enfjq")
 mesh = SubResource("BoxMesh_65blu")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/GateRight" unique_id=184134982]
+[node name="Collision" type="CollisionShape3D" parent="Village/GateRight" unique_id=1294345071]
 shape = SubResource("BoxShape3D_xn57e")
 
-[node name="GateLintel" type="StaticBody3D" parent="Village" unique_id=1857154178]
+[node name="GateLintel" type="StaticBody3D" parent="Village" unique_id=1176570440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -8)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/GateLintel" unique_id=845922959]
+[node name="Mesh" type="MeshInstance3D" parent="Village/GateLintel" unique_id=961822124]
 material_override = SubResource("StandardMaterial3D_anh2v")
 mesh = SubResource("BoxMesh_gkgxw")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/GateLintel" unique_id=621377200]
+[node name="Collision" type="CollisionShape3D" parent="Village/GateLintel" unique_id=1115844871]
 shape = SubResource("BoxShape3D_52yld")
 
-[node name="FenceLeft" type="StaticBody3D" parent="Village" unique_id=483691811]
+[node name="FenceLeft" type="StaticBody3D" parent="Village" unique_id=1384469378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0.55, -8)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/FenceLeft" unique_id=691723610]
+[node name="Mesh" type="MeshInstance3D" parent="Village/FenceLeft" unique_id=1623928278]
 material_override = SubResource("StandardMaterial3D_anh2v")
 mesh = SubResource("BoxMesh_7n1fg")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/FenceLeft" unique_id=2025967546]
+[node name="Collision" type="CollisionShape3D" parent="Village/FenceLeft" unique_id=8491663]
 shape = SubResource("BoxShape3D_pjfii")
 
-[node name="FenceRight" type="StaticBody3D" parent="Village" unique_id=1629078864]
+[node name="FenceRight" type="StaticBody3D" parent="Village" unique_id=260962418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.55, -8)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Village/FenceRight" unique_id=2113417025]
+[node name="Mesh" type="MeshInstance3D" parent="Village/FenceRight" unique_id=962097087]
 material_override = SubResource("StandardMaterial3D_anh2v")
 mesh = SubResource("BoxMesh_xj4xu")
 
-[node name="Collision" type="CollisionShape3D" parent="Village/FenceRight" unique_id=21112531]
+[node name="Collision" type="CollisionShape3D" parent="Village/FenceRight" unique_id=418658892]
 shape = SubResource("BoxShape3D_b7cli")
 
-[node name="WhisperingWoods" type="Node3D" parent="." unique_id=1301361595]
+[node name="WhisperingWoods" type="Node3D" parent="." unique_id=330746481]
 
-[node name="Tree_00" type="Node3D" parent="WhisperingWoods" unique_id=1024582874]
+[node name="Tree_00" type="Node3D" parent="WhisperingWoods" unique_id=267252571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -14)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_00" unique_id=242500841]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_00" unique_id=1230628153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_00/Trunk" unique_id=1398794270]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_00/Trunk" unique_id=1386047443]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_5oaph")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_00/Trunk" unique_id=331603774]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_00/Trunk" unique_id=717323588]
 shape = SubResource("CylinderShape3D_f1hov")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_00" unique_id=4141878]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_00" unique_id=893950660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.79, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_epmlm")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_00" unique_id=1934650604]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_00" unique_id=1617348509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.095, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_ns3dy")
 
-[node name="Tree_01" type="Node3D" parent="WhisperingWoods" unique_id=130741934]
+[node name="Tree_01" type="Node3D" parent="WhisperingWoods" unique_id=1235811956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -17)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_01" unique_id=763019408]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_01" unique_id=830652268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.378, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_01/Trunk" unique_id=231102479]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_01/Trunk" unique_id=388791466]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_vdp0n")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_01/Trunk" unique_id=667608793]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_01/Trunk" unique_id=687158982]
 shape = SubResource("CylinderShape3D_kv3jw")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_01" unique_id=1658073887]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_01" unique_id=1243374068]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.286, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_tcg41")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_01" unique_id=916904892]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_01" unique_id=1457514860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.823, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_sbkwb")
 
-[node name="Tree_02" type="Node3D" parent="WhisperingWoods" unique_id=1384187167]
+[node name="Tree_02" type="Node3D" parent="WhisperingWoods" unique_id=1326981366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -21)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_02" unique_id=1257103717]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_02" unique_id=1739410611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.586, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_02/Trunk" unique_id=623718850]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_02/Trunk" unique_id=2009215764]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_yiwtw")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_02/Trunk" unique_id=1620727688]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_02/Trunk" unique_id=1036942128]
 shape = SubResource("CylinderShape3D_sdl7b")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_02" unique_id=1289531961]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_02" unique_id=651441181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.782, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_utjbr")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_02" unique_id=1473228850]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_02" unique_id=404504190]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.551, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_2fsx4")
 
-[node name="Tree_03" type="Node3D" parent="WhisperingWoods" unique_id=1797266272]
+[node name="Tree_03" type="Node3D" parent="WhisperingWoods" unique_id=8037477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -27)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_03" unique_id=97154546]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_03" unique_id=797073989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.794, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_03/Trunk" unique_id=549334105]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_03/Trunk" unique_id=611204830]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_s2pfd")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_03/Trunk" unique_id=87272649]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_03/Trunk" unique_id=692893903]
 shape = SubResource("CylinderShape3D_nne0u")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_03" unique_id=2006747659]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_03" unique_id=963283516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.278, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_dhinp")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_03" unique_id=1629185206]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_03" unique_id=1745736947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.279, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_hsnro")
 
-[node name="Tree_04" type="Node3D" parent="WhisperingWoods" unique_id=1135935234]
+[node name="Tree_04" type="Node3D" parent="WhisperingWoods" unique_id=371013467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -31)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_04" unique_id=753743625]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_04" unique_id=101106025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_04/Trunk" unique_id=1482259553]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_04/Trunk" unique_id=1349734113]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_64bgs")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_04/Trunk" unique_id=1902448891]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_04/Trunk" unique_id=1436308898]
 shape = SubResource("CylinderShape3D_kuofs")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_04" unique_id=592713671]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_04" unique_id=1965165182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.79, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_nxqve")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_04" unique_id=1930002855]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_04" unique_id=193447887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.095, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_dga3g")
 
-[node name="Tree_05" type="Node3D" parent="WhisperingWoods" unique_id=2048150696]
+[node name="Tree_05" type="Node3D" parent="WhisperingWoods" unique_id=876899558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -37)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_05" unique_id=2074425249]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_05" unique_id=1748242400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.378, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_05/Trunk" unique_id=106728637]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_05/Trunk" unique_id=1825267006]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_wso5l")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_05/Trunk" unique_id=697108915]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_05/Trunk" unique_id=2008568722]
 shape = SubResource("CylinderShape3D_oi7n6")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_05" unique_id=288501391]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_05" unique_id=2085021497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.286, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_cg5ct")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_05" unique_id=1435205978]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_05" unique_id=225244515]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.823, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_o87qb")
 
-[node name="Tree_06" type="Node3D" parent="WhisperingWoods" unique_id=287303929]
+[node name="Tree_06" type="Node3D" parent="WhisperingWoods" unique_id=1189811215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -44)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_06" unique_id=585356796]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_06" unique_id=632854596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.586, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_06/Trunk" unique_id=1013008386]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_06/Trunk" unique_id=2136546930]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_hseci")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_06/Trunk" unique_id=969357774]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_06/Trunk" unique_id=1857365867]
 shape = SubResource("CylinderShape3D_iju1u")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_06" unique_id=2066885817]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_06" unique_id=22241907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.782, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_ygni7")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_06" unique_id=1112418379]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_06" unique_id=792881075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.551, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_u27e7")
 
-[node name="Tree_07" type="Node3D" parent="WhisperingWoods" unique_id=1456763741]
+[node name="Tree_07" type="Node3D" parent="WhisperingWoods" unique_id=114777981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -49)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_07" unique_id=120565832]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_07" unique_id=1193649654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.794, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_07/Trunk" unique_id=1229097220]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_07/Trunk" unique_id=905288362]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_clje1")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_07/Trunk" unique_id=864859742]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_07/Trunk" unique_id=2079803517]
 shape = SubResource("CylinderShape3D_am6k7")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_07" unique_id=837144742]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_07" unique_id=1513478309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.278, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_42kna")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_07" unique_id=999729972]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_07" unique_id=311481315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.279, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_t6m2a")
 
-[node name="Tree_08" type="Node3D" parent="WhisperingWoods" unique_id=279136508]
+[node name="Tree_08" type="Node3D" parent="WhisperingWoods" unique_id=394093709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -51)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_08" unique_id=1281053351]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_08" unique_id=777177657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_08/Trunk" unique_id=1683427512]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_08/Trunk" unique_id=1836335307]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_3g0s8")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_08/Trunk" unique_id=990713430]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_08/Trunk" unique_id=201646032]
 shape = SubResource("CylinderShape3D_0yxth")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_08" unique_id=2032784831]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_08" unique_id=1864770455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.79, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_262j4")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_08" unique_id=1069240433]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_08" unique_id=368381031]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.095, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_2uk32")
 
-[node name="Tree_09" type="Node3D" parent="WhisperingWoods" unique_id=528521721]
+[node name="Tree_09" type="Node3D" parent="WhisperingWoods" unique_id=182298704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -12)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_09" unique_id=97789722]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_09" unique_id=627800372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.378, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_09/Trunk" unique_id=782605025]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_09/Trunk" unique_id=1248648266]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_r8tm4")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_09/Trunk" unique_id=2120654612]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_09/Trunk" unique_id=265759783]
 shape = SubResource("CylinderShape3D_ykr52")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_09" unique_id=122237401]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_09" unique_id=265218412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.286, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_bhmsp")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_09" unique_id=2024146487]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_09" unique_id=965065921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.823, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_rard0")
 
-[node name="Tree_10" type="Node3D" parent="WhisperingWoods" unique_id=315442826]
+[node name="Tree_10" type="Node3D" parent="WhisperingWoods" unique_id=1912747416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -34)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_10" unique_id=1144504666]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_10" unique_id=497749927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.586, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_10/Trunk" unique_id=752971109]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_10/Trunk" unique_id=1974042217]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_qomjt")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_10/Trunk" unique_id=78347817]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_10/Trunk" unique_id=1459948133]
 shape = SubResource("CylinderShape3D_yr0d1")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_10" unique_id=1237443488]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_10" unique_id=534404174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.782, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_v5bti")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_10" unique_id=365682205]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_10" unique_id=647845517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.551, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_cgp1r")
 
-[node name="Tree_11" type="Node3D" parent="WhisperingWoods" unique_id=2075845635]
+[node name="Tree_11" type="Node3D" parent="WhisperingWoods" unique_id=1625652176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -43)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_11" unique_id=1349931573]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_11" unique_id=14520582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.794, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_11/Trunk" unique_id=2019497037]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_11/Trunk" unique_id=252263445]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_dnhfu")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_11/Trunk" unique_id=1200236630]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_11/Trunk" unique_id=1004305374]
 shape = SubResource("CylinderShape3D_sj1yt")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_11" unique_id=1062364498]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_11" unique_id=1710504860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.278, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_kpw8m")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_11" unique_id=1483630572]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_11" unique_id=1784259674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.279, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_xi48e")
 
-[node name="Tree_12" type="Node3D" parent="WhisperingWoods" unique_id=1844025538]
+[node name="Tree_12" type="Node3D" parent="WhisperingWoods" unique_id=943424435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -14)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_12" unique_id=691144467]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_12" unique_id=232586008]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_12/Trunk" unique_id=539667876]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_12/Trunk" unique_id=450927802]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_0y33u")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_12/Trunk" unique_id=120178535]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_12/Trunk" unique_id=2099570319]
 shape = SubResource("CylinderShape3D_354br")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_12" unique_id=1747816078]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_12" unique_id=1735489005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.79, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_lc1fm")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_12" unique_id=1495671662]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_12" unique_id=1319258683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.095, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_5nmi3")
 
-[node name="Tree_13" type="Node3D" parent="WhisperingWoods" unique_id=1610649655]
+[node name="Tree_13" type="Node3D" parent="WhisperingWoods" unique_id=294029129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -16)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_13" unique_id=15719383]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_13" unique_id=540426035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.378, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_13/Trunk" unique_id=1659171978]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_13/Trunk" unique_id=251858744]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_v6go5")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_13/Trunk" unique_id=476959069]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_13/Trunk" unique_id=1248202763]
 shape = SubResource("CylinderShape3D_jer5n")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_13" unique_id=1036787385]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_13" unique_id=849665533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.286, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_esa3h")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_13" unique_id=1820349097]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_13" unique_id=1094985124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.823, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_litt8")
 
-[node name="Tree_14" type="Node3D" parent="WhisperingWoods" unique_id=456668199]
+[node name="Tree_14" type="Node3D" parent="WhisperingWoods" unique_id=611760866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -19)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_14" unique_id=1129888600]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_14" unique_id=624696666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.586, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_14/Trunk" unique_id=1833540843]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_14/Trunk" unique_id=1498566447]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_g46hi")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_14/Trunk" unique_id=1217076319]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_14/Trunk" unique_id=498418797]
 shape = SubResource("CylinderShape3D_c75tt")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_14" unique_id=212306935]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_14" unique_id=111263539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.782, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_c2c2l")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_14" unique_id=1474374952]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_14" unique_id=1531726523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.551, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_s1rgh")
 
-[node name="Tree_15" type="Node3D" parent="WhisperingWoods" unique_id=1702416559]
+[node name="Tree_15" type="Node3D" parent="WhisperingWoods" unique_id=1409820195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -33)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_15" unique_id=1644728229]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_15" unique_id=552810005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.794, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_15/Trunk" unique_id=613350410]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_15/Trunk" unique_id=1128669459]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_bvpoy")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_15/Trunk" unique_id=373908374]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_15/Trunk" unique_id=524384724]
 shape = SubResource("CylinderShape3D_23c4l")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_15" unique_id=29625627]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_15" unique_id=940417932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.278, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_s3v73")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_15" unique_id=845390200]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_15" unique_id=756343007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.279, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_5v867")
 
-[node name="Tree_16" type="Node3D" parent="WhisperingWoods" unique_id=177675370]
+[node name="Tree_16" type="Node3D" parent="WhisperingWoods" unique_id=1358656865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -36)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_16" unique_id=1223032412]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_16" unique_id=1111986698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_16/Trunk" unique_id=2133581397]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_16/Trunk" unique_id=569887716]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_g81qb")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_16/Trunk" unique_id=261343332]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_16/Trunk" unique_id=1205844262]
 shape = SubResource("CylinderShape3D_5f7o7")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_16" unique_id=564965765]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_16" unique_id=853992802]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.79, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_7uyh0")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_16" unique_id=2143117764]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_16" unique_id=1396737557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.095, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_06k1e")
 
-[node name="Tree_17" type="Node3D" parent="WhisperingWoods" unique_id=2319568]
+[node name="Tree_17" type="Node3D" parent="WhisperingWoods" unique_id=1102720248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -43)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_17" unique_id=1137155121]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_17" unique_id=1683324434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.378, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_17/Trunk" unique_id=1847349042]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_17/Trunk" unique_id=1519971474]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_gdbi5")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_17/Trunk" unique_id=1125501600]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_17/Trunk" unique_id=1763083713]
 shape = SubResource("CylinderShape3D_fbhcu")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_17" unique_id=960437964]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_17" unique_id=217711229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.286, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_y8qxp")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_17" unique_id=1021436338]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_17" unique_id=339658375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.823, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_60ply")
 
-[node name="Tree_18" type="Node3D" parent="WhisperingWoods" unique_id=1668048927]
+[node name="Tree_18" type="Node3D" parent="WhisperingWoods" unique_id=295339854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -48)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_18" unique_id=665192039]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_18" unique_id=1737014758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.586, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_18/Trunk" unique_id=160657977]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_18/Trunk" unique_id=1977401479]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_au85u")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_18/Trunk" unique_id=918022043]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_18/Trunk" unique_id=1518914756]
 shape = SubResource("CylinderShape3D_fica4")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_18" unique_id=659793201]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_18" unique_id=1184408301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.782, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_ca20t")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_18" unique_id=396644316]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_18" unique_id=206972528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.551, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_wgq0e")
 
-[node name="Tree_19" type="Node3D" parent="WhisperingWoods" unique_id=1035438918]
+[node name="Tree_19" type="Node3D" parent="WhisperingWoods" unique_id=1556305884]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -47)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_19" unique_id=1987302270]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_19" unique_id=1133387505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.794, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_19/Trunk" unique_id=904543190]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_19/Trunk" unique_id=1873697175]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_3ve4p")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_19/Trunk" unique_id=135826088]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_19/Trunk" unique_id=1347651114]
 shape = SubResource("CylinderShape3D_3dni4")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_19" unique_id=1953147209]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_19" unique_id=823398604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.278, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_sh8rv")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_19" unique_id=1200956747]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_19" unique_id=1704749020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.279, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_eca6j")
 
-[node name="Tree_20" type="Node3D" parent="WhisperingWoods" unique_id=1729752506]
+[node name="Tree_20" type="Node3D" parent="WhisperingWoods" unique_id=1905717438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -13)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_20" unique_id=594047378]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_20" unique_id=59140240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_20/Trunk" unique_id=727499223]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_20/Trunk" unique_id=2127824947]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_ar4p5")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_20/Trunk" unique_id=1824225698]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_20/Trunk" unique_id=580981865]
 shape = SubResource("CylinderShape3D_6xrfe")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_20" unique_id=1213000844]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_20" unique_id=54723364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.79, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_dl4t2")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_20" unique_id=926616671]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_20" unique_id=1779108341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.095, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_yh2bw")
 
-[node name="Tree_21" type="Node3D" parent="WhisperingWoods" unique_id=1090795080]
+[node name="Tree_21" type="Node3D" parent="WhisperingWoods" unique_id=1279221517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -39)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_21" unique_id=1734472078]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_21" unique_id=277281785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.378, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_21/Trunk" unique_id=737506894]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_21/Trunk" unique_id=2116486224]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_s062o")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_21/Trunk" unique_id=508552746]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_21/Trunk" unique_id=1181345456]
 shape = SubResource("CylinderShape3D_6cggp")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_21" unique_id=1902303502]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_21" unique_id=1321529813]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.286, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_ee7aq")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_21" unique_id=453397142]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_21" unique_id=1569026134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.823, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_hb4a4")
 
-[node name="Tree_22" type="Node3D" parent="WhisperingWoods" unique_id=1425198851]
+[node name="Tree_22" type="Node3D" parent="WhisperingWoods" unique_id=786608042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -55)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_22" unique_id=526460755]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_22" unique_id=1351398097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.586, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_22/Trunk" unique_id=774192159]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_22/Trunk" unique_id=1357067314]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_mnneh")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_22/Trunk" unique_id=2142920744]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_22/Trunk" unique_id=1318620714]
 shape = SubResource("CylinderShape3D_vx6yo")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_22" unique_id=385808851]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_22" unique_id=999056541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.782, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_8mfg1")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_22" unique_id=2129322630]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_22" unique_id=754919105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.551, 0)
 material_override = SubResource("StandardMaterial3D_3nh5j")
 mesh = SubResource("CylinderMesh_22m52")
 
-[node name="Tree_23" type="Node3D" parent="WhisperingWoods" unique_id=7817445]
+[node name="Tree_23" type="Node3D" parent="WhisperingWoods" unique_id=1933756404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -54)
 
-[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_23" unique_id=1551718409]
+[node name="Trunk" type="StaticBody3D" parent="WhisperingWoods/Tree_23" unique_id=1590182992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.794, 0)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_23/Trunk" unique_id=1533293624]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/Tree_23/Trunk" unique_id=1570894537]
 material_override = SubResource("StandardMaterial3D_pe1ro")
 mesh = SubResource("CylinderMesh_a31or")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_23/Trunk" unique_id=1358041167]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/Tree_23/Trunk" unique_id=388410667]
 shape = SubResource("CylinderShape3D_noo2j")
 
-[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_23" unique_id=1900172388]
+[node name="Canopy_0" type="MeshInstance3D" parent="WhisperingWoods/Tree_23" unique_id=199818276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.278, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_bsrhu")
 
-[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_23" unique_id=459546496]
+[node name="Canopy_1" type="MeshInstance3D" parent="WhisperingWoods/Tree_23" unique_id=1954017965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.279, 0)
 material_override = SubResource("StandardMaterial3D_vm8y3")
 mesh = SubResource("CylinderMesh_k4udc")
 
-[node name="RuinArchLeft" type="StaticBody3D" parent="WhisperingWoods" unique_id=359049323]
+[node name="RuinArchLeft" type="StaticBody3D" parent="WhisperingWoods" unique_id=1267025110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.2, -31)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RuinArchLeft" unique_id=1171579507]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RuinArchLeft" unique_id=356770012]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_qx3gc")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RuinArchLeft" unique_id=1415694236]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RuinArchLeft" unique_id=914922013]
 shape = SubResource("BoxShape3D_vsx24")
 
-[node name="RuinArchRight" type="StaticBody3D" parent="WhisperingWoods" unique_id=2047308315]
+[node name="RuinArchRight" type="StaticBody3D" parent="WhisperingWoods" unique_id=607891105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, -31)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RuinArchRight" unique_id=1441261000]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RuinArchRight" unique_id=1121437969]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_wtrws")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RuinArchRight" unique_id=1588314581]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RuinArchRight" unique_id=970629868]
 shape = SubResource("BoxShape3D_ygk3x")
 
-[node name="RuinArchTop" type="StaticBody3D" parent="WhisperingWoods" unique_id=2033462982]
+[node name="RuinArchTop" type="StaticBody3D" parent="WhisperingWoods" unique_id=1874830592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -31)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RuinArchTop" unique_id=796852662]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RuinArchTop" unique_id=921550259]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_gdm2v")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RuinArchTop" unique_id=538472979]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RuinArchTop" unique_id=1764098377]
 shape = SubResource("BoxShape3D_esv3v")
 
-[node name="RockWest" type="StaticBody3D" parent="WhisperingWoods" unique_id=587396039]
+[node name="RockWest" type="StaticBody3D" parent="WhisperingWoods" unique_id=1261981195]
 transform = Transform3D(0.92718387, 0.039157055, 0.37255448, 0, 0.9945219, -0.104528464, -0.3746066, 0.09691711, 0.92210466, -12.5, 0.7, -26.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RockWest" unique_id=849167430]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RockWest" unique_id=1937502425]
 material_override = SubResource("StandardMaterial3D_enfjq")
 mesh = SubResource("BoxMesh_7gf50")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RockWest" unique_id=968623912]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RockWest" unique_id=74549250]
 shape = SubResource("BoxShape3D_qw4is")
 
-[node name="RockEast" type="StaticBody3D" parent="WhisperingWoods" unique_id=2048686126]
+[node name="RockEast" type="StaticBody3D" parent="WhisperingWoods" unique_id=1070536162]
 transform = Transform3D(0.9474375, -0.08289003, -0.309017, 0.08715574, 0.9961947, 0, 0.3078411, -0.026932605, 0.95105654, 11.5, 0.65, -40.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RockEast" unique_id=430986151]
+[node name="Mesh" type="MeshInstance3D" parent="WhisperingWoods/RockEast" unique_id=1907058033]
 material_override = SubResource("StandardMaterial3D_enfjq")
 mesh = SubResource("BoxMesh_1osdf")
 
-[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RockEast" unique_id=456763106]
+[node name="Collision" type="CollisionShape3D" parent="WhisperingWoods/RockEast" unique_id=1686239666]
 shape = SubResource("BoxShape3D_1h81v")
 
-[node name="EasternBrushAlcove" type="Node3D" parent="." unique_id=208981937]
+[node name="EasternBrushAlcove" type="Node3D" parent="." unique_id=1440617976]
 
-[node name="NorthWall" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=1323251171]
+[node name="NorthWall" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=2051084090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 1.6, -29)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/NorthWall" unique_id=1476674621]
+[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/NorthWall" unique_id=421223903]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_8s255")
 
-[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/NorthWall" unique_id=1662424414]
+[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/NorthWall" unique_id=1446524942]
 shape = SubResource("BoxShape3D_11xjg")
 
-[node name="SouthWall" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=1854680277]
+[node name="SouthWall" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=674332162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 1.6, -22)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/SouthWall" unique_id=479654858]
+[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/SouthWall" unique_id=694071095]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_dgkft")
 
-[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/SouthWall" unique_id=972405645]
+[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/SouthWall" unique_id=1899231687]
 shape = SubResource("BoxShape3D_mqv8e")
 
-[node name="BackWall" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=152646811]
+[node name="BackWall" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=53765829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.6, -25.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/BackWall" unique_id=1751221829]
+[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/BackWall" unique_id=722479193]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_skc0k")
 
-[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/BackWall" unique_id=1625134108]
+[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/BackWall" unique_id=1733092864]
 shape = SubResource("BoxShape3D_j65px")
 
-[node name="NorthCheek" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=1060287977]
+[node name="NorthCheek" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=662791695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 1.6, -28.3)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/NorthCheek" unique_id=1517642260]
+[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/NorthCheek" unique_id=2138899780]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_3ejdn")
 
-[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/NorthCheek" unique_id=1281169368]
+[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/NorthCheek" unique_id=1803028568]
 shape = SubResource("BoxShape3D_spvv8")
 
-[node name="SouthCheek" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=1485548034]
+[node name="SouthCheek" type="StaticBody3D" parent="EasternBrushAlcove" unique_id=424897483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 1.6, -22.7)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/SouthCheek" unique_id=1755628615]
+[node name="Mesh" type="MeshInstance3D" parent="EasternBrushAlcove/SouthCheek" unique_id=1879382428]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_dvwku")
 
-[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/SouthCheek" unique_id=1560997965]
+[node name="Collision" type="CollisionShape3D" parent="EasternBrushAlcove/SouthCheek" unique_id=1627973201]
 shape = SubResource("BoxShape3D_6vk6i")
 
-[node name="WoodsBarricade" type="Area3D" parent="EasternBrushAlcove" unique_id=332515505 instance=ExtResource("1_revg8")]
+[node name="WoodsBarricade" type="Area3D" parent="EasternBrushAlcove" unique_id=1367568368 instance=ExtResource("1_revg8")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15.2, 0, -25.5)
 script = ExtResource("2_clovc")
 world_flag = "barrier_eldoria_alcove"
 
-[node name="VaultEntrance" type="Node3D" parent="." unique_id=320346736]
+[node name="VaultEntrance" type="Node3D" parent="." unique_id=821505256]
 
-[node name="FacadeLeft" type="StaticBody3D" parent="VaultEntrance" unique_id=369840331]
+[node name="FacadeLeft" type="StaticBody3D" parent="VaultEntrance" unique_id=2084644818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 3, -58.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultEntrance/FacadeLeft" unique_id=643576036]
+[node name="Mesh" type="MeshInstance3D" parent="VaultEntrance/FacadeLeft" unique_id=1990907532]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_8bc0x")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultEntrance/FacadeLeft" unique_id=2115761614]
+[node name="Collision" type="CollisionShape3D" parent="VaultEntrance/FacadeLeft" unique_id=1611824233]
 shape = SubResource("BoxShape3D_3w34j")
 
-[node name="FacadeRight" type="StaticBody3D" parent="VaultEntrance" unique_id=1223827508]
+[node name="FacadeRight" type="StaticBody3D" parent="VaultEntrance" unique_id=2098252107]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 3, -58.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultEntrance/FacadeRight" unique_id=418692032]
+[node name="Mesh" type="MeshInstance3D" parent="VaultEntrance/FacadeRight" unique_id=958729708]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_cdpnf")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultEntrance/FacadeRight" unique_id=1084189504]
+[node name="Collision" type="CollisionShape3D" parent="VaultEntrance/FacadeRight" unique_id=70356806]
 shape = SubResource("BoxShape3D_ryk2e")
 
-[node name="FacadeTop" type="StaticBody3D" parent="VaultEntrance" unique_id=216503948]
+[node name="FacadeTop" type="StaticBody3D" parent="VaultEntrance" unique_id=1597045065]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -58.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultEntrance/FacadeTop" unique_id=2023225980]
+[node name="Mesh" type="MeshInstance3D" parent="VaultEntrance/FacadeTop" unique_id=207458682]
 material_override = SubResource("StandardMaterial3D_egmie")
 mesh = SubResource("BoxMesh_sq5qr")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultEntrance/FacadeTop" unique_id=808882429]
+[node name="Collision" type="CollisionShape3D" parent="VaultEntrance/FacadeTop" unique_id=1836238160]
 shape = SubResource("BoxShape3D_aoc1w")
 
-[node name="SunkenVaultPortal" type="Area3D" parent="VaultEntrance" unique_id=377406286 instance=ExtResource("3_idsf4")]
+[node name="SunkenVaultPortal" type="Area3D" parent="VaultEntrance" unique_id=42623013 instance=ExtResource("3_idsf4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56.2)
 script = ExtResource("4_dvf5j")
 prompt_text = "Enter Sunken Vault"
 
-[node name="Borders" type="Node3D" parent="." unique_id=1865830386]
+[node name="Borders" type="Node3D" parent="." unique_id=1769507213]
 
-[node name="WestCliff" type="StaticBody3D" parent="Borders" unique_id=720357151]
+[node name="WestCliff" type="StaticBody3D" parent="Borders" unique_id=588794809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 2.5, -20)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Borders/WestCliff" unique_id=658922933]
+[node name="Mesh" type="MeshInstance3D" parent="Borders/WestCliff" unique_id=1700734018]
 material_override = SubResource("StandardMaterial3D_bnay4")
 mesh = SubResource("BoxMesh_cnm56")
 
-[node name="Collision" type="CollisionShape3D" parent="Borders/WestCliff" unique_id=987363217]
+[node name="Collision" type="CollisionShape3D" parent="Borders/WestCliff" unique_id=1469271837]
 shape = SubResource("BoxShape3D_35dob")
 
-[node name="EastCliff" type="StaticBody3D" parent="Borders" unique_id=434798749]
+[node name="EastCliff" type="StaticBody3D" parent="Borders" unique_id=539999894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2.5, -20)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Borders/EastCliff" unique_id=855990963]
+[node name="Mesh" type="MeshInstance3D" parent="Borders/EastCliff" unique_id=714629321]
 material_override = SubResource("StandardMaterial3D_bnay4")
 mesh = SubResource("BoxMesh_ayq8e")
 
-[node name="Collision" type="CollisionShape3D" parent="Borders/EastCliff" unique_id=2067734113]
+[node name="Collision" type="CollisionShape3D" parent="Borders/EastCliff" unique_id=913949589]
 shape = SubResource("BoxShape3D_8huqc")
 
-[node name="SouthCliff" type="StaticBody3D" parent="Borders" unique_id=2101696904]
+[node name="SouthCliff" type="StaticBody3D" parent="Borders" unique_id=750299479]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 22)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Borders/SouthCliff" unique_id=593166848]
+[node name="Mesh" type="MeshInstance3D" parent="Borders/SouthCliff" unique_id=1335659856]
 material_override = SubResource("StandardMaterial3D_bnay4")
 mesh = SubResource("BoxMesh_xgsb0")
 
-[node name="Collision" type="CollisionShape3D" parent="Borders/SouthCliff" unique_id=1216051218]
+[node name="Collision" type="CollisionShape3D" parent="Borders/SouthCliff" unique_id=82712149]
 shape = SubResource("BoxShape3D_mt6a4")
 
-[node name="NorthCliff" type="StaticBody3D" parent="Borders" unique_id=797178771]
+[node name="NorthCliff" type="StaticBody3D" parent="Borders" unique_id=1934296115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -62)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Borders/NorthCliff" unique_id=731609949]
+[node name="Mesh" type="MeshInstance3D" parent="Borders/NorthCliff" unique_id=1862063209]
 material_override = SubResource("StandardMaterial3D_bnay4")
 mesh = SubResource("BoxMesh_rhgtc")
 
-[node name="Collision" type="CollisionShape3D" parent="Borders/NorthCliff" unique_id=638885722]
+[node name="Collision" type="CollisionShape3D" parent="Borders/NorthCliff" unique_id=1802192487]
 shape = SubResource("BoxShape3D_82u1i")
 
-[node name="Spawn_default" type="Marker3D" parent="." unique_id=198048172 groups=["player_spawn"]]
+[node name="Spawn_default" type="Marker3D" parent="." unique_id=1851187715 groups=["player_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)
 
-[node name="Spawn_from_vault" type="Marker3D" parent="." unique_id=1029329820]
+[node name="Spawn_from_vault" type="Marker3D" parent="." unique_id=793729473]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.05, -52)
 
-[node name="Spawn_village_return" type="Marker3D" parent="." unique_id=1905406614]
+[node name="Spawn_village_return" type="Marker3D" parent="." unique_id=587376854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.05, 6)
 
-[node name="WoodsBeast_1" type="Marker3D" parent="." unique_id=1088888619 groups=["enemy_spawn"]]
+[node name="WoodsBeast_1" type="Marker3D" parent="." unique_id=1872183523 groups=["enemy_spawn"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.5, 0.05, -21)
 
-[node name="WoodsBeast_2" type="Marker3D" parent="." unique_id=355954455 groups=["enemy_spawn"]]
+[node name="WoodsBeast_2" type="Marker3D" parent="." unique_id=1290254166 groups=["enemy_spawn"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 0.05, -37)
 
-[node name="WoodsBeast_3" type="Marker3D" parent="." unique_id=1636335831 groups=["enemy_spawn"]]
+[node name="WoodsBeast_3" type="Marker3D" parent="." unique_id=451179394 groups=["enemy_spawn"]]
 transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, -5, 0.05, -45)
 
-[node name="ElderRowan" type="Area3D" parent="." unique_id=617631108 instance=ExtResource("5_fqxm8")]
+[node name="ElderRowan" type="Area3D" parent="." unique_id=1575794325 instance=ExtResource("5_fqxm8")]
 transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -3.5, 0, 1.5)
 script = ExtResource("6_rw0hk")
 cloak_color = Color(0.22, 0.34, 0.64, 1)
 prompt_text = "Talk"
 
-[node name="KaelApothecary" type="Area3D" parent="." unique_id=946932568 instance=ExtResource("5_fqxm8")]
+[node name="KaelApothecary" type="Area3D" parent="." unique_id=1181419384 instance=ExtResource("5_fqxm8")]
 transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, 4.2, 0, 2)
 script = ExtResource("6_rw0hk")
 npc_id = &"kael_apothecary"
@@ -1913,17 +1913,17 @@ dialogue_path = "res://data/dialogue/kael_apothecary.json"
 cloak_color = Color(0.2, 0.52, 0.36, 1)
 prompt_text = "Talk"
 
-[node name="VillageWaystone" type="Area3D" parent="." unique_id=194483934 instance=ExtResource("7_abnrh")]
+[node name="VillageWaystone" type="Area3D" parent="." unique_id=1571103302 instance=ExtResource("7_abnrh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 5.5)
 script = ExtResource("8_0gk12")
 prompt_text = "Rest & Save at Waystone"
 
-[node name="EldoriaForge" type="Area3D" parent="." unique_id=665037217 instance=ExtResource("9_464wi")]
+[node name="EldoriaForge" type="Area3D" parent="." unique_id=274883220 instance=ExtResource("9_464wi")]
 transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, 7, 0, -1.5)
 script = ExtResource("10_e68hd")
 prompt_text = "Craft Equipment & Potions"
 
-[node name="VillageSupplyChest" type="Area3D" parent="." unique_id=2101700440 instance=ExtResource("11_uyq8x")]
+[node name="VillageSupplyChest" type="Area3D" parent="." unique_id=1862678231 instance=ExtResource("11_uyq8x")]
 transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 7, 0, 5.5)
 script = ExtResource("12_d67q0")
 world_flag = "chest_village_supply"
@@ -1934,34 +1934,41 @@ contents = {
 prompt_text = "Open Chest"
 message = "Opened Village Supply Chest: +1 Health Potion, +1 Mana Potion"
 
-[node name="WoodsHiddenChest" type="Area3D" parent="." unique_id=376324818 instance=ExtResource("11_uyq8x")]
+[node name="WoodsHiddenChest" type="Area3D" parent="." unique_id=668450187 instance=ExtResource("11_uyq8x")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 19.5, 0, -25.5)
 script = ExtResource("12_d67q0")
 world_flag = "chest_woods_hidden"
 contents = {
 "health_potion": 2,
-"mana_potion": 2
+"mana_potion": 2,
+"moonleaf_herb": 2
 }
 prompt_text = "Open Chest"
-message = "Opened Hidden Alcove Chest: +2 Health Potions, +2 Mana Potions"
+message = "Opened Hidden Alcove Chest: +2 Health Potions, +2 Mana Potions, +2 Moonleaf Herbs"
 
-[node name="MoonleafHerb_1" type="Area3D" parent="." unique_id=474001265 instance=ExtResource("13_ldjlf")]
+[node name="MoonleafHerb_1" type="Area3D" parent="." unique_id=660495614 instance=ExtResource("13_ldjlf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -25.5)
 script = ExtResource("14_78ayy")
 item_id = &"moonleaf_herb"
-world_flag = "herb_woods_1"
 tint = Color(0.35, 0.9, 0.56, 1)
 prompt_text = "Gather Moonleaf Herb"
 message = "Gathered Moonleaf Herb"
 
-[node name="MoonleafHerb_2" type="Area3D" parent="." unique_id=417444052 instance=ExtResource("13_ldjlf")]
+[node name="MoonleafHerb_2" type="Area3D" parent="." unique_id=434761926 instance=ExtResource("13_ldjlf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -39.5)
 script = ExtResource("14_78ayy")
 item_id = &"moonleaf_herb"
-world_flag = "herb_woods_2"
 tint = Color(0.35, 0.9, 0.56, 1)
 prompt_text = "Gather Moonleaf Herb"
 message = "Gathered Moonleaf Herb"
 
-[node name="NavigationRegion" type="NavigationRegion3D" parent="." unique_id=1012367890]
+[node name="MoonleafHerb_3" type="Area3D" parent="." unique_id=1298379101 instance=ExtResource("13_ldjlf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -49)
+script = ExtResource("14_78ayy")
+item_id = &"moonleaf_herb"
+tint = Color(0.35, 0.9, 0.56, 1)
+prompt_text = "Gather Moonleaf Herb"
+message = "Gathered Moonleaf Herb"
+
+[node name="NavigationRegion" type="NavigationRegion3D" parent="." unique_id=244761069]
 navigation_mesh = SubResource("NavigationMesh_krevo")

@@ -59,7 +59,9 @@ func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: Pl
 	crafting_panel.bind(crafting, inventory)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
 	if event.is_action_pressed(&"pause"):
 		if active_screen == Screen.NONE:
 			open_pause()

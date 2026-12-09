@@ -105,6 +105,8 @@ func _init() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(scroll)
 	_skill_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skill_box.add_theme_constant_override(&"separation", 8)
@@ -131,7 +133,7 @@ func close() -> void:
 
 
 func refresh() -> void:
-	if _progression == null:
+	if not visible or _progression == null:
 		return
 	var next_xp := _progression.get_xp_to_next()
 	var xp_str := "MAX" if next_xp <= 0 else "%d / %d XP" % [_progression.xp, next_xp]
@@ -147,6 +149,7 @@ func refresh() -> void:
 		var lbl := Label.new()
 		lbl.text = "%s: %d" % [String(ATTR_LABELS[attr]), int(_progression.attributes.get(attr, 0))]
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl.add_theme_font_size_override(&"font_size", 13)
 		row.add_child(lbl)
 		var btn := Button.new()

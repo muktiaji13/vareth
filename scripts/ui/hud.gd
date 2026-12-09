@@ -226,7 +226,7 @@ func _refresh_spell_bar() -> void:
 		var spell := _player.spell_caster.get_spell(slot)
 		var cost := _player.spell_caster.get_effective_mana_cost(spell)
 		var affordable := spell == null or _player.mana.can_afford(cost)
-		_slot_widgets[slot].show_state(spell, _player.spell_caster.get_cooldown_fraction(slot), affordable)
+		_slot_widgets[slot].show_state(spell, _player.spell_caster.get_cooldown_fraction(slot), affordable, cost)
 
 
 func _on_cast_failed(_slot: int, reason: StringName) -> void:
@@ -296,15 +296,15 @@ func _on_boss_defeated(_boss_node: BossController) -> void:
 func _refresh_quick_bar() -> void:
 	var hp_n := _inventory.get_count(&"health_potion") if _inventory != null else 0
 	var mp_n := _inventory.get_count(&"mana_potion") if _inventory != null else 0
-	var lv_part := ""
+	var lv_line := ""
 	if _progression != null:
 		var next_xp := _progression.get_xp_to_next()
-		var xp_s := "MAX" if next_xp <= 0 else "%d/%d" % [_progression.xp, next_xp]
+		var xp_s := "MAX" if next_xp <= 0 else "%d/%d XP" % [_progression.xp, next_xp]
 		var pts := _progression.attribute_points + _progression.skill_points
-		var badge := " +%d!" % pts if pts > 0 else ""
-		lv_part = "Lv %d (%s)%s | " % [_progression.level, xp_s, badge]
-	_quick_bar_label.text = "%s[%s]HP:%d [%s]MP:%d | [%s]Pack [%s]Quest [%s]Skills" % [
-		lv_part,
+		var badge := "  (+%d pts!)" % pts if pts > 0 else ""
+		lv_line = "Lv %d (%s)%s\n" % [_progression.level, xp_s, badge]
+	_quick_bar_label.text = "%s[%s] HP:%d  [%s] MP:%d  [%s] Pack  [%s] Quest  [%s] Skills" % [
+		lv_line,
 		get_action_label(&"quick_heal"), hp_n,
 		get_action_label(&"quick_mana"), mp_n,
 		get_action_label(&"inventory"),

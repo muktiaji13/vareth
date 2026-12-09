@@ -16,6 +16,7 @@ var _shown_spell: SpellDefinition
 var _initialized := false
 var _last_cooldown := -1.0
 var _last_affordable := true
+var _last_cost := -1.0
 
 
 func _init() -> void:
@@ -57,7 +58,8 @@ func set_key_text(text: String) -> void:
 
 
 ## `cooldown_fraction`: 1 = just cast, 0 = ready.
-func show_state(spell: SpellDefinition, cooldown_fraction: float, affordable: bool) -> void:
+func show_state(spell: SpellDefinition, cooldown_fraction: float, affordable: bool,
+		effective_cost: float = -1.0) -> void:
 	var spell_changed := (not _initialized) or spell != _shown_spell
 	if spell_changed:
 		_initialized = true
@@ -67,12 +69,17 @@ func show_state(spell: SpellDefinition, cooldown_fraction: float, affordable: bo
 			_cost_label.text = ""
 			_cooldown.value = 0.0
 			_last_cooldown = 0.0
+			_last_cost = -1.0
 			modulate = EMPTY_TINT
 			return
 		_name_label.text = spell.display_name
-		_cost_label.text = "%d mana" % ceili(spell.mana_cost)
 	if spell == null:
 		return
+	var display_cost := spell.mana_cost if effective_cost < 0.0 else effective_cost
+	if spell_changed or not is_equal_approx(display_cost, _last_cost):
+		_last_cost = display_cost
+		var whole := is_equal_approx(display_cost, roundf(display_cost))
+		_cost_label.text = ("%d mana" % int(roundf(display_cost))) if whole else ("%.1f mana" % display_cost)
 	var cooldown_value := cooldown_fraction * 100.0
 	if spell_changed or not is_equal_approx(cooldown_value, _last_cooldown):
 		_cooldown.value = cooldown_value

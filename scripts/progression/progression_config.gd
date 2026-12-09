@@ -25,6 +25,7 @@ extends Resource
 @export var agility_dodge_cd_reduction := 0.015
 
 @export_group("Caps")
+@export var max_armor := 10.0
 @export var max_move_speed_bonus := 0.35
 @export var max_dodge_cd_reduction := 0.40
 @export var min_mana_cost_multiplier := 0.50

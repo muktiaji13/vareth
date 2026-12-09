@@ -68,6 +68,16 @@ func test_newer_save_version_is_refused_and_invalid_payload_rejected() -> void:
 	check(not bool(res.get("ok", true)), "newer save version refused")
 	check_eq(res.get("error", ""), "newer_version", "reports newer_version error")
 
+	# Version 0 and negative versions must also be rejected cleanly.
+	for bad_ver in [0, -5]:
+		var bad := _sample_save(100.0)
+		bad["version"] = bad_ver
+		var bf := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+		bf.store_string(JSON.stringify(bad))
+		bf.close()
+		var bad_res := SaveSystem.load_validated(TEST_SAVE)
+		check(not bool(bad_res.get("ok", true)), "version %d save refused" % bad_ver)
+
 
 func test_v1_save_migrates_cleanly_to_v2_preserving_gear_and_adding_progression() -> void:
 	# Exact Phase 4 (v1) save payload shape: no progression block, only equipped_weapon string.

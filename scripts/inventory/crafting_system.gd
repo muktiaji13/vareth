@@ -34,18 +34,27 @@ func get_recipes() -> Array[CraftingRecipe]:
 	return _recipes
 
 
-func can_craft(recipe: CraftingRecipe, inventory: InventorySystem) -> bool:
-	if recipe == null or inventory == null:
+func has_ingredients(recipe: CraftingRecipe, inventory: InventorySystem) -> bool:
+	if recipe == null or inventory == null or recipe.ingredients.is_empty():
+		return false
+	for raw_id in recipe.ingredients.keys():
+		var need := int(recipe.ingredients[raw_id])
+		if need < 1 or not inventory.has_item(StringName(String(raw_id)), need):
+			return false
+	return true
+
+
+func has_output_space(recipe: CraftingRecipe, inventory: InventorySystem) -> bool:
+	if recipe == null or inventory == null or recipe.output_count < 1:
 		return false
 	var out_def := inventory.get_definition(recipe.output_item_id)
 	if out_def == null:
 		return false
-	if inventory.get_count(recipe.output_item_id) + recipe.output_count > out_def.max_stack:
-		return false
-	for raw_id in recipe.ingredients.keys():
-		if not inventory.has_item(StringName(String(raw_id)), int(recipe.ingredients[raw_id])):
-			return false
-	return true
+	return inventory.get_count(recipe.output_item_id) + recipe.output_count <= out_def.max_stack
+
+
+func can_craft(recipe: CraftingRecipe, inventory: InventorySystem) -> bool:
+	return has_output_space(recipe, inventory) and has_ingredients(recipe, inventory)
 
 
 func craft(recipe: CraftingRecipe, inventory: InventorySystem) -> bool:

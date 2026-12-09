@@ -21,6 +21,7 @@ strength_melee_damage = 2.0
 agility_melee_damage = 0.8
 agility_move_speed_pct = 0.025
 agility_dodge_cd_reduction = 0.015
+max_armor = 10.0
 max_move_speed_bonus = 0.35
 max_dodge_cd_reduction = 0.4
 min_mana_cost_multiplier = 0.5

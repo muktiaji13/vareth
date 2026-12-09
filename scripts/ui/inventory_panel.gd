@@ -47,12 +47,15 @@ func _init() -> void:
 	_close_btn.pressed.connect(func() -> void: closed.emit())
 	header.add_child(_close_btn)
 
-	_equipped_label.add_theme_font_size_override(&"font_size", 14)
+	_equipped_label.add_theme_font_size_override(&"font_size", 13)
 	_equipped_label.add_theme_color_override(&"font_color", Color(1.0, 0.86, 0.45))
+	_equipped_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_equipped_label)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override(&"separation", 8)
@@ -77,7 +80,7 @@ func close() -> void:
 
 
 func refresh() -> void:
-	if _inventory == null:
+	if not visible or _inventory == null:
 		return
 	var slot_parts: Array[String] = []
 	for pair in [
