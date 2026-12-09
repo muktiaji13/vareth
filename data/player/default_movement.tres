@@ -19,6 +19,7 @@ terminal_speed = 40.0
 jump_cut_multiplier = 0.5
 coyote_time = 0.1
 jump_buffer_time = 0.12
+auto_jump_when_held = true
 hard_land_speed = 14.0
 min_fall_time_for_land = 0.12
 soft_land_time = 0.05

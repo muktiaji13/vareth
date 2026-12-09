@@ -41,6 +41,13 @@ func spawn_player(position: Vector3, scripted: bool = true) -> PlayerController:
 	return player
 
 
+## Simulates a player who holds jump through the ascent and lets go once falling.
+func release_jump_when_falling(player: PlayerController) -> void:
+	player.state_machine.state_changed.connect(func(_previous: StringName, current: StringName) -> void:
+		if current == &"Fall":
+			player.input.jump_held = false)
+
+
 func horizontal_speed(player: PlayerController) -> float:
 	return Vector2(player.velocity.x, player.velocity.z).length()
 

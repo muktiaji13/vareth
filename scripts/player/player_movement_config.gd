@@ -34,6 +34,11 @@ enum Gait { WALK, RUN, SPRINT }
 @export_range(0.0, 0.5, 0.01) var coyote_time := 0.1
 @export_range(0.0, 0.5, 0.01) var jump_buffer_time := 0.12
 
+@export_group("Hold to hop")
+## While jump is held, the player jumps again every time they are grounded (bunny hop).
+## Releasing the button stops it. Jump is still blocked during hard-landing recovery.
+@export var auto_jump_when_held := true
+
 @export_group("Landing")
 ## Downward impact speed (m/s) at or above which a landing is "hard".
 @export_range(1.0, 60.0, 0.5) var hard_land_speed := 14.0

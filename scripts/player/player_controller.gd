@@ -87,8 +87,11 @@ func get_gait_speed() -> float:
 	return movement.get_speed_for_gait(input.get_gait(movement)) * movement_multiplier
 
 
+## A fresh (buffered) press, or the button still held while grounded (hold-to-hop).
 func try_consume_jump() -> bool:
-	return input.consume_jump()
+	if input.consume_jump():
+		return true
+	return movement.auto_jump_when_held and input.jump_held and is_grounded()
 
 
 func can_coyote_jump() -> bool:
