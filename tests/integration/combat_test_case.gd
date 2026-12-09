@@ -52,3 +52,10 @@ func count_state_entries(actor: Node, state_name: StringName) -> Array:
 		if current == state_name:
 			count[0] += 1)
 	return count
+
+
+## Counts emissions of a signal; the returned one-element array is updated in place.
+func count_signal(emitted: Signal) -> Array:
+	var count := [0]
+	emitted.connect(func(_a = null, _b = null) -> void: count[0] += 1)
+	return count

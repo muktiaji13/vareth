@@ -14,6 +14,7 @@ signal revived
 
 @export var movement: PlayerMovementConfig
 @export var combat: PlayerCombatConfig
+@export var magic: PlayerMagicConfig
 ## Falling below this world Y teleports the player back to the spawn point.
 @export var respawn_height := -30.0
 
@@ -44,6 +45,8 @@ var _floor_state_stale := false
 @onready var hitbox: Hitbox = $Model/Hitbox
 @onready var swing_visual: Node3D = $Model/Hitbox/SwingVisual
 @onready var combat_feedback: CombatFeedback = $CombatFeedback
+@onready var mana: Mana = $Mana
+@onready var spell_caster: SpellCaster = $SpellCaster
 
 
 func _ready() -> void:
@@ -63,6 +66,14 @@ func _ready() -> void:
 	if not combat_problems.is_empty():
 		for problem in combat_problems:
 			push_error("PlayerCombatConfig: " + problem)
+
+	if magic == null:
+		push_warning("PlayerController: no PlayerMagicConfig assigned, using empty defaults")
+		magic = PlayerMagicConfig.new()
+	for problem in magic.validate():
+		push_error("PlayerMagicConfig: " + problem)
+	mana.configure(magic)
+	spell_caster.setup(self, mana, magic)
 
 	add_to_group(&"player")
 	collision_layer = PhysicsLayers.PLAYER
@@ -173,6 +184,9 @@ func try_combat_action() -> bool:
 		return false
 	if try_dodge():
 		return true
+	for slot in PlayerInput.SPELL_ACTIONS.size():
+		if input.consume_combat(PlayerInput.SPELL_ACTIONS[slot]) and spell_caster.try_begin(slot):
+			return true
 	if input.consume_combat(&"attack_heavy"):
 		state_machine.transition_to(&"Attack", {"attack": combat.heavy_attack, "combo_index": 0, "kind": &"heavy"})
 		return true
@@ -201,6 +215,8 @@ func revive() -> void:
 	health.reset()
 	_hit_invulnerability_left = 0.0
 	dodge_cooldown_left = 0.0
+	mana.refill()
+	spell_caster.reset_cooldowns()
 	camera_rig.trauma = 0.0
 	hitbox.deactivate()
 	teleport_to(spawn_transform)

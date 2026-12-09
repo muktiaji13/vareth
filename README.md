@@ -2,7 +2,7 @@
 
 3D open-world fantasy action RPG prototype built with **Godot 4.7 (GDScript)**, Compatibility renderer, stylized low-poly look. Single-player, third-person.
 
-> **Status: Phases 0-2 (foundation, movement, combat prototype).** Magic, quests, inventory, save/load, world streaming and everything else in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
+> **Status: Phases 0-3 (foundation, movement, combat, first magic).** Quests, NPCs, inventory, save/load, world streaming and the remaining elements in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
 
 ## Run it
 
@@ -24,6 +24,9 @@ godot --headless --path . --import   # first time on a fresh checkout: builds .g
 | Light attack (3-hit combo) | Left mouse | X / Square |
 | Heavy attack | Right mouse | Right trigger |
 | Dodge roll (brief invulnerability) | Left Ctrl | B / Circle |
+| Spell slot 1 — Frost Bolt (projectile + chill) | Q | Left bumper (LB) |
+| Spell slot 2 — Flame Burst (close AoE + burns wood) | R | Right bumper (RB) |
+| Spell slots 3 & 4 (empty for now) | F / C | D-pad Up / Down |
 | Retry after dying | Enter | Back / Select |
 | Toggle walk | X | (tilt the stick lightly) |
 | Interact | E | Y / Triangle |
@@ -42,7 +45,8 @@ Bindings live in the Input Map. `tools/generate_input_map.gd` is the single sour
 - **Tower (ahead):** climb the 30° ramp, jump off for a hard landing.
 - **Pedestal and sign near the spawn:** press E (interaction prompt + message).
 - Fall off the world edge to respawn.
-- **Enemies (south-west):** one Corrupted Beast waits near (-14, 22) and two more in the pillar ring near (-32, 28). Their attack glows red during a 0.55 s windup: dodge through it, or trade hits. Dying shows YOU DIED; press Enter to retry (player and enemies reset).
+- **Enemies (south-west):** one Corrupted Beast waits near (-14, 22) and two more in the pillar ring near (-32, 28). Their attack glows red during a 0.55 s windup: dodge through it, trade melee hits, or cast Frost Bolt (`Q`, slows them) and Flame Burst (`R`, close-range AoE knockback/stagger). Dying shows YOU DIED; press Enter to retry (player, mana, and enemies reset).
+- **Ember Alcove (north-east, near 30, -34):** a wooden barricade seals an alcove holding an Ember Cache pedestal. Cast Flame Burst (`R`) next to it to burn the barricade away and reach the pedestal (Frost Bolt does not burn it).
 
 ## Test
 
@@ -54,7 +58,7 @@ The script fails on test failures and on any `SCRIPT ERROR` (Godot itself exits 
 
 ## Project layout
 
-See [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md). Short version: `scenes/` (player, world, ui, boot), `scripts/` (core, player, world, ui), `data/` (tunable `.tres` resources), `tests/` (unit + integration), `tools/` (generators and probes), `docs/`.
+See [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md). Short version: `scenes/` (player, magic, enemies, interactables, world, ui, boot), `scripts/` (core, player, combat, magic, ai, world, ui), `data/` (tunable `.tres` resources), `assets/` (shaders, placeholder SFX), `tests/` (unit + integration), `tools/` (generators and probes), `docs/`.
 
 ## Docs
 

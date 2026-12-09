@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PlayerMagicConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/player_magic_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://scripts/magic/spell_definition.gd" id="2_spell"]
+[ext_resource type="Resource" path="res://data/spells/frost_bolt.tres" id="3_frost"]
+[ext_resource type="Resource" path="res://data/spells/flame_burst.tres" id="4_flame"]
+
+[resource]
+script = ExtResource("1_cfg")
+max_mana = 100.0
+mana_regen_per_second = 8.0
+mana_regen_delay = 1.5
+slots = Array[ExtResource("2_spell")]([ExtResource("3_frost"), ExtResource("4_flame"), null, null])
+cast_origin_height = 1.3
+aim_distance = 60.0
+aim_assist_degrees = 15.0
+aim_assist_range = 30.0

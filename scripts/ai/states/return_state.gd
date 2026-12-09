@@ -10,6 +10,6 @@ func physics_update(delta: float) -> void:
 			<= enemy.definition.leash_range * enemy.definition.rechase_leash_fraction:
 		machine.transition_to(&"Chase")
 		return
-	if enemy.move_toward_point(enemy.home_position, enemy.definition.move_speed, delta, 0.6):
+	if enemy.move_toward_point(enemy.home_position, enemy.get_move_speed(), delta, 0.6):
 		enemy.health.heal(enemy.health.max_health)
 		machine.transition_to(&"Idle")

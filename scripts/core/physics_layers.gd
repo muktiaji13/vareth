@@ -11,3 +11,4 @@ const PLAYER_HITBOX := 1 << 4  # layer 5: player attacks (Area3D, scans ENEMY_HU
 const ENEMY_HITBOX := 1 << 5   # layer 6: enemy attacks (Area3D, scans PLAYER_HURTBOX)
 const PLAYER_HURTBOX := 1 << 6 # layer 7: where the player can be hurt
 const ENEMY_HURTBOX := 1 << 7  # layer 8: where enemies can be hurt
+const SPELL_TARGET := 1 << 8   # layer 9: world objects that react to spells (SpellReceptor)

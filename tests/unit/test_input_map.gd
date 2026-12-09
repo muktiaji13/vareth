@@ -7,6 +7,7 @@ const REQUIRED_ACTIONS: Array[StringName] = [
 	&"look_left", &"look_right", &"look_up", &"look_down",
 	&"sprint", &"jump", &"walk_toggle", &"interact", &"pause", &"toggle_debug_overlay",
 	&"attack_light", &"attack_heavy", &"dodge", &"retry",
+	&"spell_1", &"spell_2", &"spell_3", &"spell_4",
 ]
 const KEYBOARD_ONLY: Array[StringName] = [&"walk_toggle", &"toggle_debug_overlay"]
 

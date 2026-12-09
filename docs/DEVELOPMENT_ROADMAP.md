@@ -6,8 +6,8 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 |---|---|---|
 | 0 | Project foundation | **Done**: project runs headless with no script errors |
 | 1 | Movement prototype | **Implemented and tested headless**; manual feel check pending (see TEST_PLAN) |
-| 2 | Combat prototype (light/heavy attack, dodge, hitbox/hurtbox, health, one enemy AI, hit reaction) | **Implemented and tested headless**; manual feel check pending |
-| 3 | First magic (mana, Frost Bolt, Flame Burst, cooldowns, slots, first utility) | Not started |
+| 2 | Combat prototype (light/heavy attack, dodge, hitbox/hurtbox, health, one enemy AI, hit reaction) | **Implemented and tested headless**; user play-tested & confirmed smooth after freeze fix |
+| 3 | First magic (mana, Frost Bolt, Flame Burst, cooldowns, slots, VFX/SFX, first utility) | **Implemented and tested headless**; manual feel & audio check pending (see TEST_PLAN) |
 | 4 | Vertical slice Eldoria (village, forest, NPC, quest, dungeon, boss, inventory, loot, save/load, HUD/menus) | Not started |
 | 5 | RPG systems | Not started |
 | 6 | World expansion (regions, terrain generation, streaming) | Not started |
@@ -36,12 +36,25 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 | Dodge i-frames configurable and tested | `test_i_frames_are_what_protects_a_dodging_player` (with a negative control: same hit lands when i-frames are moved), `test_dodge_*`, `test_hit_*`, config validation |
 | Combat *feel* (timing, hit-stop strength, enemy difficulty) | **Not verifiable headless.** Needs a play session. |
 
-## Next: Phase 3 plan (not started)
+## Phase 3 acceptance (GDD): "spells truly work in combat and exploration"
 
-1. `Mana` component and `SpellDefinition` resources (cost, cooldown, range, damage, category); spell slots on the HUD.
-2. A `Cast` player state and a projectile scene; Frost Bolt and Flame Burst as data-only definitions going through `DamageSystem` (damage type, resistances already supported).
-3. First magic utility (e.g. Frost Bolt freezes water or ignites a wooden barrier) in the arena.
-4. Spell keys: resolve the `E` conflict (Interact keeps `E`).
+| Criterion | Evidence |
+|---|---|
+| Mana pool, spending, delay, regen, retry reset | `test_mana`, `test_player_magic` |
+| Frost Bolt (ranged projectile + chill slow) | `test_spell_data`, `test_player_magic` (projectile hits enemy, applies damage & 40 % chill slow verified on chasing beast; stopped by walls) |
+| Flame Burst (close AoE + knockback/stagger) | `test_spell_data`, `test_player_magic` (hits multiple enemies in radius, applies knockback & stagger) |
+| Cooldowns, 4 spell slots, HUD feedback | `test_player_magic` (cooldown lock, empty/no-mana signals, HUD mana bar + spell bar + messages); software-rendered frames inspected |
+| VFX/SFX & shader-hitch safety | `SpellImpactVfx`, `default_bus_layout.tres`, 5 WAVs in `assets/audio/sfx/`, `BurnableBarrier` and chilled enemy glow never toggle `emission_enabled` |
+| Magic utility in exploration | `BurnableBarrier` in arena's Ember Alcove: resists Frost Bolt, burns away on Flame Burst to unlock the Ember Cache pedestal |
+| Spell *feel* & audio loudness | **Not verifiable headless.** Needs a manual play session on real hardware. |
+
+## Next: Phase 4 plan (not started) — Vertical Slice Eldoria
+
+1. Compact playable Eldoria slice: village hub + surrounding frontier woods + small dungeon entrance/interior.
+2. First NPCs (dialogue tree data + quest giver), starter quest (accept -> objective -> turn in -> reward).
+3. Basic inventory, loot drops/pickups, and HUD/menu panels (inventory + quest journal).
+4. Mini-dungeon with enemy encounter and first multi-phase boss encounter.
+5. Versioned Save/Load system (position, stats, inventory, quest state, world flags) with validation and recovery.
 
 ## Review follow-ups
 

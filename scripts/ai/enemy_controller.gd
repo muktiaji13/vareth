@@ -43,6 +43,7 @@ var _body_material: StandardMaterial3D
 @onready var hitbox: Hitbox = $Model/Hitbox
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var state_machine: StateMachine = $StateMachine
+@onready var status: StatusEffects = $StatusEffects
 @onready var model: Node3D = $Model
 @onready var _body_mesh: MeshInstance3D = $Model/Body
 
@@ -140,6 +141,11 @@ func facing_alignment(point: Vector3) -> float:
 	if direction.length_squared() < 0.0001:
 		return 1.0
 	return get_facing_direction().dot(direction.normalized())
+
+
+## Walk speed after status effects (chill slows it).
+func get_move_speed() -> float:
+	return definition.move_speed * status.get_speed_multiplier()
 
 
 ## Walks toward `point` along the navigation mesh. Returns true once close enough.
@@ -304,6 +310,9 @@ func _update_visuals(delta: float) -> void:
 		color = Color(1, 1, 1)
 	elif _telegraph > 0.0:
 		energy = 0.5 + 3.0 * _telegraph
+	elif status.has(StatusEffects.CHILL):
+		energy = 0.9
+		color = Color(0.35, 0.65, 1.0) # cold glow while chilled
 	if not is_equal_approx(energy, _body_material.emission_energy_multiplier):
 		_body_material.emission_energy_multiplier = energy
 	if _body_material.emission != color:

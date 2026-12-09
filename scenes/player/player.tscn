@@ -21,6 +21,10 @@
 [ext_resource type="Script" path="res://scripts/player/states/dodge_state.gd" id="19_dodge"]
 [ext_resource type="Script" path="res://scripts/player/states/hit_state.gd" id="20_hitstate"]
 [ext_resource type="Script" path="res://scripts/player/states/dead_state.gd" id="21_dead"]
+[ext_resource type="Resource" path="res://data/magic/player_magic.tres" id="22_magic"]
+[ext_resource type="Script" path="res://scripts/magic/mana.gd" id="23_mana"]
+[ext_resource type="Script" path="res://scripts/magic/spell_caster.gd" id="24_caster"]
+[ext_resource type="Script" path="res://scripts/player/states/cast_state.gd" id="25_cast"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -68,6 +72,7 @@ albedo_color = Color(1, 0.7, 0.25, 0.28)
 script = ExtResource("1_player")
 movement = ExtResource("2_move")
 combat = ExtResource("13_combat")
+magic = ExtResource("22_magic")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -105,6 +110,15 @@ script = ExtResource("20_hitstate")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("21_dead")
+
+[node name="Cast" type="Node" parent="StateMachine"]
+script = ExtResource("25_cast")
+
+[node name="Mana" type="Node" parent="."]
+script = ExtResource("23_mana")
+
+[node name="SpellCaster" type="Node" parent="."]
+script = ExtResource("24_caster")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("14_health")

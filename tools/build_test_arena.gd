@@ -11,12 +11,15 @@ extends SceneTree
 ##   Pillars      x = -3, 0, 3 ; z = -15, -20  weaving and camera occlusion
 ##   Tower        centre (0, -43.4), 6 m high  reached by a 30 degree ramp; jump off = hard landing
 ##   Combat zone  around (-32, 28)             pillar ring + low wall; two enemies. A third waits at (-14, 22).
+##   Ember alcove walls around (30, -34.5); a wooden barricade seals the opening at z = -30.5.
+##                A flame spell burns it; the pedestal inside is the reward (magic utility).
 ##   Navigation   baked from all static meshes (cell 0.3, agent radius 0.5, max slope 45, max climb 0.4)
 ## Jump height is 1.5 m (data/player/default_movement.tres); keep course heights in sync.
 
 const OUTPUT := "res://scenes/world/test_arena.tscn"
 const GRID_SHADER := "res://assets/materials/grid_greybox.gdshader"
 const PEDESTAL_SCENE := "res://scenes/interactables/interactable_pedestal.tscn"
+const BARRIER_SCENE := "res://scenes/interactables/burnable_barrier.tscn"
 
 const GREEN := Color(0.42, 0.62, 0.38)
 const YELLOW := Color(0.85, 0.75, 0.3)
@@ -45,6 +48,7 @@ func _initialize() -> void:
 	_add_tower()
 	_add_landmarks()
 	_add_combat_zone()
+	_add_ember_alcove()
 	_add_interactables()
 	_add_navigation()
 
@@ -188,6 +192,25 @@ func _add_combat_zone() -> void:
 	_add_enemy_spawn("EnemySpawnB", center + Vector3(-4, 0.05, 6), 0.0)
 
 
+func _add_ember_alcove() -> void:
+	var group := _group("EmberAlcove")
+	_add_box(group, "BackWall", Vector3(6, 3.5, 1), Vector3(30, 1.75, -38.5), Vector3.ZERO, STONE)
+	_add_box(group, "WestWall", Vector3(1, 3.5, 8), Vector3(27.5, 1.75, -34.5), Vector3.ZERO, STONE)
+	_add_box(group, "EastWall", Vector3(1, 3.5, 8), Vector3(32.5, 1.75, -34.5), Vector3.ZERO, STONE)
+	_add_box(group, "Roof", Vector3(6, 0.5, 8), Vector3(30, 3.75, -34.5), Vector3.ZERO, STONE)
+	var barrier: Node3D = (load(BARRIER_SCENE) as PackedScene).instantiate()
+	barrier.name = "Barricade"
+	barrier.position = Vector3(30, 0, -30.5)
+	_root.add_child(barrier)
+	var cache: Node = (load(PEDESTAL_SCENE) as PackedScene).instantiate()
+	cache.name = "EmberCache"
+	cache.position = Vector3(30, 0, -35.5)
+	cache.set("prompt_text", "Examine the cache")
+	cache.set("message", "An ember cache, sealed long ago. Fire opened the way.")
+	cache.set("glow_color", Color(1.0, 0.5, 0.15))
+	_root.add_child(cache)
+
+
 func _add_enemy_spawn(marker_name: String, position: Vector3, yaw_degrees: float) -> void:
 	var marker := Marker3D.new()
 	marker.name = marker_name
@@ -241,7 +264,7 @@ func _add_interactables() -> void:
 	sign_post.name = "ArenaSign"
 	sign_post.position = Vector3(3, 0, -4)
 	sign_post.set("prompt_text", "Read the sign")
-	sign_post.set("message", "Ramps left, jump course right, stairs and corridor further right, tower ahead. Enemies lurk to the south-west: LMB light combo, RMB heavy, Ctrl dodge.")
+	sign_post.set("message", "Ramps left, jump course right, stairs and corridor further right, tower ahead. Enemies lurk to the south-west. LMB/RMB attack, Ctrl dodge, Q Frost Bolt, R Flame Burst: burn the barricade at the far east alcove.")
 	sign_post.set("toggle_glow", false)
 	_root.add_child(sign_post)
 

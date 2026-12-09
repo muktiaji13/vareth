@@ -22,6 +22,11 @@ var _target_time_left := 0.0
 @onready var _target_label: Label = $TargetBar/TargetLabel
 @onready var _death_label: Label = $DeathLabel
 @onready var _pause_label: Label = $PauseLabel
+@onready var _mana_bar: ProgressBar = $ManaBar
+@onready var _mana_label: Label = $ManaBar/ManaLabel
+@onready var _spell_bar: HBoxContainer = $SpellBar
+
+var _slot_widgets: Array[SpellSlotWidget] = []
 
 
 func _ready() -> void:
@@ -40,6 +45,10 @@ func bind_player(player: PlayerController) -> void:
 	player.revived.connect(func() -> void: _death_label.visible = false)
 	player.hit_landed.connect(_on_player_hit_landed)
 	_on_player_health_changed(player.health.current, player.health.max_health)
+	player.mana.changed.connect(_on_player_mana_changed)
+	_on_player_mana_changed(player.mana.current, player.mana.max_mana)
+	player.spell_caster.cast_failed.connect(_on_cast_failed)
+	_build_spell_bar(player)
 	player.interaction_sensor.focus_changed.connect(_on_focus_changed)
 	player.interaction_sensor.interaction_performed.connect(_on_interaction_performed)
 
@@ -51,6 +60,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_refresh_spell_bar()
 	if _target_time_left > 0.0:
 		_target_time_left -= delta
 		if _target_time_left <= 0.0:
@@ -83,6 +93,41 @@ func _on_player_health_changed(current: float, maximum: float) -> void:
 	_health_bar.max_value = maximum
 	_health_bar.value = current
 	_health_label.text = "%d / %d" % [ceili(current), int(maximum)]
+
+
+func _on_player_mana_changed(current: float, maximum: float) -> void:
+	_mana_bar.max_value = maximum
+	_mana_bar.value = current
+	_mana_label.text = "%d / %d" % [floori(current), int(maximum)]
+
+
+func _build_spell_bar(player: PlayerController) -> void:
+	for widget in _slot_widgets:
+		widget.queue_free()
+	_slot_widgets.clear()
+	for slot in PlayerInput.SPELL_ACTIONS.size():
+		var widget := SpellSlotWidget.new()
+		widget.set_key_text(get_action_label(PlayerInput.SPELL_ACTIONS[slot]))
+		_spell_bar.add_child(widget)
+		_slot_widgets.append(widget)
+	_refresh_spell_bar()
+
+
+func _refresh_spell_bar() -> void:
+	if _player == null:
+		return
+	for slot in _slot_widgets.size():
+		var spell := _player.spell_caster.get_spell(slot)
+		var affordable := spell == null or _player.mana.can_afford(spell.mana_cost)
+		_slot_widgets[slot].show_state(spell, _player.spell_caster.get_cooldown_fraction(slot), affordable)
+
+
+func _on_cast_failed(_slot: int, reason: StringName) -> void:
+	match reason:
+		&"no_mana":
+			show_message("Not enough mana")
+		&"empty":
+			show_message("No spell in this slot")
 
 
 func _on_player_died() -> void:

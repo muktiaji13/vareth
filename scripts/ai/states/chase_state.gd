@@ -25,4 +25,4 @@ func physics_update(delta: float) -> void:
 			machine.transition_to(&"Attack")
 		return
 	# Close to a stale last-known position: stand and look around until sight returns or time runs out.
-	enemy.move_toward_point(goal, def.move_speed, delta, def.attack_range * 0.8)
+	enemy.move_toward_point(goal, enemy.get_move_speed(), delta, def.attack_range * 0.8)

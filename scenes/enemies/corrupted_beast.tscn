@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/combat/health.gd" id="10_health"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="11_hurt"]
 [ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="12_hit"]
+[ext_resource type="Script" path="res://scripts/combat/status_effects.gd" id="13_status"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.5
@@ -71,6 +72,9 @@ script = ExtResource("11_hurt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
 shape = SubResource("CapsuleShape3D_hurt")
+
+[node name="StatusEffects" type="Node" parent="."]
+script = ExtResource("13_status")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.6

@@ -32,6 +32,8 @@ Engine shutdown diagnostics about resources still in use at exit are filtered ou
 | `integration/test_encounter_hud_feel.gd` | Encounter spawn/clear/retry (no leftovers), retry key only while dead, arena spawns 3 enemies and has navigation, HUD health/target/death, hit feedback (trauma, hit-stop, restore, no damage change), overlapping hit-stops, shake off. |
 | `integration/test_camera.gd` | Full distance in the open, push-in against a wall with margin, recovery, faces the player, look directions and pitch limits, follow lag, independence from body rotation. |
 | `integration/test_interaction_and_boot.gd` | Focus/perform/release, nearest wins, no shared pedestal state, the real boot scene settles at the spawn. |
+| `unit/test_mana.gd`, `unit/test_status_effects.gd`, `unit/test_spell_data.gd` | Mana spend/delay/regen/reset; StatusEffects apply/refresh/expire/speed multiplier; shipped Frost Bolt, Flame Burst, and PlayerMagicConfig validate cleanly and satisfy gameplay invariants. |
+| `integration/test_player_magic.gd` | Frost Bolt spend/cooldown/flight/damage/chill slow (verified on chasing enemy), Flame Burst AoE damage/knockback/stagger, wall blocking (swept ray & point-blank muzzle check), soft aim assist, out-of-mana & cooldown & empty-slot rejections, interrupt on hit, mana reset on retry, burnable barricade burns on Flame Burst and resists Frost Bolt (without flipping `emission_enabled`), HUD mana bar / spell bar / cast-failed messages, arena Ember Alcove presence. |
 
 Integration tests use a small deterministic world built in `tests/integration/player_test_case.gd` (geometry documented in its header), not the arena, so arena edits do not break them.
 
@@ -59,6 +61,8 @@ Feel and visuals need a person at the keyboard. Checklist for each milestone:
 7. Combat feel: does the 3-hit combo flow, is the hit-stop/shake punchy but not nauseating, is the dodge window forgiving, is the beast's windup readable, is the fight too easy or too hard? Does anything feel unfair (hits through walls, stun-locks)?
 8. Pause (Esc / Start): the mouse appears and the game freezes; Esc again recaptures it and resumes. (Mouse mode cannot be verified headless.)
 9. Try to break it: retry mid-fight, die during a dodge, fight two beasts at once, kite a beast across the arena.
+10. Magic feel & audio: cast Frost Bolt (`Q`) and Flame Burst (`R`) at Corrupted Beasts — verify aim assist feels helpful (not jarring), projectile speed & hit feedback feel snappy, chilled enemy glow and slow are readable, HUD mana bar and cooldown sweep read clearly, and synthesized SFX play at comfortable volume without clipping.
+11. Magic utility: find the wooden barricade in the north-east Ember Alcove; hit it with Frost Bolt (stays intact), then Flame Burst (ignites, dissolves smoothly without any frame hitch), then interact (`E`) with the Ember Cache pedestal inside.
 
 ## Performance measurements
 

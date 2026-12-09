@@ -1,4 +1,4 @@
-# Technical Architecture (Phases 0-2)
+# Technical Architecture (Phases 0-3)
 
 Godot 4.7, GDScript, Compatibility renderer (`gl_compatibility`), physics interpolation on, 1280x720 baseline. Jolt is the default 3D physics engine in 4.7 and is what the tests ran on.
 
@@ -73,6 +73,7 @@ Not implemented here (by design): step-up for ledges above ~0.12 m (capsule roun
 | 6 | enemy_hitbox | enemy attack volumes (scan layer 7) |
 | 7 | player_hurtbox | where the player can be hurt |
 | 8 | enemy_hurtbox | where enemies can be hurt |
+| 9 | spell_target | `SpellReceptor` world objects (e.g. `BurnableBarrier`) scanned by spells |
 
 Constants live in `PhysicsLayers`; names mirror `[layer_names]` in `project.godot`.
 
@@ -88,7 +89,7 @@ Compatibility renderer, one directional light with orthogonal shadows limited to
 
 All actions are defined by `tools/generate_input_map.gd` and written to `project.godot`. Keyboard bindings use `physical_keycode`; gamepad bindings use device -1 (any pad). `tests/unit/test_input_map.gd` audits presence, devices and duplicates.
 
-**Known GDD conflict, to resolve in Phase 2/3:** the GDD binds both Interact and spell slot 2 to `E`. Not yet an issue because spells do not exist. Proposed: spells on `1`-`4` plus `Q/R/F/C` and keep `E` for interact.
+**Resolved GDD conflict (Phase 3):** the GDD bound both Interact and a spell slot to `E`. Interact keeps `E`; spells bind to `Q / R / F / C` (gamepad LB / RB / D-pad Up / D-pad Down).
 
 ## Combat (Phase 2)
 
@@ -113,7 +114,36 @@ AttackDefinition (data)                         DamageInfo -> Health.apply_damag
 - **Dead stays dead:** falling out of the world while dead returns the body to the spawn point (`teleport_to(..., restore_control = false)`) but keeps the Dead state until `revive()`.
 - **Navigation:** the arena builder bakes a `NavigationMesh` from every static mesh (agent radius 0.5, max slope 45 degrees, max climb 0.4). Enemies fall back to steering straight at the target (with a one-time warning) if no region exists.
 
-Not yet implemented in combat: lock-on, block/parry, status effects, critical hits, attribute scaling, air attacks, enemy ranged/caster types, multiple enemy archetypes, boss phases.
+Not yet implemented in combat: lock-on, block/parry, critical hits, attribute scaling, air attacks, enemy ranged/caster types, multiple enemy archetypes, boss phases. (Chill slow status effect arrived in Phase 3.)
+
+## Magic & Audio (Phase 3)
+
+```
+PlayerInput (spell_1..4) -> Cast state -> SpellCaster (validates slot, cooldown, Mana)
+                                             |
+                   +-------------------------+-------------------------+
+                   v                                                   v
+        SpellProjectile (Frost Bolt)                         Burst overlap (Flame Burst)
+        swept ray vs WORLD + Area overlaps                   PhysicsShapeQuery sphere
+                   |                                                   |
+                   +-----> Hurtbox.receive_hit() -> DamageSystem + StatusEffects (chill)
+                   +-----> SpellReceptor.receive_spell() -> BurnableBarrier (flame only)
+```
+
+- **Data (`data/spells/`, `data/magic/`):**
+  - `SpellDefinition` (Resource): `id`, `display_name`, `element` (`frost`/`flame`/...), `delivery` (`PROJECTILE`/`BURST`), `mana_cost`, `cooldown`, `cast_time`, `recovery_time`, `damage`, `damage_type`, `range_m`, `projectile_speed`, `projectile_radius`, `aoe_radius`, `burst_forward_offset`, `knockback`, `stagger_duration`, `hit_stop`, `shake`, `status_id`, `status_duration`, `status_magnitude`, `color`, `cast_sfx`, `impact_sfx`. Validated by `validate()`.
+  - `data/spells/frost_bolt.tres`: projectile, 12 mana, 0.8 s cooldown, 14 frost damage, 40 % chill slow for 3 s.
+  - `data/spells/flame_burst.tres`: close-range AoE burst (3.2 m radius, 2.0 m forward), 22 mana, 2.5 s cooldown, 26 flame damage, knockback 8, stagger 0.5 s, burns wood barriers.
+  - `PlayerMagicConfig` (`data/magic/player_magic.tres`): 100 max mana, 8/s regen after 1.5 s delay, 4 slots (`[frost_bolt, flame_burst, null, null]`), soft aim assist (15° cone, 30 m range).
+- **`Mana`** (`scripts/magic/mana.gd`): tracks `current`/`max_mana`, spending resets the regen delay, `tick(delta)` regenerates after the delay, `reset()` restores full mana on retry/revive.
+- **`SpellCaster`** (`scripts/magic/spell_caster.gd`): owns per-slot cooldowns, validates casts (emitting `cast_failed` with `&"empty"` / `&"cooldown"` / `&"no_mana"` + fizzle SFX), turns the player toward the camera look direction on cast, resolves projectile aim (soft aim assist onto visible `Hurtbox.get_center()` inside the cone, otherwise crosshair ray), checks the muzzle-to-spawn segment against `WORLD` walls so point-blank casts cannot clip through walls, spawns `SpellProjectile` or executes a `PhysicsShapeQueryParameters3D` sphere burst, and routes every enemy hit through `Hurtbox.receive_hit()` + `DamageSystem` (emitting `player.hit_landed` so HUD target bar and `CombatFeedback` work identically to melee).
+- **`SpellProjectile`** (`scenes/magic/spell_projectile.tscn`): moves linearly in `_physics_process`, uses a swept ray against `PhysicsLayers.WORLD` (Jolt's `Area3D` does not report `StaticBody3D` overlaps by default) and polls overlapping `Area3D` nodes on `ENEMY_HURTBOX | SPELL_TARGET`, and spawns `SpellImpactVfx` on impact.
+- **`StatusEffects`** (`scripts/combat/status_effects.gd`): attached to enemies; tracks timed effects (currently `&"chill"` multiplying `EnemyController.get_move_speed()` by `1 - magnitude` and tinting the enemy's pre-enabled emission blue while active; no runtime shader flag toggles).
+- **Magic utility (`SpellReceptor`, `BurnableBarrier`):** `SpellReceptor` (`Area3D` on layer 9 `spell_target`) receives spell hits and fires `spell_hit(spell, caster, hit_point)`. `BurnableBarrier` (`scenes/interactables/burnable_barrier.tscn`) blocks a passage (`EmberAlcove` in `test_arena.tscn`) until hit by an `&"flame"` spell, then glows, shrinks, and frees itself without flipping `emission_enabled`.
+- **HUD (`scripts/ui/hud.gd`, `scripts/ui/spell_slot_widget.gd`):** adds `ManaBar`, 4-slot `SpellBar` (key label, name, mana cost, cooldown sweep, unaffordable tint), center crosshair `+`, and cast-failure messages.
+- **Audio (`default_bus_layout.tres`, `assets/audio/sfx/`):** `Master`, `SFX`, `Music`, `UI` buses; 5 procedural placeholder WAVs generated by `tools/generate_sfx.py` (`cast_frost`, `cast_flame`, `impact_frost`, `impact_flame`, `fizzle`) played on the `SFX` bus.
+
+Not yet implemented in magic: remaining 4 elements (Nature, Storm, Void, Aether), elemental combinations, spell upgrades/skill tree, mana potions, spell swapping UI.
 
 ## Performance rules learned the hard way
 
@@ -124,6 +154,7 @@ Not yet implemented in combat: lock-on, block/parry, status effects, critical hi
 ## Extension points for the next phases
 
 - New player states: add a script plus a child node of `StateMachine` named after the state.
-- Spells (Phase 3): a `Cast` state and projectile scene that build `AttackDefinition`-style data and deliver through `Hurtbox.receive_hit`; no new damage path.
+- New spells: create a `SpellDefinition` `.tres` in `data/spells/` and assign it to a slot in `PlayerMagicConfig`; reuse `SpellCaster`, `SpellProjectile`, `DamageSystem`, `StatusEffects`, and `SpellReceptor` for puzzle interactions.
 - New enemy: a new `EnemyDefinition` + scene reusing `EnemyController` and the shared states; add states only for genuinely new behaviour.
 - Tunables stay in `data/` resources; add new resource classes next to the system that owns them.
+- Phase 4 (Eldoria vertical slice): scene/region loader, NPC dialogue/quest resources, inventory & loot tables, versioned JSON/Resource save system.

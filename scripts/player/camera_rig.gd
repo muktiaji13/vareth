@@ -80,6 +80,11 @@ func snap_to_target() -> void:
 		global_position = _target_pivot_position()
 
 
+## Unit vector the camera looks along, flattened onto the XZ plane.
+func get_forward_flat() -> Vector3:
+	return Vector3(0.0, 0.0, -1.0).rotated(Vector3.UP, yaw)
+
+
 ## Distance from pivot to camera after collision push-in.
 func get_current_distance() -> float:
 	return camera.global_position.distance_to(_pitch_pivot.global_position)

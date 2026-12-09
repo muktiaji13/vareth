@@ -27,6 +27,11 @@ const BINDINGS: Array[Dictionary] = [
 	{"action": "attack_light", "keys": [], "buttons": [JOY_BUTTON_X], "axes": [], "mouse": [MOUSE_BUTTON_LEFT]},
 	{"action": "attack_heavy", "keys": [], "buttons": [], "axes": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], "mouse": [MOUSE_BUTTON_RIGHT]},
 	{"action": "dodge", "keys": [KEY_CTRL], "buttons": [JOY_BUTTON_B], "axes": []},
+	# Spell slots 1-4. `E` stays Interact (GDD conflict resolved in favour of Interact).
+	{"action": "spell_1", "keys": [KEY_Q], "buttons": [JOY_BUTTON_LEFT_SHOULDER], "axes": []},
+	{"action": "spell_2", "keys": [KEY_R], "buttons": [JOY_BUTTON_RIGHT_SHOULDER], "axes": []},
+	{"action": "spell_3", "keys": [KEY_F], "buttons": [JOY_BUTTON_DPAD_UP], "axes": []},
+	{"action": "spell_4", "keys": [KEY_C], "buttons": [JOY_BUTTON_DPAD_DOWN], "axes": []},
 	# Retry after dying. Enter/Back so it does not collide with future spell keys (Q/E/R/F).
 	{"action": "retry", "keys": [KEY_ENTER], "buttons": [JOY_BUTTON_BACK], "axes": []},
 	{"action": "pause", "keys": [KEY_ESCAPE], "buttons": [JOY_BUTTON_START], "axes": []},

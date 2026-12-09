@@ -5,7 +5,9 @@ extends Node
 
 signal interact_requested
 
-const COMBAT_ACTIONS: Array[StringName] = [&"attack_light", &"attack_heavy", &"dodge"]
+const SPELL_ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3", &"spell_4"]
+const COMBAT_ACTIONS: Array[StringName] = [&"attack_light", &"attack_heavy", &"dodge",
+		&"spell_1", &"spell_2", &"spell_3", &"spell_4"]
 
 ## x: right (+) / left (-), y: back (+) / forward (-). Radial deadzone applied by Input.get_vector.
 var move_vector := Vector2.ZERO

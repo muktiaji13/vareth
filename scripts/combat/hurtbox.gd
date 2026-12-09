@@ -33,6 +33,14 @@ func receive_hit(attack: AttackDefinition, attacker: Node, direction: Vector3) -
 	return info
 
 
+## World position of the middle of the hurt volume (its first collision shape), for aiming.
+func get_center() -> Vector3:
+	for child in get_children():
+		if child is CollisionShape3D:
+			return (child as CollisionShape3D).global_position
+	return global_position
+
+
 func get_actor_name() -> String:
 	var display = actor.get(&"display_name")
 	return str(display) if display != null else String(actor.name)
