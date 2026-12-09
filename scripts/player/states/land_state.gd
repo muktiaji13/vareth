@@ -20,7 +20,7 @@ func exit() -> void:
 
 
 func physics_update(delta: float) -> void:
-	if not player.is_on_floor():
+	if not player.is_grounded():
 		machine.transition_to(&"Fall")
 		return
 	_remaining -= delta

@@ -23,6 +23,8 @@ func _ready() -> void:
 	if config == null:
 		push_warning("CameraRig: no CameraConfig assigned, using defaults")
 		config = CameraConfig.new()
+	# The .tres is a shared cached resource; runtime changes (sensitivity, invert) must not leak.
+	config = config.duplicate() as CameraConfig
 	var problems := config.validate()
 	if not problems.is_empty():
 		for problem in problems:

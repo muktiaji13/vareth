@@ -4,8 +4,9 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd
 ##   godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd -- jump   # filter by file or test name
 ##
-## Godot exits 0 after script errors, so also grep the output for "SCRIPT ERROR"
-## (scripts/ci or docs/TEST_PLAN.md describe the full command).
+## Godot exits 0 after script errors and a runtime error aborts a test function silently, so:
+##  - a test that records zero checks is reported as a failure (it probably aborted), and
+##  - use tools/run_tests.sh, which also fails the run on any "SCRIPT ERROR" line.
 
 const SUITE_DIRECTORIES := ["res://tests/unit", "res://tests/integration"]
 
@@ -46,7 +47,10 @@ func _run() -> void:
 				if suite.has_method("after_each"):
 					await suite.call("after_each")
 				total_assertions += suite.assertions
-				if suite.failures.is_empty():
+				if suite.assertions == 0:
+					failed.append("%s::%s: recorded no checks (aborted by a runtime error?)" % [file_name, method_name])
+					print("FAIL  %s::%s" % [file_name, method_name])
+				elif suite.failures.is_empty():
 					print("PASS  %s::%s (%d checks)" % [file_name, method_name, suite.assertions])
 				else:
 					for message in suite.failures:

@@ -22,6 +22,9 @@ var last_vertical_speed := 0.0
 var movement_multiplier := 1.0
 var spawn_transform := Transform3D.IDENTITY
 
+## True after a teleport until the next move_and_slide: is_on_floor() describes the old position.
+var _floor_state_stale := false
+
 @onready var input: PlayerInput = $PlayerInput
 @onready var state_machine: PlayerStateMachine = $StateMachine
 @onready var model: Node3D = $Model
@@ -64,10 +67,17 @@ func _physics_process(delta: float) -> void:
 	state_machine.physics_update(delta)
 	last_vertical_speed = velocity.y
 	move_and_slide()
+	_floor_state_stale = false
 	_update_facing(delta)
 
 
 # --- Helpers used by states -------------------------------------------------
+
+## Floor contact that states should trust. Unlike is_on_floor(), it is false right after a
+## teleport, when the engine's floor flag still describes the previous position.
+func is_grounded() -> bool:
+	return is_on_floor() and not _floor_state_stale
+
 
 func has_move_input() -> bool:
 	return wish_direction != Vector3.ZERO
@@ -98,7 +108,7 @@ func accelerate_air(direction: Vector3, speed: float, delta: float) -> void:
 
 
 func apply_gravity(delta: float) -> void:
-	if is_on_floor() and velocity.y <= 0.0:
+	if is_grounded() and velocity.y <= 0.0:
 		velocity.y = 0.0
 		return
 	var gravity_scale := movement.fall_gravity_multiplier if velocity.y < 0.0 else 1.0
@@ -117,6 +127,10 @@ func set_spawn(spawn: Transform3D) -> void:
 func teleport_to(destination: Transform3D) -> void:
 	global_transform = destination
 	velocity = Vector3.ZERO
+	last_vertical_speed = 0.0
+	coyote_available = false
+	time_since_grounded = INF
+	_floor_state_stale = true
 	reset_physics_interpolation()
 	camera_rig.snap_to_target()
 	input.clear_buffers()
@@ -146,7 +160,7 @@ func _accelerate_horizontal(target_velocity: Vector3, rate: float, delta: float)
 
 
 func _update_grounded(delta: float) -> void:
-	if is_on_floor() and velocity.y <= 0.01:
+	if is_grounded() and velocity.y <= 0.01:
 		time_since_grounded = 0.0
 		coyote_available = true
 	else:

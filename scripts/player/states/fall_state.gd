@@ -10,7 +10,7 @@ func enter(_previous: StringName, _payload: Dictionary) -> void:
 
 func physics_update(delta: float) -> void:
 	_air_time += delta
-	if player.is_on_floor():
+	if player.is_grounded():
 		_land()
 		return
 	if player.can_coyote_jump() and player.try_consume_jump():

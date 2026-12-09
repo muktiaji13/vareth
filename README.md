@@ -42,11 +42,10 @@ Bindings live in the Input Map. `tools/generate_input_map.gd` is the single sour
 ## Test
 
 ```bash
-godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd > /tmp/tests.log 2>&1; echo exit=$?
-grep -E "^FAIL|FAILURE|Ran |SCRIPT ERROR" /tmp/tests.log
+tools/run_tests.sh          # all tests; optional filter: tools/run_tests.sh jump
 ```
 
-Godot exits 0 after script errors, so also check the log for `SCRIPT ERROR`. See [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
+The script fails on test failures and on any `SCRIPT ERROR` (Godot itself exits 0 after script errors). See [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
 ## Project layout
 

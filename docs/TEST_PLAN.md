@@ -4,15 +4,14 @@
 
 ```bash
 godot --headless --path . --import                                   # once per checkout / after adding class_name scripts
-godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd > /tmp/tests.log 2>&1; echo exit=$?
-grep -E "^FAIL|FAILURE|Ran |SCRIPT ERROR" /tmp/tests.log
+tools/run_tests.sh                                                   # full suite; fails on test failures AND any SCRIPT ERROR
 godot --headless --path . --fixed-fps 60 --quit-after 600            # smoke run of the main scene; grep output for ERROR/SCRIPT ERROR
 python3 <godot-nodes-scenes skill>/scripts/check_godot_project.py .  # static res:// path / uid / node-path check (optional)
 ```
 
 `--fixed-fps 60` makes each frame exactly one physics tick so tests run fast and deterministically. Filter: `-- jump` runs only files/tests whose name contains `jump`.
 
-Godot exits 0 after script errors; always grep for `SCRIPT ERROR`.
+Godot exits 0 after script errors, and a runtime error aborts a test function silently. The runner therefore fails any test that records zero checks, and `tools/run_tests.sh` also fails on `SCRIPT ERROR`.
 
 ## Suites
 
@@ -25,6 +24,7 @@ Godot exits 0 after script errors; always grep for `SCRIPT ERROR`.
 | `integration/test_player_movement.gd` | Landing and rest, gait speeds (2.2/5/8), acceleration, stopping distance, camera-relative motion, diagonals, facing, real `Input` actions. |
 | `integration/test_player_jump.gd` | Jump apex, state sequence, variable height, 1.0 m block cleared / 2.0 m not, coyote accept/reject, no air jump, jump buffer, 80 m drop (no tunnelling, speed cap, hard landing), hard-landing lockout. |
 | `integration/test_player_world.gd` | Wall blocks sprint, 25° ramp climb and follow, downhill stays grounded, 55° blocked, 0.1 m steps, respawn. |
+| `integration/test_player_teleport.gd` | `teleport_to`/`respawn`: airborne teleport enters Fall at once, no free mid-air coyote jump, coyote and buffers cleared, camera snaps, settles to Idle. |
 | `integration/test_camera.gd` | Full distance in the open, push-in against a wall with margin, recovery, faces the player, look directions and pitch limits, follow lag, independence from body rotation. |
 | `integration/test_interaction_and_boot.gd` | Focus/perform/release, nearest wins, no shared pedestal state, the real boot scene settles at the spawn. |
 

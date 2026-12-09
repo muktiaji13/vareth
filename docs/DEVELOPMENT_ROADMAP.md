@@ -32,3 +32,9 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 3. `Health` component, one `EnemyAI` with Idle/Chase/Attack/Stagger/Dead and telegraph, using `NavigationAgent3D` at a throttled repath rate.
 4. Retry loop and HUD health bar.
 5. Resolve the `E` key conflict (interact vs spell slot) before Phase 3.
+
+## Review follow-ups
+
+Fixed after the independent review: vacuous test passes on runtime errors; stale grounded/coyote state after teleport/respawn (`PlayerController.is_grounded()`); shared camera config mutation.
+
+Deferred minors: `respawn_height` still lives on the controller, not the config; camera yaw is not realigned to the spawn marker; mouse recapture needs a mouse click until the pause menu exists; quick-tap jumps give a ~0.34 m hop (no minimum hold); camera behaviour with render rate above physics rate is unverified (manual check at 144 FPS near walls).
