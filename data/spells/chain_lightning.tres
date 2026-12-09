@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/spell_definition.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cast_storm.wav" id="2_cast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impact_storm.wav" id="3_impact"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chain_lightning"
+display_name = "Chain Lightning"
+description = "Instant lightning arc that leaps across up to 3 enemies within 8.5 m and powers Storm pylons. Combos with Frost & Void."
+element = &"storm"
+category = &"combat"
+kind = 2
+mana_cost = 18.0
+cooldown = 2.2
+cast_time = 0.16
+recovery = 0.22
+move_multiplier = 0.5
+chain_range = 18.0
+chain_jump_radius = 8.5
+chain_max_targets = 3
+base_damage = 18.0
+multiplier = 1.0
+knockback_force = 2.5
+stagger_time = 0.3
+hit_stop = 0.03
+shake = 0.28
+status_effect = &"shocked"
+status_duration = 2.5
+status_magnitude = 0.25
+color = Color(0.96, 0.88, 0.28, 1)
+cast_sound = ExtResource("2_cast")
+impact_sound = ExtResource("3_impact")

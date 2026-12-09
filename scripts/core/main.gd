@@ -87,6 +87,7 @@ func _ready() -> void:
 	encounter.enemy_died.connect(_on_enemy_died)
 	encounter.cleared.connect(_on_encounter_cleared)
 	player.revived.connect(_on_player_revived)
+	player.spell_caster.combo_triggered.connect(_on_combo_triggered)
 
 	load_zone(&"eldoria", &"default", false)
 
@@ -203,6 +204,7 @@ func capture_save_data() -> Dictionary:
 		"quests": quests.to_dict(),
 		"world_flags": world_state.to_dict(),
 		"progression": progression.to_dict(),
+		"spell_slots": player.spell_caster.get_slot_ids(),
 	}
 
 
@@ -230,6 +232,10 @@ func apply_save_data(data: Dictionary) -> void:
 	quests.from_dict(data["quests"] as Dictionary)
 	inventory.from_dict(data["inventory"] as Dictionary)
 	progression.from_dict(data["progression"] as Dictionary)
+	if data.has("spell_slots") and data["spell_slots"] is Array:
+		player.spell_caster.apply_slot_ids(data["spell_slots"] as Array)
+	else:
+		player.spell_caster.reset_slots_to_defaults()
 	player.refresh_rpg_stats()
 	var p: Dictionary = data["player"]
 	var pos_arr: Array = p["pos"]
@@ -263,6 +269,10 @@ func _wire_zone(zone: Node3D) -> void:
 			barrier.apply_world_state(world_state)
 			if not barrier.is_queued_for_deletion() and not barrier.world_flag.is_empty():
 				barrier.burned.connect(_on_barrier_burned.bind(barrier.world_flag))
+		elif node is ElementalPylon:
+			var pylon := node as ElementalPylon
+			pylon.apply_world_state(world_state)
+			pylon.activated_pylon.connect(_on_pylon_activated)
 		elif node is LootPickup:
 			var pickup := node as LootPickup
 			pickup.apply_world_state(world_state)
@@ -338,6 +348,27 @@ func _refresh_zone_locks() -> void:
 
 func _on_barrier_burned(flag: String) -> void:
 	world_state.set_flag(flag, true)
+
+
+func _on_pylon_activated(pylon: ElementalPylon) -> void:
+	if not pylon.world_flag.is_empty():
+		world_state.set_flag(pylon.world_flag, true)
+	_play_sfx(SFX_QUEST)
+	hud.show_message("Activated %s!" % pylon.display_name)
+	if not pylon.completion_flag.is_empty() and not world_state.has_flag(pylon.completion_flag):
+		var all_done := true
+		for f in pylon.group_flags:
+			if not world_state.has_flag(f):
+				all_done = false
+				break
+		if all_done:
+			world_state.set_flag(pylon.completion_flag, true)
+			if pylon.completion_xp > 0:
+				progression.add_xp(pylon.completion_xp)
+			_refresh_zone_locks()
+			hud.show_message("Elemental Resonance Solved! Sealed cache unlocked (+%d XP)." % pylon.completion_xp)
+			if autosave_enabled:
+				save_game(autosave_path)
 
 
 func _on_loot_collected(item_id: StringName, count: int, flag: String) -> void:
@@ -482,6 +513,13 @@ func _on_player_revived() -> void:
 	for evt in _zone_events:
 		if is_instance_valid(evt):
 			evt.reset_event()
+
+
+func _on_combo_triggered(combo: ElementalComboDefinition, _pos: Vector3, dealt: float) -> void:
+	if dealt > 0.0:
+		hud.show_message("Elemental Combo: %s! (+%d)" % [combo.display_name, roundi(dealt)])
+	else:
+		hud.show_message("Elemental Combo: %s!" % combo.display_name)
 
 
 func _on_inventory_changed() -> void:

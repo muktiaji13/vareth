@@ -40,6 +40,7 @@ var _core_material: StandardMaterial3D
 var _shockwave_hit_done := false
 var _repath_timer := 0.0
 var _nav_available := false
+var _combo_break_cooldown := 0.0
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -105,7 +106,8 @@ func get_move_speed() -> float:
 	var base := definition.move_speed
 	if phase >= 3:
 		base *= definition.phase3_speed_multiplier
-	return base * status.get_speed_multiplier()
+	# Bosses resist full immobilization (never slowed below 35% speed).
+	return base * maxf(status.get_speed_multiplier(), 0.35)
 
 
 func reset_boss() -> void:
@@ -119,6 +121,7 @@ func reset_boss() -> void:
 	action_state = ActionState.IDLE
 	_state_timer = 0.0
 	_cooldown_left = 0.0
+	_combo_break_cooldown = 0.0
 	_repath_timer = 0.0
 	_attack_counter = 0
 	_telegraph = 0.0
@@ -142,6 +145,7 @@ func _physics_process(delta: float) -> void:
 		_tick_dead(delta)
 		return
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_combo_break_cooldown = maxf(_combo_break_cooldown - delta, 0.0)
 	_apply_gravity(delta)
 	if ai_enabled:
 		_tick_ai(delta)
@@ -310,6 +314,34 @@ func _on_hit_received(info: DamageInfo) -> void:
 	if crystal_shield_active and info.attack != null and info.attack.damage_type != &"physical":
 		_shatter_crystal_shield()
 		return
+	# Phase 3 magic counterplay: Aether or Storm disrupts the Arcane Shockwave during windup!
+	if phase >= 3 and action_state == ActionState.WINDUP and _current_attack_kind == &"shockwave" \
+			and info.attack != null and (info.attack.damage_type == &"aether" or info.attack.damage_type == &"storm"):
+		_trigger_magic_stagger(0.9)
+		return
+	_check_phase_transitions()
+
+
+## Called by ElementalComboSystem when any Elemental Combination detonates on the boss.
+func on_elemental_combo(_combo: ElementalComboDefinition) -> void:
+	if health.is_dead() or _combo_break_cooldown > 0.0:
+		return
+	_combo_break_cooldown = 4.0
+	if crystal_shield_active:
+		_shatter_crystal_shield()
+	else:
+		_trigger_magic_stagger(1.2)
+
+
+func _trigger_magic_stagger(duration: float) -> void:
+	_combo_break_cooldown = 4.0
+	_play_sound(definition.shield_break_sound)
+	slam_hitbox.deactivate()
+	slam_visual.visible = false
+	shockwave_ring.visible = false
+	_telegraph = 0.0
+	action_state = ActionState.STAGGER
+	_state_timer = duration
 	_check_phase_transitions()
 
 
@@ -338,6 +370,7 @@ func _set_crystal_shield(active: bool) -> void:
 
 func _shatter_crystal_shield() -> void:
 	_set_crystal_shield(false)
+	_combo_break_cooldown = 4.0 # prevent same-hit combo from shortening 1.6s break stagger to 1.2s
 	_play_sound(definition.shield_break_sound)
 	slam_hitbox.deactivate()
 	slam_visual.visible = false

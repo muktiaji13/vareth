@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ElementalComboDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/elemental_combo_definition.gd" id="1_cd"]
+
+[resource]
+script = ExtResource("1_cd")
+id = &"spatial_freeze"
+display_name = "Spatial Freeze"
+description = "Void + Frost: Striking a Void-Marked target with Frost releases a spatial slowing field (65% Chill for 4.0s)."
+trigger_element = &"frost"
+required_target_status = &"void_marked"
+required_caster_status = &""
+consume_target_status = true
+consume_caster_status = false
+result_element = &"void"
+bonus_damage = 12.0
+aoe_radius = 4.0
+stagger_time = 0.45
+apply_status = &"chill"
+apply_status_duration = 4.0
+apply_status_magnitude = 0.65
+combo_cooldown = 3.0
+vfx_color = Color(0.54, 0.48, 1.0, 1)

@@ -8,6 +8,7 @@
 script = ExtResource("1_def")
 id = &"flame_burst"
 display_name = "Flame Burst"
+description = "Close-range fiery blast with knockback that burns dry barricades and shatters Stone Constructs. Combos with Nature & Aether."
 element = &"flame"
 category = &"combat"
 kind = 1

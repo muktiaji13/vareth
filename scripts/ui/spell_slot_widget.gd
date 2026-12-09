@@ -3,7 +3,7 @@ extends PanelContainer
 ## One spell slot on the HUD: key, spell name, mana cost, a cooldown sweep and an
 ## "unaffordable" tint. Built in code because it is identical for all four slots.
 
-const SIZE := Vector2(76, 64)
+const SIZE := Vector2(88, 64)
 const READY_TINT := Color(1, 1, 1, 1)
 const NO_MANA_TINT := Color(0.55, 0.55, 0.7, 1)
 const EMPTY_TINT := Color(1, 1, 1, 0.45)

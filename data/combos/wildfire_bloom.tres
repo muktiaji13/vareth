@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ElementalComboDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/elemental_combo_definition.gd" id="1_cd"]
+
+[resource]
+script = ExtResource("1_cd")
+id = &"wildfire_bloom"
+display_name = "Wildfire Bloom"
+description = "Flame + Nature: Igniting a Rooted enemy detonates the vines in a fiery blast."
+trigger_element = &"flame"
+required_target_status = &"rooted"
+required_caster_status = &""
+consume_target_status = true
+consume_caster_status = false
+result_element = &"flame"
+bonus_damage = 20.0
+aoe_radius = 4.0
+stagger_time = 0.55
+combo_cooldown = 2.5
+vfx_color = Color(1.0, 0.55, 0.14, 1)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ElementalComboDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/elemental_combo_definition.gd" id="1_cd"]
+
+[resource]
+script = ExtResource("1_cd")
+id = &"aether_nova"
+display_name = "Aether Nova"
+description = "Aether + Flame: Casting Flame while Aether Surge is active triggers an expanded arcane detonation."
+trigger_element = &"flame"
+required_target_status = &""
+required_caster_status = &"aether_surge"
+consume_target_status = false
+consume_caster_status = true
+result_element = &"aether"
+bonus_damage = 16.0
+aoe_radius = 4.5
+stagger_time = 0.5
+combo_cooldown = 3.0
+vfx_color = Color(1.0, 0.9, 0.55, 1)

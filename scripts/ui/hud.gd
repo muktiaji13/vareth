@@ -109,6 +109,7 @@ func bind_player(player: PlayerController) -> void:
 	_unbind_player()
 	_player = player
 	player.health.changed.connect(_on_player_health_changed)
+	player.health.shield_changed.connect(_on_player_shield_changed)
 	player.died.connect(_on_player_died)
 	player.revived.connect(_on_player_revived)
 	player.hit_landed.connect(_on_player_hit_landed)
@@ -116,6 +117,7 @@ func bind_player(player: PlayerController) -> void:
 	player.mana.changed.connect(_on_player_mana_changed)
 	_on_player_mana_changed(player.mana.current, player.mana.max_mana)
 	player.spell_caster.cast_failed.connect(_on_cast_failed)
+	player.spell_caster.loadout_changed.connect(_refresh_spell_bar)
 	_build_spell_bar()
 	player.interaction_sensor.focus_changed.connect(_on_focus_changed)
 	player.interaction_sensor.interaction_performed.connect(_on_interaction_performed)
@@ -127,6 +129,8 @@ func _unbind_player() -> void:
 		return
 	if _player.health.changed.is_connected(_on_player_health_changed):
 		_player.health.changed.disconnect(_on_player_health_changed)
+	if _player.health.shield_changed.is_connected(_on_player_shield_changed):
+		_player.health.shield_changed.disconnect(_on_player_shield_changed)
 	if _player.died.is_connected(_on_player_died):
 		_player.died.disconnect(_on_player_died)
 	if _player.revived.is_connected(_on_player_revived):
@@ -137,6 +141,8 @@ func _unbind_player() -> void:
 		_player.mana.changed.disconnect(_on_player_mana_changed)
 	if _player.spell_caster.cast_failed.is_connected(_on_cast_failed):
 		_player.spell_caster.cast_failed.disconnect(_on_cast_failed)
+	if _player.spell_caster.loadout_changed.is_connected(_refresh_spell_bar):
+		_player.spell_caster.loadout_changed.disconnect(_refresh_spell_bar)
 	if _player.interaction_sensor.focus_changed.is_connected(_on_focus_changed):
 		_player.interaction_sensor.focus_changed.disconnect(_on_focus_changed)
 	if _player.interaction_sensor.interaction_performed.is_connected(_on_interaction_performed):
@@ -198,7 +204,16 @@ func show_message(text: String) -> void:
 func _on_player_health_changed(current: float, maximum: float) -> void:
 	_health_bar.max_value = maximum
 	_health_bar.value = current
-	_health_label.text = "%d / %d" % [ceili(current), int(maximum)]
+	var shield_val := _player.health.shield if is_instance_valid(_player) else 0.0
+	if shield_val > 0.0:
+		_health_label.text = "%d / %d  (+%d Shield)" % [ceili(current), int(maximum), ceili(shield_val)]
+	else:
+		_health_label.text = "%d / %d" % [ceili(current), int(maximum)]
+
+
+func _on_player_shield_changed(_current: float, _maximum: float) -> void:
+	if is_instance_valid(_player):
+		_on_player_health_changed(_player.health.current, _player.health.max_health)
 
 
 func _on_player_mana_changed(current: float, maximum: float) -> void:
@@ -284,8 +299,7 @@ func _on_boss_phase_changed(new_phase: int) -> void:
 func _on_boss_shield_changed(active: bool) -> void:
 	_boss_status_label.visible = active
 	if active:
-		_boss_status_label.text = "CRYSTAL BARRIER — Break with Magic (%s / %s)!" % [
-				get_action_label(&"spell_1"), get_action_label(&"spell_2")]
+		_boss_status_label.text = "CRYSTAL BARRIER — Break with Magic!"
 		show_message("Crystal Barrier raised! Hit the Warden with a spell to shatter it.")
 
 
@@ -301,8 +315,9 @@ func _refresh_quick_bar() -> void:
 		var next_xp := _progression.get_xp_to_next()
 		var xp_s := "MAX" if next_xp <= 0 else "%d/%d XP" % [_progression.xp, next_xp]
 		var pts := _progression.attribute_points + _progression.skill_points
-		var badge := "  (+%d pts!)" % pts if pts > 0 else ""
-		lv_line = "Lv %d (%s)%s\n" % [_progression.level, xp_s, badge]
+		var badge := " (+%d!)" % pts if pts > 0 else ""
+		lv_line = "Lv %d (%s)%s  [%s] Magic\n" % [
+				_progression.level, xp_s, badge, get_action_label(&"spellbook")]
 	_quick_bar_label.text = "%s[%s] HP:%d  [%s] MP:%d  [%s] Pack  [%s] Quest  [%s] Skills" % [
 		lv_line,
 		get_action_label(&"quick_heal"), hp_n,

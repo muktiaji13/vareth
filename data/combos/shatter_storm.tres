@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ElementalComboDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/elemental_combo_definition.gd" id="1_cd"]
+
+[resource]
+script = ExtResource("1_cd")
+id = &"shatter_storm"
+display_name = "Shatter Storm"
+description = "Frost + Storm: Striking a Chilled enemy with Storm triggers an explosive conductive shockwave."
+trigger_element = &"storm"
+required_target_status = &"chill"
+required_caster_status = &""
+consume_target_status = true
+consume_caster_status = false
+result_element = &"storm"
+bonus_damage = 16.0
+aoe_radius = 3.5
+stagger_time = 0.6
+combo_cooldown = 2.5
+vfx_color = Color(0.65, 0.92, 1.0, 1)

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/spell_definition.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cast_aether.wav" id="2_cast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impact_aether.wav" id="3_impact"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"aether_shield"
+display_name = "Aether Shield"
+description = "Raises a 40 HP barrier (8s), purifies debuffs, empowers spells (+25% for 6s), and emits a 5 m Resonance pulse for ancient artifacts. Combos with Flame."
+element = &"aether"
+category = &"utility"
+kind = 4
+mana_cost = 20.0
+cooldown = 6.0
+cast_time = 0.16
+recovery = 0.18
+move_multiplier = 0.6
+burst_radius = 5.0
+burst_forward_offset = 0.0
+base_damage = 10.0
+multiplier = 1.0
+knockback_force = 3.5
+stagger_time = 0.3
+hit_stop = 0.0
+shake = 0.18
+self_shield = 40.0
+self_shield_duration = 8.0
+purifies_debuffs = true
+caster_status = &"aether_surge"
+caster_status_duration = 6.0
+caster_status_magnitude = 0.25
+color = Color(0.98, 0.92, 0.62, 1)
+cast_sound = ExtResource("2_cast")
+impact_sound = ExtResource("3_impact")

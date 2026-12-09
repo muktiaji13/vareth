@@ -16,6 +16,7 @@ const CRAFT_SCENE := "res://scenes/interactables/crafting_station.tscn"
 const RESOURCE_SCENE := "res://scenes/interactables/resource_node.tscn"
 const EVENT_SCENE := "res://scenes/world/world_event_zone.tscn"
 const CONSTRUCT_SCENE := "res://scenes/enemies/stone_construct.tscn"
+const PYLON_SCENE := "res://scenes/interactables/elemental_pylon.tscn"
 
 const ASH_LOW := Color(0.28, 0.26, 0.29)
 const ASH_MID := Color(0.42, 0.33, 0.28)
@@ -380,6 +381,44 @@ func _add_interactables_and_events() -> void:
 	var offsets: Array[Vector3] = [off_a, off_b]
 	rift.set("spawn_offsets", offsets)
 	_root.add_child(rift)
+
+	# Elemental Resonance Puzzle at Crystal Mine Approach: activate Storm + Aether pylons to
+	# unseal the Ancient Elemental Vault Cache!
+	var pylon_scene: PackedScene = load(PYLON_SCENE)
+	var group := PackedStringArray(["pylon_ashen_storm", "pylon_ashen_aether"])
+	var storm_pylon: Node3D = pylon_scene.instantiate()
+	storm_pylon.name = "StormConduitPylon"
+	storm_pylon.position = Vector3(-4.8, _h(-4.8, -66.5), -66.5)
+	storm_pylon.set("required_element", &"storm")
+	storm_pylon.set("display_name", "Storm Conduit Pylon")
+	storm_pylon.set("world_flag", "pylon_ashen_storm")
+	storm_pylon.set("element_color", Color(0.96, 0.88, 0.28, 1.0))
+	storm_pylon.set("group_flags", group)
+	storm_pylon.set("completion_flag", "puzzle_ashen_resonance_solved")
+	storm_pylon.set("completion_xp", 100)
+	_root.add_child(storm_pylon)
+
+	var aether_pylon: Node3D = pylon_scene.instantiate()
+	aether_pylon.name = "AetherResonancePylon"
+	aether_pylon.position = Vector3(4.8, _h(4.8, -66.5), -66.5)
+	aether_pylon.set("required_element", &"aether")
+	aether_pylon.set("display_name", "Aether Resonance Pylon")
+	aether_pylon.set("world_flag", "pylon_ashen_aether")
+	aether_pylon.set("element_color", Color(0.98, 0.92, 0.62, 1.0))
+	aether_pylon.set("group_flags", group)
+	aether_pylon.set("completion_flag", "puzzle_ashen_resonance_solved")
+	aether_pylon.set("completion_xp", 100)
+	_root.add_child(aether_pylon)
+
+	var elem_chest: Node3D = chest_scene.instantiate()
+	elem_chest.name = "AshenElementalChest"
+	elem_chest.position = Vector3(0.0, _h(0.0, -64.0), -64.0)
+	elem_chest.set("world_flag", "chest_ashen_elemental")
+	elem_chest.set("required_flag", "puzzle_ashen_resonance_solved")
+	elem_chest.set("locked_message", "Sealed by Origin Resonance — activate the Storm (gold) and Aether (radiant) Pylons nearby!")
+	elem_chest.set("contents", {"origin_crystal": 3, "mana_potion": 2, "health_potion": 2})
+	elem_chest.set("message", "Opened Resonance Cache: +3 Origin Crystals, +2 Mana Potions, +2 Health Potions")
+	_root.add_child(elem_chest)
 
 
 func _add_navigation() -> void:

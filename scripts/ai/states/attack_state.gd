@@ -37,7 +37,7 @@ func physics_update(delta: float) -> void:
 		if not _hit_live:
 			_hit_live = true
 			enemy.hitbox.activate(_attack, enemy)
-		var forward := enemy.get_facing_direction() * _attack.lunge_speed
+		var forward := enemy.get_facing_direction() * (_attack.lunge_speed * enemy.status.get_speed_multiplier())
 		enemy.velocity.x = forward.x
 		enemy.velocity.z = forward.z
 		return

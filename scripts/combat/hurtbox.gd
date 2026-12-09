@@ -40,8 +40,15 @@ func receive_hit(attack: AttackDefinition, attacker: Node, direction: Vector3) -
 			if attacker.has_method(&"get_spell_damage_multiplier"):
 				dmg_mult = float(attacker.call(&"get_spell_damage_multiplier"))
 	var info := DamageSystem.create_info(attack, attacker, direction, resistance, armor, bonus, dmg_mult)
-	if target_health.apply_damage(info.amount) <= 0.0:
+	var dealt := target_health.apply_damage(info.amount)
+	var absorbed := target_health.last_absorbed
+	if dealt <= 0.0 and absorbed <= 0.0:
 		return null
+	info.amount = dealt
+	if dealt <= 0.0:
+		# Hit fully absorbed by shield: still emits hit_received for grace frames & VFX, no stagger.
+		info.stagger_time = 0.0
+		info.knockback *= 0.25
 	hit_received.emit(info)
 	return info
 

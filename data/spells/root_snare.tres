@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/spell_definition.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cast_nature.wav" id="2_cast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impact_nature.wav" id="3_impact"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"root_snare"
+display_name = "Root Snare"
+description = "Fires living vines that immobilize enemies (Rooted 2.2s) and mend the caster for 12 HP on hit. Combos with Flame & Frost."
+element = &"nature"
+category = &"utility"
+kind = 0
+mana_cost = 16.0
+cooldown = 4.5
+cast_time = 0.22
+recovery = 0.22
+move_multiplier = 0.45
+projectile_speed = 19.0
+projectile_range = 24.0
+projectile_radius = 0.35
+base_damage = 11.0
+multiplier = 1.0
+knockback_force = 1.0
+stagger_time = 0.35
+hit_stop = 0.0
+shake = 0.14
+self_heal = 12.0
+status_effect = &"rooted"
+status_duration = 2.2
+status_magnitude = 1.0
+color = Color(0.28, 0.82, 0.38, 1)
+cast_sound = ExtResource("2_cast")
+impact_sound = ExtResource("3_impact")

@@ -88,6 +88,7 @@ func test_not_enough_mana_fails_and_costs_nothing() -> void:
 
 func test_an_empty_slot_reports_empty() -> void:
 	var player := await _ready_player()
+	player.spell_caster.set_slot(2, null)
 	var failures := _failures(player)
 	_cast(player, 2)
 	await ticks(3)

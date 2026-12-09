@@ -8,6 +8,7 @@
 script = ExtResource("1_def")
 id = &"frost_bolt"
 display_name = "Frost Bolt"
+description = "Ranged ice bolt that damages and Chills enemies (-40% speed for 3s). Combos with Storm, Nature & Void."
 element = &"frost"
 category = &"combat"
 kind = 0

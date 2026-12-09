@@ -8,7 +8,7 @@ signal load_requested
 signal quit_requested
 signal toast_requested(text: String)
 
-enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL, CHARACTER, CRAFTING }
+enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL, CHARACTER, CRAFTING, SPELLBOOK }
 
 var active_screen: Screen = Screen.NONE
 var _hud: Hud
@@ -21,6 +21,7 @@ var inventory_panel := InventoryPanel.new()
 var journal_panel := QuestJournalPanel.new()
 var character_panel := CharacterPanel.new()
 var crafting_panel := CraftingPanel.new()
+var spellbook_panel := SpellbookPanel.new()
 
 
 func _ready() -> void:
@@ -32,6 +33,7 @@ func _ready() -> void:
 	add_child(journal_panel)
 	add_child(character_panel)
 	add_child(crafting_panel)
+	add_child(spellbook_panel)
 
 	pause_menu.resume_requested.connect(close_all)
 	pause_menu.save_requested.connect(func() -> void: save_requested.emit())
@@ -45,6 +47,8 @@ func _ready() -> void:
 	character_panel.feedback_requested.connect(func(msg: String) -> void: toast_requested.emit(msg))
 	crafting_panel.closed.connect(close_all)
 	crafting_panel.crafted_feedback.connect(func(msg: String) -> void: toast_requested.emit(msg))
+	spellbook_panel.closed.connect(close_all)
+	spellbook_panel.feedback_requested.connect(func(msg: String) -> void: toast_requested.emit(msg))
 
 
 func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: PlayerController,
@@ -57,6 +61,7 @@ func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: Pl
 	journal_panel.bind(quests)
 	character_panel.bind(progression, inventory)
 	crafting_panel.bind(crafting, inventory)
+	spellbook_panel.bind(player.spell_caster if player != null else null, progression)
 
 
 func _input(event: InputEvent) -> void:
@@ -85,6 +90,12 @@ func _input(event: InputEvent) -> void:
 			close_all()
 		elif active_screen == Screen.NONE and not _is_player_dead():
 			open_character()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"spellbook"):
+		if active_screen == Screen.SPELLBOOK:
+			close_all()
+		elif active_screen == Screen.NONE and not _is_player_dead():
+			open_spellbook()
 		get_viewport().set_input_as_handled()
 
 
@@ -142,6 +153,15 @@ func open_crafting() -> void:
 	_apply_pause_state(true)
 
 
+func open_spellbook() -> void:
+	if _is_player_dead():
+		return
+	_close_panels_only()
+	active_screen = Screen.SPELLBOOK
+	spellbook_panel.open()
+	_apply_pause_state(true)
+
+
 func close_all() -> void:
 	_close_panels_only()
 	active_screen = Screen.NONE
@@ -166,6 +186,7 @@ func _close_panels_only() -> void:
 	journal_panel.close()
 	character_panel.close()
 	crafting_panel.close()
+	spellbook_panel.close()
 
 
 func _apply_pause_state(paused: bool) -> void:

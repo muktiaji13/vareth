@@ -11,7 +11,16 @@ func test_shipped_magic_config_and_spells_are_valid() -> void:
 	check_eq(config.validate().size(), 0, "no validation problems")
 	check_eq(config.slots.size(), 4, "four slots")
 	check(config.slots[0] != null and config.slots[1] != null, "frost and flame are loaded")
-	check(config.slots[2] == null and config.slots[3] == null, "remaining slots are empty for later spells")
+	check(config.slots[2] != null and config.slots[3] != null, "storm and void occupy slots 3 and 4")
+	var elements := {}
+	for path in SpellCaster.ALL_SPELL_PATHS:
+		var spell := load(path) as SpellDefinition
+		check(spell != null, "spell loads: " + path)
+		if spell != null:
+			check_eq(spell.validate().size(), 0, "spell '%s' valid" % spell.id)
+			check(spell.cast_sound != null and spell.impact_sound != null, "spell '%s' has cast & impact SFX" % spell.id)
+			elements[spell.element] = true
+	check_eq(elements.size(), 6, "all 6 magic elements present across shipped spells")
 
 
 func test_frost_and_flame_are_mechanically_different() -> void:
@@ -63,6 +72,18 @@ func test_invalid_spells_are_rejected() -> void:
 	spell.kind = SpellDefinition.Kind.BURST
 	spell.burst_radius = 0.0
 	check(spell.validate().size() > 0, "zero burst radius is rejected")
+	spell = SpellDefinition.new()
+	spell.kind = SpellDefinition.Kind.CHAIN
+	spell.chain_range = 0.0
+	check(spell.validate().size() > 0, "zero chain range is rejected")
+	spell = SpellDefinition.new()
+	spell.kind = SpellDefinition.Kind.BLINK
+	spell.blink_distance = 0.0
+	check(spell.validate().size() > 0, "zero blink distance is rejected")
+	spell = SpellDefinition.new()
+	spell.caster_status = &"aether_surge"
+	spell.caster_status_duration = 0.0
+	check(spell.validate().size() > 0, "caster_status without duration is rejected")
 	var config := PlayerMagicConfig.new()
 	config.slots = [null, null]
 	check(config.validate().size() > 0, "wrong slot count is rejected")

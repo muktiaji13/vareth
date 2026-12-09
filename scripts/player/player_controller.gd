@@ -34,6 +34,7 @@ var inventory: InventorySystem
 var progression: ProgressionSystem
 var _derived_stats: Dictionary = {}
 var _hit_invulnerability_left := 0.0
+var _blink_invulnerability_left := 0.0
 
 ## True after a teleport until the next move_and_slide: is_on_floor() describes the old position.
 var _floor_state_stale := false
@@ -50,6 +51,7 @@ var _floor_state_stale := false
 @onready var combat_feedback: CombatFeedback = $CombatFeedback
 @onready var mana: Mana = $Mana
 @onready var spell_caster: SpellCaster = $SpellCaster
+@onready var status: StatusEffects = get_node_or_null(^"StatusEffects") as StatusEffects
 
 
 func _ready() -> void:
@@ -218,7 +220,17 @@ func get_spell_bonus_damage() -> float:
 
 
 func get_spell_damage_multiplier() -> float:
-	return float(_derived_stats.get("spell_mult", 1.0))
+	var base := float(_derived_stats.get("spell_mult", 1.0))
+	if status != null and status.has(StatusEffects.AETHER_SURGE):
+		base *= (1.0 + status.get_magnitude(StatusEffects.AETHER_SURGE))
+	return base
+
+
+func grant_blink_invulnerability(duration: float) -> void:
+	if duration <= 0.0 or is_dead():
+		return
+	health.set_invulnerable(&"blink", true)
+	_blink_invulnerability_left = maxf(_blink_invulnerability_left, duration)
 
 
 func get_mana_cost_multiplier() -> float:
@@ -274,7 +286,10 @@ func start_light_attack(combo_index: int) -> void:
 func revive() -> void:
 	health.reset()
 	_hit_invulnerability_left = 0.0
+	_blink_invulnerability_left = 0.0
 	dodge_cooldown_left = 0.0
+	if status != null:
+		status.clear()
 	mana.regen_enabled = true
 	mana.refill()
 	spell_caster.reset_cooldowns()
@@ -292,7 +307,10 @@ func restore_vitals(hp: float, mana_val: float) -> void:
 	health.current = clampf(hp, 1.0, health.max_health)
 	health.changed.emit(health.current, health.max_health)
 	_hit_invulnerability_left = 0.0
+	_blink_invulnerability_left = 0.0
 	dodge_cooldown_left = 0.0
+	if status != null:
+		status.clear()
 	mana.regen_enabled = true
 	mana.current = clampf(mana_val, 0.0, mana.max_mana)
 	mana.changed.emit(mana.current, mana.max_mana)
@@ -310,6 +328,10 @@ func _tick_combat_timers(delta: float) -> void:
 		_hit_invulnerability_left -= delta
 		if _hit_invulnerability_left <= 0.0:
 			health.set_invulnerable(&"hit", false)
+	if _blink_invulnerability_left > 0.0:
+		_blink_invulnerability_left -= delta
+		if _blink_invulnerability_left <= 0.0:
+			health.set_invulnerable(&"blink", false)
 
 
 func _on_hit_received(info: DamageInfo) -> void:
@@ -319,6 +341,8 @@ func _on_hit_received(info: DamageInfo) -> void:
 	if combat.hit_invulnerability > 0.0:
 		health.set_invulnerable(&"hit", true)
 		_hit_invulnerability_left = combat.hit_invulnerability
+	if info.amount <= 0.0:
+		return # fully absorbed by Aether Shield: keep grace i-frames without interrupting action
 	hitbox.deactivate()
 	state_machine.transition_to(&"Hit", {"knockback": info.knockback,
 			"time": maxf(info.stagger_time, combat.min_hit_stun)})
@@ -326,9 +350,23 @@ func _on_hit_received(info: DamageInfo) -> void:
 
 func _on_died() -> void:
 	mana.regen_enabled = false
+	_blink_invulnerability_left = 0.0
+	if status != null:
+		status.clear()
 	hitbox.deactivate()
 	state_machine.transition_to(&"Dead")
 	died.emit()
+
+
+## Used by Void Blink to relocate safely without forcing a Fall state transition.
+func apply_blink_position(destination: Vector3) -> void:
+	global_position = destination
+	velocity.y = 0.0
+	coyote_available = false
+	time_since_grounded = INF
+	_floor_state_stale = true
+	reset_physics_interpolation()
+	camera_rig.snap_to_target()
 
 
 # --- World interaction ------------------------------------------------------

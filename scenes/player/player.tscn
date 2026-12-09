@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/magic/spell_projectile.tscn" id="26_proj"]
 [ext_resource type="PackedScene" path="res://scenes/magic/spell_impact_vfx.tscn" id="27_impact"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/fizzle.wav" id="28_fizzle"]
+[ext_resource type="Script" path="res://scripts/combat/status_effects.gd" id="29_status"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -119,6 +120,9 @@ script = ExtResource("25_cast")
 
 [node name="Mana" type="Node" parent="."]
 script = ExtResource("23_mana")
+
+[node name="StatusEffects" type="Node" parent="."]
+script = ExtResource("29_status")
 
 [node name="SpellCaster" type="Node" parent="."]
 script = ExtResource("24_caster")

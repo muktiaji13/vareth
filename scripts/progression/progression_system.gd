@@ -8,8 +8,12 @@ signal changed
 signal xp_gained(amount: int, total_xp: int)
 signal leveled_up(new_level: int)
 signal skill_unlocked(skill: SkillNodeDefinition)
+signal spell_upgraded(spell_id: StringName, new_rank: int)
 
 const CONFIG_PATH := "res://data/progression/default_progression.tres"
+const MAX_SPELL_RANK := 3
+const SPELL_RANK_POWER_BONUS := 0.18
+const SPELL_RANK_CD_REDUCTION := 0.08
 const DEFAULT_SKILL_PATHS: Array[String] = [
 	"res://data/progression/skills/arcane_flow.tres",
 	"res://data/progression/skills/elemental_surge.tres",
@@ -21,6 +25,9 @@ const DEFAULT_SKILL_PATHS: Array[String] = [
 	"res://data/progression/skills/vital_surge.tres",
 ]
 const ATTRIBUTE_KEYS: Array[StringName] = [&"vitality", &"intelligence", &"agility", &"strength"]
+const VALID_SPELL_IDS: Array[StringName] = [
+	&"frost_bolt", &"flame_burst", &"root_snare", &"chain_lightning", &"void_blink", &"aether_shield",
+]
 
 var config: ProgressionConfig
 var level := 1
@@ -34,6 +41,8 @@ var attributes: Dictionary = {
 	&"strength": 0,
 }
 var unlocked_skills: Array[StringName] = []
+## Per-spell upgrade rank (1..MAX_SPELL_RANK). Omitted spells default to Rank 1.
+var spell_ranks: Dictionary = {} # StringName -> int
 
 var _skills: Dictionary = {} # StringName -> SkillNodeDefinition
 var _skill_order: Array[StringName] = []
@@ -140,6 +149,33 @@ func unlock_skill(skill_id: StringName) -> bool:
 	return true
 
 
+func get_spell_rank(spell_id: StringName) -> int:
+	return clampi(int(spell_ranks.get(spell_id, 1)), 1, MAX_SPELL_RANK)
+
+
+func get_spell_power_multiplier(spell_id: StringName) -> float:
+	return 1.0 + float(get_spell_rank(spell_id) - 1) * SPELL_RANK_POWER_BONUS
+
+
+func get_spell_cooldown_multiplier(spell_id: StringName) -> float:
+	return maxf(1.0 - float(get_spell_rank(spell_id) - 1) * SPELL_RANK_CD_REDUCTION, 0.5)
+
+
+func can_upgrade_spell(spell_id: StringName) -> bool:
+	return (spell_id in VALID_SPELL_IDS) and skill_points >= 1 and get_spell_rank(spell_id) < MAX_SPELL_RANK
+
+
+func upgrade_spell(spell_id: StringName) -> bool:
+	if not can_upgrade_spell(spell_id):
+		return false
+	skill_points -= 1
+	var next_rank := get_spell_rank(spell_id) + 1
+	spell_ranks[spell_id] = next_rank
+	spell_upgraded.emit(spell_id, next_rank)
+	changed.emit()
+	return true
+
+
 ## Recomputes all derived gameplay stats purely from Base + Attributes + Skills + Equipped Gear.
 func compute_stats(inventory: InventorySystem = null) -> Dictionary:
 	var cfg := config if config != null else ProgressionConfig.new()
@@ -210,6 +246,7 @@ func reset() -> void:
 	for k in ATTRIBUTE_KEYS:
 		attributes[k] = 0
 	unlocked_skills.clear()
+	spell_ranks.clear()
 	changed.emit()
 
 
@@ -220,6 +257,11 @@ func to_dict() -> Dictionary:
 	var skills_out: Array[String] = []
 	for s in unlocked_skills:
 		skills_out.append(String(s))
+	var ranks_out: Dictionary = {}
+	for sid in spell_ranks.keys():
+		var rank := clampi(int(spell_ranks[sid]), 1, MAX_SPELL_RANK)
+		if rank > 1:
+			ranks_out[String(sid)] = rank
 	return {
 		"level": level,
 		"xp": xp,
@@ -227,6 +269,7 @@ func to_dict() -> Dictionary:
 		"skill_points": skill_points,
 		"attributes": attr_out,
 		"unlocked_skills": skills_out,
+		"spell_ranks": ranks_out,
 	}
 
 
@@ -258,4 +301,15 @@ func from_dict(data: Dictionary) -> void:
 			if s.prerequisite_id == &"" or (s.prerequisite_id in unlocked_skills):
 				unlocked_skills.append(id)
 				progressed = true
+	spell_ranks.clear()
+	var raw_ranks = data.get("spell_ranks", {})
+	if raw_ranks is Dictionary:
+		for raw_sid in (raw_ranks as Dictionary).keys():
+			var sid := StringName(String(raw_sid))
+			var raw_val = (raw_ranks as Dictionary)[raw_sid]
+			if not (sid in VALID_SPELL_IDS) or not (raw_val is int or raw_val is float):
+				continue
+			var rank := clampi(int(raw_val), 1, MAX_SPELL_RANK)
+			if rank > 1:
+				spell_ranks[sid] = rank
 	changed.emit()

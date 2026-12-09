@@ -164,7 +164,8 @@ func move_toward_point(point: Vector3, speed: float, delta: float, stop_distance
 	velocity.z = horizontal.z
 	if direction != Vector3.ZERO:
 		face_toward(global_position + direction, delta)
-	_check_progress(delta)
+	if speed > 0.01:
+		_check_progress(delta)
 	return false
 
 

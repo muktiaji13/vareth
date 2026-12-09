@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/spell_definition.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cast_void.wav" id="2_cast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impact_void.wav" id="3_impact"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"void_blink"
+display_name = "Void Blink"
+description = "Wall-safe 7.5 m spatial teleport with brief phase invulnerability and an arrival Void pulse. Follow with Storm or Frost for combos."
+element = &"void"
+category = &"utility"
+kind = 3
+mana_cost = 16.0
+cooldown = 3.5
+cast_time = 0.08
+recovery = 0.14
+move_multiplier = 0.8
+burst_radius = 3.2
+burst_forward_offset = 0.0
+blink_distance = 7.5
+blink_invuln_time = 0.25
+base_damage = 12.0
+multiplier = 1.0
+knockback_force = 4.5
+stagger_time = 0.35
+hit_stop = 0.0
+shake = 0.24
+caster_status = &"void_blinked"
+caster_status_duration = 3.0
+caster_status_magnitude = 1.0
+status_effect = &"void_marked"
+status_duration = 4.0
+status_magnitude = 0.2
+color = Color(0.66, 0.32, 0.96, 1)
+cast_sound = ExtResource("2_cast")
+impact_sound = ExtResource("3_impact")

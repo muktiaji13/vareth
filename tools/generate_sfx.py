@@ -250,6 +250,116 @@ def shield_break():
     return out
 
 
+def cast_nature():
+    length = 0.36
+    n = int(RATE * length)
+    rustle = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.25, 0.72)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        warm = (math.sin(2 * math.pi * 293.66 * t) + 0.5 * math.sin(2 * math.pi * 440.0 * t)) * math.exp(-t * 7.0)
+        out.append((rustle[i] * 0.7 + warm * 0.45) * env(t, length, 0.015, 1.5))
+    return out
+
+
+def impact_nature():
+    length = 0.42
+    n = int(RATE * length)
+    snap = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.18, 0.65)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        thud = math.sin(2 * math.pi * (140.0 - 60.0 * t / length) * t) * math.exp(-t * 9.0)
+        out.append((snap[i] * 0.85 + thud * 0.75) * env(t, length, 0.004, 1.7))
+    return out
+
+
+def cast_storm():
+    length = 0.34
+    n = int(RATE * length)
+    crackle = highpass([rng.uniform(-1, 1) for _ in range(n)], 0.86)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        buzz = (1.0 if math.sin(2 * math.pi * (180.0 + 420.0 * math.exp(-t * 14.0)) * t) > 0 else -1.0) * 0.3
+        out.append((crackle[i] * 1.15 + buzz) * env(t, length, 0.002, 1.8))
+    return out
+
+
+def impact_storm():
+    length = 0.46
+    n = int(RATE * length)
+    zap = highpass([rng.uniform(-1, 1) for _ in range(n)], 0.8)
+    thunder = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.16)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        out.append((zap[i] * 0.95 * math.exp(-t * 11.0) + thunder[i] * 1.1) * env(t, length, 0.002, 1.8))
+    return out
+
+
+def cast_void():
+    length = 0.38
+    n = int(RATE * length)
+    air = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.25)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (240.0 - 175.0 * (t / length)) / RATE
+        out.append((math.sin(phase) * 0.85 + air[i] * 0.65) * env(t, length, 0.006, 1.4))
+    return out
+
+
+def impact_void():
+    length = 0.48
+    n = int(RATE * length)
+    rumble = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.18)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (75.0 + 90.0 * math.exp(-t * 12.0)) / RATE
+        out.append((math.sin(phase) * 0.95 + rumble[i] * 0.85) * env(t, length, 0.004, 1.8))
+    return out
+
+
+def cast_aether():
+    length = 0.52
+    out = []
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        chord = (math.sin(2 * math.pi * 523.25 * t) + 0.7 * math.sin(2 * math.pi * 659.25 * t)
+                 + 0.5 * math.sin(2 * math.pi * 783.99 * t) + 0.3 * math.sin(2 * math.pi * 1046.5 * t))
+        out.append(chord * 0.32 * env(t, length, 0.02, 1.6))
+    return out
+
+
+def impact_aether():
+    length = 0.44
+    n = int(RATE * length)
+    shimmer = highpass([rng.uniform(-1, 1) for _ in range(n)], 0.85)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        bell = (math.sin(2 * math.pi * 880.0 * t) + 0.55 * math.sin(2 * math.pi * 1318.5 * t)) * math.exp(-t * 8.0)
+        out.append((bell * 0.6 + shimmer[i] * 0.4 * math.exp(-t * 12.0)) * env(t, length, 0.004, 1.6))
+    return out
+
+
+def combo_trigger():
+    length = 0.62
+    n = int(RATE * length)
+    rumble = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.2)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        boom = math.sin(2 * math.pi * (120.0 - 70.0 * min(1.0, t / 0.35)) * t) * math.exp(-t * 6.5)
+        ring = (math.sin(2 * math.pi * 587.33 * t) + 0.6 * math.sin(2 * math.pi * 880.0 * t)) * math.exp(-t * 5.0)
+        out.append((boom * 0.85 + rumble[i] * 0.55 + ring * 0.45) * env(t, length, 0.004, 1.7))
+    return out
+
+
 for name, fn in [
     ("cast_frost.wav", cast_frost),
     ("cast_flame.wav", cast_flame),
@@ -262,6 +372,15 @@ for name, fn in [
     ("quest_update.wav", quest_update),
     ("boss_slam.wav", boss_slam),
     ("shield_break.wav", shield_break),
+    ("cast_nature.wav", cast_nature),
+    ("impact_nature.wav", impact_nature),
+    ("cast_storm.wav", cast_storm),
+    ("impact_storm.wav", impact_storm),
+    ("cast_void.wav", cast_void),
+    ("impact_void.wav", impact_void),
+    ("cast_aether.wav", cast_aether),
+    ("impact_aether.wav", impact_aether),
+    ("combo_trigger.wav", combo_trigger),
 ]:
     write(name, fn())
     print("wrote", name)
