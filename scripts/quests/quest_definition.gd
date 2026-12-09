@@ -6,11 +6,17 @@ extends Resource
 @export var title := "Quest"
 @export_multiline var description := ""
 @export var is_main := false
+@export var prerequisite_quest_id: StringName = &""
 @export var giver_npc_id: StringName = &""
 @export var turn_in_npc_id: StringName = &""
+## Optional second NPC who can complete an alternate branch of this quest.
+@export var alternate_turn_in_npc_id: StringName = &""
 @export var objectives: Array[QuestObjective] = []
 ## Item ID (String) -> int count granted on completion.
 @export var reward_items: Dictionary = {}
+## Optional branch_name (String) -> Dictionary(item_id_str -> count) granted for a chosen branch.
+@export var branch_rewards: Dictionary = {}
+@export_range(0, 5000, 10) var xp_reward := 0
 
 
 func validate() -> PackedStringArray:

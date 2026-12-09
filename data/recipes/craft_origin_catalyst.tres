@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftingRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/crafting_recipe.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"craft_origin_catalyst"
+display_name = "Shape Origin Catalyst"
+description = "Catalyst (+4 Spell Damage, +15 Max Mana). Requires 2 Corrupted Fangs and 2 Moonleaf Herbs."
+ingredients = {
+"corrupted_fang": 2,
+"moonleaf_herb": 2
+}
+output_item_id = &"origin_catalyst"
+output_count = 1

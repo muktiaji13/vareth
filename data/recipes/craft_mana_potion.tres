@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CraftingRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/crafting_recipe.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"craft_mana_potion"
+display_name = "Distill Mana Potions (x2)"
+description = "Extract Origin essence from 1 Corrupted Fang into two Mana Potions."
+ingredients = {
+"corrupted_fang": 1
+}
+output_item_id = &"mana_potion"
+output_count = 2

@@ -34,7 +34,11 @@ func test_shipped_quests_load_validate_and_progress() -> void:
 	check_eq(restored.get_state(&"eldoria_shards"), QuestSystem.QuestState.COMPLETED, "marked completed")
 	check(inv.has_item(&"warden_blade", 1), "Warden's Blade rewarded")
 	check_eq(inv.get_count(&"health_potion"), 2, "reward health potions added")
-	check_eq(restored.get_npc_marker(&"elder_rowan"), "", "marker cleared after completion")
+	check_eq(restored.get_npc_marker(&"elder_rowan"), "!", "Rowan immediately offers follow-up branching quest")
+	check(restored.start_quest(&"fate_of_the_shard", inv), "follow-up branching quest can be accepted")
+	check(restored.complete_quest(&"fate_of_the_shard", inv, "restoration"), "completed Restoration branch")
+	check(inv.has_item(&"warden_aegis", 1), "Restoration branch rewarded Warden's Aegis")
+	check_eq(restored.get_npc_marker(&"elder_rowan"), "", "Rowan marker clears once all quests done")
 
 	inv.free()
 	quests.free()

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillNodeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/skill_node_definition.gd" id="1_sk"]
+
+[resource]
+script = ExtResource("1_sk")
+id = &"nimble_step"
+display_name = "Nimble Step"
+description = "Reduces dodge roll cooldown by 20%."
+branch = 2
+prerequisite_id = &"swift_stride"
+cost = 1
+dodge_cooldown_pct = -0.2

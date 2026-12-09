@@ -15,9 +15,17 @@ func _sample_save(hp: float = 85.0) -> Dictionary:
 		"zone_id": "eldoria_vault",
 		"player": {"pos": [1.5, 0.05, -35.0], "yaw": 1.25, "hp": hp, "mana": 64.0},
 		"checkpoint": {"zone_id": "eldoria_vault", "pos": [-3.8, 0.05, -33.2]},
-		"inventory": {"items": [{"id": "health_potion", "count": 3}], "equipped_weapon": ""},
-		"quests": {"eldoria_shards": {"state": 2, "progress": {"enter_vault": 1}}},
+		"inventory": {"items": [{"id": "health_potion", "count": 3}], "equipped_weapon": "", "equipment": {}},
+		"quests": {"eldoria_shards": {"state": 2, "progress": {"enter_vault": 1}, "branch": ""}},
 		"world_flags": {"barrier_vault_passage": true},
+		"progression": {
+			"level": 3,
+			"xp": 45,
+			"attribute_points": 2,
+			"skill_points": 1,
+			"attributes": {"vitality": 2, "intelligence": 1, "agility": 1, "strength": 0},
+			"unlocked_skills": ["arcane_flow"],
+		},
 	}
 
 
@@ -59,3 +67,31 @@ func test_newer_save_version_is_refused_and_invalid_payload_rejected() -> void:
 	var res := SaveSystem.load_validated(TEST_SAVE)
 	check(not bool(res.get("ok", true)), "newer save version refused")
 	check_eq(res.get("error", ""), "newer_version", "reports newer_version error")
+
+
+func test_v1_save_migrates_cleanly_to_v2_preserving_gear_and_adding_progression() -> void:
+	# Exact Phase 4 (v1) save payload shape: no progression block, only equipped_weapon string.
+	var v1_save := {
+		"version": 1,
+		"zone_id": "eldoria",
+		"player": {"pos": [0.0, 0.05, 8.0], "yaw": 0.0, "hp": 80.0, "mana": 75.0},
+		"checkpoint": {"zone_id": "eldoria", "pos": [0.0, 0.05, 8.0]},
+		"inventory": {
+			"items": [{"id": "warden_blade", "count": 1}, {"id": "health_potion", "count": 2}],
+			"equipped_weapon": "warden_blade",
+		},
+		"quests": {"eldoria_shards": {"state": 3, "progress": {"enter_vault": 1, "defeat_warden": 1, "return_rowan": 1}}},
+		"world_flags": {"eldoria_saved": true},
+	}
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(v1_save))
+	f.close()
+
+	var loaded := SaveSystem.load_validated(TEST_SAVE)
+	check(bool(loaded.get("ok", false)), "v1 save loads and migrates to v2")
+	var data: Dictionary = loaded["data"]
+	check_eq(data["version"], SaveSystem.SAVE_VERSION, "version upgraded to 2")
+	check(data.has("progression") and int(data["progression"]["level"]) == 1, "default Level 1 progression added")
+	var eq: Dictionary = data["inventory"].get("equipment", {})
+	check_eq(eq.get("weapon", ""), "warden_blade", "v1 equipped_weapon migrated into v2 equipment.weapon")
+	check_eq(data["world_flags"]["eldoria_saved"], true, "world flags untouched by migration")

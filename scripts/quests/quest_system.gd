@@ -13,12 +13,14 @@ signal changed
 const DEFAULT_QUEST_PATHS: Array[String] = [
 	"res://data/quests/eldoria_shards.tres",
 	"res://data/quests/woods_herbs.tres",
+	"res://data/quests/fate_of_the_shard.tres",
 ]
 
-var _definitions: Dictionary = {} # StringName -> QuestDefinition
+var _definitions: Dictionary = {}        # StringName -> QuestDefinition
 var _order: Array[StringName] = []
-var _states: Dictionary = {}      # StringName -> QuestState
-var _progress: Dictionary = {}    # StringName -> Dictionary(obj_id: StringName -> int)
+var _states: Dictionary = {}             # StringName -> QuestState
+var _progress: Dictionary = {}           # StringName -> Dictionary(obj_id: StringName -> int)
+var _completed_branches: Dictionary = {} # StringName -> String
 
 
 func load_default_quests() -> void:
@@ -44,7 +46,7 @@ func register_quests(quests: Array[QuestDefinition]) -> void:
 		if not (quest.id in _order):
 			_order.append(quest.id)
 		if not _states.has(quest.id):
-			_states[quest.id] = QuestState.AVAILABLE
+			_states[quest.id] = QuestState.LOCKED if quest.prerequisite_quest_id != &"" else QuestState.AVAILABLE
 			_progress[quest.id] = {}
 
 
@@ -111,7 +113,11 @@ func is_ready_to_turn_in(quest_id: StringName) -> bool:
 	return true
 
 
-func complete_quest(quest_id: StringName, inventory: InventorySystem = null) -> bool:
+func get_completed_branch(quest_id: StringName) -> String:
+	return String(_completed_branches.get(quest_id, ""))
+
+
+func complete_quest(quest_id: StringName, inventory: InventorySystem = null, branch: String = "") -> bool:
 	if not is_ready_to_turn_in(quest_id):
 		return false
 	var quest := get_definition(quest_id)
@@ -127,12 +133,28 @@ func complete_quest(quest_id: StringName, inventory: InventorySystem = null) -> 
 	for obj in quest.objectives:
 		prog[obj.id] = obj.required_count
 	_states[quest_id] = QuestState.COMPLETED
+	if not branch.is_empty():
+		_completed_branches[quest_id] = branch
 	if inventory != null:
 		for raw_id in quest.reward_items.keys():
 			inventory.add_item(StringName(String(raw_id)), int(quest.reward_items[raw_id]))
+		if not branch.is_empty() and quest.branch_rewards.has(branch):
+			var extra = quest.branch_rewards[branch]
+			if extra is Dictionary:
+				for raw_id in (extra as Dictionary).keys():
+					inventory.add_item(StringName(String(raw_id)), int((extra as Dictionary)[raw_id]))
+	_unlock_dependents(quest_id)
 	quest_completed.emit(quest)
 	changed.emit()
 	return true
+
+
+func _unlock_dependents(completed_id: StringName) -> void:
+	for other_id in _order:
+		var other := get_definition(other_id)
+		if other != null and other.prerequisite_quest_id == completed_id \
+				and get_state(other_id) == QuestState.LOCKED:
+			_states[other_id] = QuestState.AVAILABLE
 
 
 func notify_zone_entered(zone_id: StringName) -> void:
@@ -212,7 +234,8 @@ func get_current_objective_text(quest_id: StringName) -> String:
 func get_npc_marker(npc_id: StringName) -> String:
 	for quest_id in _order:
 		var quest := get_definition(quest_id)
-		if quest.turn_in_npc_id == npc_id and is_ready_to_turn_in(quest_id):
+		var is_turn_in := quest.turn_in_npc_id == npc_id or quest.alternate_turn_in_npc_id == npc_id
+		if is_turn_in and is_ready_to_turn_in(quest_id):
 			return "?"
 	for quest_id in _order:
 		var quest := get_definition(quest_id)
@@ -222,8 +245,10 @@ func get_npc_marker(npc_id: StringName) -> String:
 
 
 func reset() -> void:
+	_completed_branches.clear()
 	for quest_id in _order:
-		_states[quest_id] = QuestState.AVAILABLE
+		var q := get_definition(quest_id)
+		_states[quest_id] = QuestState.LOCKED if q.prerequisite_quest_id != &"" else QuestState.AVAILABLE
 		_progress[quest_id] = {}
 	changed.emit()
 
@@ -238,25 +263,36 @@ func to_dict() -> Dictionary:
 		out[String(quest_id)] = {
 			"state": int(_states.get(quest_id, QuestState.AVAILABLE)),
 			"progress": prog_out,
+			"branch": String(_completed_branches.get(quest_id, "")),
 		}
 	return out
 
 
 func from_dict(data: Dictionary) -> void:
+	_completed_branches.clear()
 	for quest_id in _order:
+		var q := get_definition(quest_id)
+		var default_state := QuestState.LOCKED if q.prerequisite_quest_id != &"" else QuestState.AVAILABLE
 		var entry = data.get(String(quest_id), null)
 		if entry is Dictionary:
-			var raw_state := clampi(int(entry.get("state", QuestState.AVAILABLE)), QuestState.LOCKED, QuestState.COMPLETED)
+			var raw_state := clampi(int(entry.get("state", default_state)), QuestState.LOCKED, QuestState.COMPLETED)
 			_states[quest_id] = raw_state as QuestState
 			var prog: Dictionary = {}
 			var raw_prog = entry.get("progress", {})
 			if raw_prog is Dictionary:
-				for obj in get_definition(quest_id).objectives:
+				for obj in q.objectives:
 					prog[obj.id] = clampi(int(raw_prog.get(String(obj.id), 0)), 0, obj.required_count)
 			_progress[quest_id] = prog
+			var br := String(entry.get("branch", ""))
+			if not br.is_empty():
+				_completed_branches[quest_id] = br
 		else:
-			_states[quest_id] = QuestState.AVAILABLE
+			_states[quest_id] = default_state
 			_progress[quest_id] = {}
+	# Unlock any newly added dependent quests whose prerequisite is already completed (v1 -> v2 saves!).
+	for quest_id in _order:
+		if get_state(quest_id) == QuestState.COMPLETED:
+			_unlock_dependents(quest_id)
 	changed.emit()
 
 

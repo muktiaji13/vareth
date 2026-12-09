@@ -8,7 +8,7 @@ signal load_requested
 signal quit_requested
 signal toast_requested(text: String)
 
-enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL }
+enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL, CHARACTER, CRAFTING }
 
 var active_screen: Screen = Screen.NONE
 var _hud: Hud
@@ -19,6 +19,8 @@ var pause_menu := PauseMenu.new()
 var dialogue_panel := DialoguePanel.new()
 var inventory_panel := InventoryPanel.new()
 var journal_panel := QuestJournalPanel.new()
+var character_panel := CharacterPanel.new()
+var crafting_panel := CraftingPanel.new()
 
 
 func _ready() -> void:
@@ -28,6 +30,8 @@ func _ready() -> void:
 	add_child(dialogue_panel)
 	add_child(inventory_panel)
 	add_child(journal_panel)
+	add_child(character_panel)
+	add_child(crafting_panel)
 
 	pause_menu.resume_requested.connect(close_all)
 	pause_menu.save_requested.connect(func() -> void: save_requested.emit())
@@ -37,15 +41,22 @@ func _ready() -> void:
 	inventory_panel.closed.connect(close_all)
 	inventory_panel.item_used_feedback.connect(func(msg: String) -> void: toast_requested.emit(msg))
 	journal_panel.closed.connect(close_all)
+	character_panel.closed.connect(close_all)
+	character_panel.feedback_requested.connect(func(msg: String) -> void: toast_requested.emit(msg))
+	crafting_panel.closed.connect(close_all)
+	crafting_panel.crafted_feedback.connect(func(msg: String) -> void: toast_requested.emit(msg))
 
 
 func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: PlayerController,
-		has_save_fn: Callable) -> void:
+		has_save_fn: Callable, progression: ProgressionSystem = null,
+		crafting: CraftingSystem = null) -> void:
 	_hud = hud
 	_player = player
 	_save_check_callable = has_save_fn
 	inventory_panel.bind(inventory, player)
 	journal_panel.bind(quests)
+	character_panel.bind(progression, inventory)
+	crafting_panel.bind(crafting, inventory)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,6 +77,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_all()
 		elif active_screen == Screen.NONE and not _is_player_dead():
 			open_journal()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"character_sheet"):
+		if active_screen == Screen.CHARACTER:
+			close_all()
+		elif active_screen == Screen.NONE and not _is_player_dead():
+			open_character()
 		get_viewport().set_input_as_handled()
 
 
@@ -105,6 +122,24 @@ func open_journal() -> void:
 	_apply_pause_state(true)
 
 
+func open_character() -> void:
+	if _is_player_dead():
+		return
+	_close_panels_only()
+	active_screen = Screen.CHARACTER
+	character_panel.open()
+	_apply_pause_state(true)
+
+
+func open_crafting() -> void:
+	if _is_player_dead():
+		return
+	_close_panels_only()
+	active_screen = Screen.CRAFTING
+	crafting_panel.open()
+	_apply_pause_state(true)
+
+
 func close_all() -> void:
 	_close_panels_only()
 	active_screen = Screen.NONE
@@ -127,6 +162,8 @@ func _close_panels_only() -> void:
 	dialogue_panel.close()
 	inventory_panel.close()
 	journal_panel.close()
+	character_panel.close()
+	crafting_panel.close()
 
 
 func _apply_pause_state(paused: bool) -> void:

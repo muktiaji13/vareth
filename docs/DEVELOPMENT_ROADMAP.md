@@ -8,8 +8,8 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 | 1 | Movement prototype | **Implemented and tested headless**; manual feel check pending (see TEST_PLAN) |
 | 2 | Combat prototype (light/heavy attack, dodge, hitbox/hurtbox, health, one enemy AI, hit reaction) | **Implemented and tested headless**; user play-tested & confirmed smooth after freeze fix |
 | 3 | First magic (mana, Frost Bolt, Flame Burst, cooldowns, slots, VFX/SFX, first utility) | **Implemented and tested**; user play-tested; Frost SFX reworked in Phase 4 |
-| 4 | Vertical slice Eldoria (village, forest, NPC, quest, dungeon, boss, inventory, loot, save/load, HUD/menus) | **Implemented and tested headless**; manual play-test & quit/relaunch save check pending (see TEST_PLAN) |
-| 5 | RPG systems | Not started |
+| 4 | Vertical slice Eldoria (village, forest, NPC, quest, dungeon, boss, inventory, loot, save/load, HUD/menus) | **Implemented and tested**; user verified |
+| 5 | RPG systems (leveling, attributes, 4-branch skill tree, multi-slot equipment, crafting, branching quest/dialogue, Save v2 migration) | **Implemented and tested headless**; manual balance & UI feel check pending (see TEST_PLAN) |
 | 6 | World expansion (regions, terrain generation, streaming) | Not started |
 | 7 | Magic expansion | Not started |
 | 8 | Story content | Not started |
@@ -60,13 +60,24 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 | Versioned atomic Save/Load + `.bak` recovery + persistence across zones | `test_save_system`, `test_full_eldoria_vertical_slice_quest_dungeon_boss_save_load_and_turn_in` |
 | Frost Bolt SFX rework + boss/quest/UI feel + full quit/relaunch save check | **Audio & real-hardware feel not verifiable headless.** Needs manual play session. |
 
-## Next: Phase 5 plan (not started) — RPG Systems
+## Phase 5 acceptance (GDD): "progression and quest state are saved properly"
 
-1. Leveling & configurable XP curve (XP from combat, quests, boss, exploration milestones).
-2. Attributes (Vitality, Intelligence, Agility, Strength) wired into `Health`, `Mana`, `DamageSystem`, and movement/equipment scaling.
-3. Skill Tree (Magic Mastery, Combat Mastery, Exploration, Survival) with UI panel and persistence in `SaveSystem` (bump `SAVE_VERSION` to 2 with a 1 -> 2 migration!).
-4. Expanded Equipment slots (Weapon, Armor, Accessory, Catalyst) and Crafting station (potions, weapon upgrades using materials like Corrupted Fangs & Moonleaf Herbs).
-5. Branching quest outcomes & expanded NPC dialogue flags.
+| Criterion | Evidence |
+|---|---|
+| Leveling, configurable XP curve & 4 Attributes (Vitality, Intelligence, Agility, Strength) | `test_progression_and_crafting`, `test_rpg_systems` |
+| 4-branch Skill Tree with prerequisites & live gameplay effects | `test_progression_and_crafting`, `test_rpg_systems` (verified spell damage, mana cost reduction, armor, melee scaling, no free-heal) |
+| Multi-slot Equipment (Weapon, Armor, Accessory, Catalyst) with exact stat round-trip | `test_equip_and_unequip_every_item_restores_exact_derived_stats` |
+| Data-driven Crafting (`EldoriaForge`, 6 recipes) | `test_all_crafting_recipes_validate_and_craft_consumes_ingredients`, `test_rpg_systems`, visual frame inspected |
+| Branching Quest (*Fate of the Shard*: Restoration Order vs Free Arcanists) & reactive dialogue | `test_quests_and_dialogue`, `test_rpg_systems` |
+| Save Schema v2 persistence + v1 -> v2 migration | `test_save_system`, `test_rpg_systems` |
+| Progression pacing & UI feel | **Not verifiable headless.** Needs manual play session. |
+
+## Next: Phase 6 plan (not started) — World Expansion
+
+1. Modular Region 2 (**Ashen Valley — The Broken Mountains**) connected cleanly via Eldoria's frontier portal/road (mining tunnels, vertical terrain, stone/elemental enemies, Crystal Mine entrance, upgrade ore nodes).
+2. Resource gathering nodes (mineable Crystal/Iron ore + flora) and new enemy archetype (Stone Construct / Elemental with elemental resistances).
+3. World state persistence across multiple regions + lightweight World Event (e.g. Rift Anomaly / Beast Raid triggered by quest/region state).
+4. Performance measurement across multi-region transitions (node count, memory, draw calls, load time).
 
 ## Review follow-ups
 

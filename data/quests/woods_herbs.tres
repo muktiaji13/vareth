@@ -34,3 +34,4 @@ reward_items = {
 "health_potion": 1,
 "mana_potion": 2
 }
+xp_reward = 90

@@ -10,6 +10,7 @@ const PICKUP_SCENE := "res://scenes/interactables/loot_pickup.tscn"
 const WAYSTONE_SCENE := "res://scenes/interactables/waystone.tscn"
 const PORTAL_SCENE := "res://scenes/interactables/zone_portal.tscn"
 const NPC_SCENE := "res://scenes/npc/npc.tscn"
+const CRAFT_SCENE := "res://scenes/interactables/crafting_station.tscn"
 
 const GRASS := Color(0.22, 0.4, 0.2)
 const ROAD := Color(0.46, 0.37, 0.26)
@@ -291,6 +292,13 @@ func _add_npcs_and_interactables() -> void:
 	waystone.position = Vector3(-7.0, 0, 5.5)
 	waystone.set("waystone_id", &"eldoria_village")
 	_root.add_child(waystone)
+
+	var craft_scene: PackedScene = load(CRAFT_SCENE)
+	var forge: Node3D = craft_scene.instantiate()
+	forge.name = "EldoriaForge"
+	forge.position = Vector3(7.0, 0, -1.5)
+	forge.rotation_degrees = Vector3(0, -25, 0)
+	_root.add_child(forge)
 
 	var chest_scene: PackedScene = load(CHEST_SCENE)
 	var village_chest: Node3D = chest_scene.instantiate()

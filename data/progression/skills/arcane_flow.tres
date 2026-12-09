@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillNodeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/skill_node_definition.gd" id="1_sk"]
+
+[resource]
+script = ExtResource("1_sk")
+id = &"arcane_flow"
+display_name = "Arcane Flow"
+description = "Reduces spell mana cost by 15% and adds +1.5/s mana regeneration."
+branch = 0
+prerequisite_id = &""
+cost = 1
+flat_mana_regen = 1.5
+mana_cost_pct = -0.15

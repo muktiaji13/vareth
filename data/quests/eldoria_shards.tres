@@ -44,3 +44,4 @@ reward_items = {
 "mana_potion": 2,
 "warden_blade": 1
 }
+xp_reward = 160

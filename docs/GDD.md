@@ -12,7 +12,7 @@ Meaningful exploration, flexible magic (6 elements: Frost, Flame, Nature, Storm,
 Eldoria (start), Ashen Valley, Noctis Forest, Solhara, The Shattered Sky. Build incrementally; measure performance before scaling.
 
 ## Roadmap
-Phases 0-9 are tracked in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). Phases 0-4 are built (foundation, movement, combat, first magic, Eldoria vertical slice).
+Phases 0-9 are tracked in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). Phases 0-5 are built (foundation, movement, combat, first magic, Eldoria vertical slice, RPG systems).
 
 ## Working rules (condensed from the GDD)
 1. One milestone at a time; playable first, polish later.

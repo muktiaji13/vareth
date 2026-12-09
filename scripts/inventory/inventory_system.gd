@@ -1,7 +1,7 @@
 class_name InventorySystem
 extends Node
-## Holds item stacks by stable ID plus the currently equipped weapon/relic.
-## Plain-data serialization (IDs + counts) via to_dict()/from_dict().
+## Holds item stacks by stable ID plus multi-slot equipment (Weapon, Armor, Accessory, Catalyst).
+## Plain-data serialization (IDs + counts + slot->id map) via to_dict()/from_dict().
 
 signal changed
 signal item_added(item: ItemDefinition, added_count: int)
@@ -15,10 +15,19 @@ const DEFAULT_ITEM_PATHS: Array[String] = [
 	"res://data/items/moonleaf_herb.tres",
 	"res://data/items/origin_shard_eldoria.tres",
 	"res://data/items/warden_blade.tres",
+	"res://data/items/fang_blade.tres",
+	"res://data/items/frontier_mail.tres",
+	"res://data/items/wayfarer_ring.tres",
+	"res://data/items/origin_catalyst.tres",
+	"res://data/items/warden_aegis.tres",
+	"res://data/items/aether_catalyst.tres",
 ]
 
 var _registry: Dictionary = {} # StringName -> ItemDefinition
 var _counts: Dictionary = {}   # StringName -> int
+var _equipped: Dictionary = {} # ItemDefinition.EquipSlot -> StringName
+
+## Backwards-compatible mirror of the WEAPON slot ID (kept in sync automatically).
 var equipped_weapon_id: StringName = &""
 
 
@@ -79,30 +88,36 @@ func remove_item(item_id: StringName, count: int = 1) -> bool:
 	if count <= 0 or get_count(item_id) < count:
 		return false
 	var remaining := get_count(item_id) - count
+	var unequipped_any := false
 	if remaining <= 0:
 		_counts.erase(item_id)
-		if equipped_weapon_id == item_id:
-			equipped_weapon_id = &""
-			equipment_changed.emit(null)
+		for slot in _equipped.keys():
+			if _equipped[slot] == item_id:
+				_equipped.erase(slot)
+				unequipped_any = true
+		_sync_weapon_mirror()
 	else:
 		_counts[item_id] = remaining
+	if unequipped_any:
+		equipment_changed.emit(get_equipped_weapon())
 	changed.emit()
 	return true
 
 
-## Uses a consumable item on the player. Refuses if the player is dead or already full.
+## Uses a consumable item on the player. Scales restoration by player's potion multiplier.
 func use_item(item_id: StringName, player: PlayerController) -> bool:
 	if player == null or player.is_dead():
 		return false
 	var item := get_definition(item_id)
 	if item == null or item.category != ItemDefinition.Category.CONSUMABLE or not has_item(item_id):
 		return false
+	var mult := player.get_potion_multiplier() if player.has_method(&"get_potion_multiplier") else 1.0
 	var applied := false
 	if item.heal_hp > 0.0 and player.health.current < player.health.max_health:
-		player.health.heal(item.heal_hp)
+		player.health.heal(item.heal_hp * mult)
 		applied = true
 	if item.restore_mana > 0.0 and player.mana.current < player.mana.max_mana:
-		player.mana.restore(item.restore_mana)
+		player.mana.restore(item.restore_mana * mult)
 		applied = true
 	if not applied:
 		return false
@@ -113,29 +128,60 @@ func use_item(item_id: StringName, player: PlayerController) -> bool:
 
 func equip_item(item_id: StringName) -> bool:
 	var item := get_definition(item_id)
-	if item == null or item.category != ItemDefinition.Category.EQUIPMENT or not has_item(item_id):
+	if item == null or item.category != ItemDefinition.Category.EQUIPMENT \
+			or item.equip_slot == ItemDefinition.EquipSlot.NONE or not has_item(item_id):
 		return false
-	equipped_weapon_id = item_id
-	equipment_changed.emit(item)
+	_equipped[item.equip_slot] = item_id
+	_sync_weapon_mirror()
+	equipment_changed.emit(get_equipped_weapon())
 	changed.emit()
 	return true
 
 
-func unequip_weapon() -> void:
-	if equipped_weapon_id == &"":
+func unequip_slot(slot: ItemDefinition.EquipSlot) -> void:
+	if not _equipped.has(slot):
 		return
-	equipped_weapon_id = &""
-	equipment_changed.emit(null)
+	_equipped.erase(slot)
+	_sync_weapon_mirror()
+	equipment_changed.emit(get_equipped_weapon())
 	changed.emit()
 
 
+func unequip_weapon() -> void:
+	unequip_slot(ItemDefinition.EquipSlot.WEAPON)
+
+
+func is_equipped(item_id: StringName) -> bool:
+	for id: StringName in _equipped.values():
+		if id == item_id:
+			return true
+	return false
+
+
+func get_equipped_in_slot(slot: ItemDefinition.EquipSlot) -> ItemDefinition:
+	var id: StringName = _equipped.get(slot, &"")
+	return get_definition(id) if id != &"" else null
+
+
 func get_equipped_weapon() -> ItemDefinition:
-	return get_definition(equipped_weapon_id) if equipped_weapon_id != &"" else null
+	return get_equipped_in_slot(ItemDefinition.EquipSlot.WEAPON)
+
+
+func get_equipped_items() -> Array[ItemDefinition]:
+	var out: Array[ItemDefinition] = []
+	for slot in [ItemDefinition.EquipSlot.WEAPON, ItemDefinition.EquipSlot.ARMOR,
+			ItemDefinition.EquipSlot.ACCESSORY, ItemDefinition.EquipSlot.CATALYST]:
+		var item := get_equipped_in_slot(slot)
+		if item != null:
+			out.append(item)
+	return out
 
 
 func get_attack_bonus() -> float:
-	var weapon := get_equipped_weapon()
-	return weapon.attack_bonus if weapon != null else 0.0
+	var total := 0.0
+	for item in get_equipped_items():
+		total += item.attack_bonus
+	return total
 
 
 ## Sorted list of `{"item": ItemDefinition, "count": int}` for HUD/Inventory display.
@@ -157,7 +203,8 @@ func get_entries() -> Array[Dictionary]:
 
 func clear() -> void:
 	_counts.clear()
-	equipped_weapon_id = &""
+	_equipped.clear()
+	_sync_weapon_mirror()
 	equipment_changed.emit(null)
 	changed.emit()
 
@@ -166,15 +213,21 @@ func to_dict() -> Dictionary:
 	var items_array: Array[Dictionary] = []
 	for id: StringName in _counts.keys():
 		items_array.append({"id": String(id), "count": int(_counts[id])})
+	var eq_map: Dictionary = {}
+	for slot in _equipped.keys():
+		var key := String(ItemDefinition.SLOT_NAMES.get(slot, ""))
+		if not key.is_empty():
+			eq_map[key] = String(_equipped[slot])
 	return {
 		"items": items_array,
 		"equipped_weapon": String(equipped_weapon_id),
+		"equipment": eq_map,
 	}
 
 
 func from_dict(data: Dictionary) -> void:
 	_counts.clear()
-	equipped_weapon_id = &""
+	_equipped.clear()
 	var raw_items = data.get("items", [])
 	if raw_items is Array:
 		for entry in raw_items:
@@ -184,8 +237,28 @@ func from_dict(data: Dictionary) -> void:
 				var item := get_definition(id)
 				if item != null and count > 0:
 					_counts[id] = mini(count, item.max_stack)
-	var eq := StringName(String(data.get("equipped_weapon", "")))
-	if eq != &"" and has_item(eq) and get_definition(eq).category == ItemDefinition.Category.EQUIPMENT:
-		equipped_weapon_id = eq
+	var raw_eq = data.get("equipment", null)
+	if raw_eq is Dictionary:
+		for slot_enum in ItemDefinition.SLOT_NAMES.keys():
+			var slot_key: String = ItemDefinition.SLOT_NAMES[slot_enum]
+			var raw_id := String(raw_eq.get(slot_key, ""))
+			if raw_id.is_empty():
+				continue
+			var id := StringName(raw_id)
+			var def := get_definition(id)
+			if def != null and has_item(id) and def.category == ItemDefinition.Category.EQUIPMENT \
+					and def.equip_slot == slot_enum:
+				_equipped[slot_enum] = id
+	else:
+		# Fallback for v1 dicts that only had `equipped_weapon`.
+		var eq := StringName(String(data.get("equipped_weapon", "")))
+		var def := get_definition(eq)
+		if eq != &"" and def != null and has_item(eq) and def.category == ItemDefinition.Category.EQUIPMENT:
+			_equipped[def.equip_slot] = eq
+	_sync_weapon_mirror()
 	equipment_changed.emit(get_equipped_weapon())
 	changed.emit()
+
+
+func _sync_weapon_mirror() -> void:
+	equipped_weapon_id = _equipped.get(ItemDefinition.EquipSlot.WEAPON, &"")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillNodeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/skill_node_definition.gd" id="1_sk"]
+
+[resource]
+script = ExtResource("1_sk")
+id = &"vital_surge"
+display_name = "Vital Surge"
+description = "Health and Mana Potions restore 25% more."
+branch = 3
+prerequisite_id = &"iron_resolve"
+cost = 1
+potion_power_pct = 0.25

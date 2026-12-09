@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillNodeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/skill_node_definition.gd" id="1_sk"]
+
+[resource]
+script = ExtResource("1_sk")
+id = &"keen_edge"
+display_name = "Keen Edge"
+description = "Increases physical melee damage by 15%."
+branch = 1
+prerequisite_id = &""
+cost = 1
+melee_damage_pct = 0.15

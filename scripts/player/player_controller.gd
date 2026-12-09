@@ -31,6 +31,8 @@ var dodge_cooldown_left := 0.0
 ## States that must control facing themselves (attacks, dodge) set this.
 var facing_locked := false
 var inventory: InventorySystem
+var progression: ProgressionSystem
+var _derived_stats: Dictionary = {}
 var _hit_invulnerability_left := 0.0
 
 ## True after a teleport until the next move_and_slide: is_on_floor() describes the old position.
@@ -136,7 +138,7 @@ func has_move_input() -> bool:
 
 
 func get_gait_speed() -> float:
-	return movement.get_speed_for_gait(input.get_gait(movement)) * movement_multiplier
+	return movement.get_speed_for_gait(input.get_gait(movement)) * movement_multiplier * get_move_speed_multiplier()
 
 
 ## A fresh (buffered) press, or the button still held while grounded (hold-to-hop).
@@ -181,8 +183,58 @@ func can_dodge() -> bool:
 	return dodge_cooldown_left <= 0.0
 
 
+## Recomputes derived stats from ProgressionSystem + InventorySystem. Clamps current HP/Mana
+## without free-healing so swapping gear never restores lost health or mana.
+func refresh_rpg_stats() -> void:
+	if progression == null:
+		_derived_stats.clear()
+		return
+	_derived_stats = progression.compute_stats(inventory)
+	var new_max_hp := float(_derived_stats["max_health"])
+	health.max_health = new_max_hp
+	if not health.is_dead():
+		health.current = minf(health.current, new_max_hp)
+	health.changed.emit(health.current, health.max_health)
+	var new_max_mana := float(_derived_stats["max_mana"])
+	mana.max_mana = new_max_mana
+	mana.regen_per_second = float(_derived_stats["mana_regen"])
+	mana.current = minf(mana.current, new_max_mana)
+	mana.changed.emit(mana.current, mana.max_mana)
+	hurtbox.armor = float(_derived_stats["armor"])
+
+
 func get_melee_bonus_damage() -> float:
+	if not _derived_stats.is_empty():
+		return float(_derived_stats.get("melee_flat", 0.0))
 	return inventory.get_attack_bonus() if inventory != null else 0.0
+
+
+func get_melee_damage_multiplier() -> float:
+	return float(_derived_stats.get("melee_mult", 1.0))
+
+
+func get_spell_bonus_damage() -> float:
+	return float(_derived_stats.get("spell_flat", 0.0))
+
+
+func get_spell_damage_multiplier() -> float:
+	return float(_derived_stats.get("spell_mult", 1.0))
+
+
+func get_mana_cost_multiplier() -> float:
+	return float(_derived_stats.get("mana_cost_mult", 1.0))
+
+
+func get_move_speed_multiplier() -> float:
+	return float(_derived_stats.get("move_speed_mult", 1.0))
+
+
+func get_dodge_cooldown_multiplier() -> float:
+	return float(_derived_stats.get("dodge_cd_mult", 1.0))
+
+
+func get_potion_multiplier() -> float:
+	return float(_derived_stats.get("potion_mult", 1.0))
 
 
 ## Starts a buffered dodge, heavy or light attack if one is pending. Returns true if it did.

@@ -37,6 +37,7 @@ const BINDINGS: Array[Dictionary] = [
 	{"action": "quick_mana", "keys": [KEY_2], "buttons": [JOY_BUTTON_DPAD_RIGHT], "axes": []},
 	{"action": "inventory", "keys": [KEY_TAB], "buttons": [], "axes": []},
 	{"action": "journal", "keys": [KEY_J], "buttons": [], "axes": []},
+	{"action": "character_sheet", "keys": [KEY_K], "buttons": [], "axes": []},
 	# Retry after dying. Enter/Back so it does not collide with future spell keys (Q/E/R/F).
 	{"action": "retry", "keys": [KEY_ENTER], "buttons": [JOY_BUTTON_BACK], "axes": []},
 	{"action": "pause", "keys": [KEY_ESCAPE], "buttons": [JOY_BUTTON_START], "axes": []},

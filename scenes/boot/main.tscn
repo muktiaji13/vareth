@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scripts/inventory/inventory_system.gd" id="7_inv"]
 [ext_resource type="Script" path="res://scripts/quests/quest_system.gd" id="8_quest"]
 [ext_resource type="Script" path="res://scripts/ui/game_menus.gd" id="9_menus"]
+[ext_resource type="Script" path="res://scripts/progression/progression_system.gd" id="10_prog"]
+[ext_resource type="Script" path="res://scripts/inventory/crafting_system.gd" id="11_craft"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -32,6 +34,12 @@ script = ExtResource("7_inv")
 
 [node name="QuestSystem" type="Node" parent="."]
 script = ExtResource("8_quest")
+
+[node name="ProgressionSystem" type="Node" parent="."]
+script = ExtResource("10_prog")
+
+[node name="CraftingSystem" type="Node" parent="."]
+script = ExtResource("11_craft")
 
 [node name="GameMenus" type="CanvasLayer" parent="."]
 script = ExtResource("9_menus")

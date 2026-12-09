@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/crafting_station.gd" id="1_craft"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_int"]
+radius = 2.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_table"]
+size = Vector3(1.8, 1.0, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_table"]
+size = Vector3(1.8, 0.9, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_anvil"]
+size = Vector3(0.75, 0.42, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ember"]
+size = Vector3(0.45, 0.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.38, 0.24, 0.14, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iron"]
+albedo_color = Color(0.28, 0.3, 0.35, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+albedo_color = Color(1, 0.55, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.48, 0.16, 1)
+emission_energy_multiplier = 2.0
+
+[node name="CraftingStation" type="Area3D"]
+script = ExtResource("1_craft")
+prompt_text = "Craft Equipment & Potions"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("SphereShape3D_int")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_table")
+
+[node name="TableMesh" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("BoxMesh_table")
+material_override = SubResource("StandardMaterial3D_wood")
+
+[node name="AnvilMesh" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.1, 0)
+mesh = SubResource("BoxMesh_anvil")
+material_override = SubResource("StandardMaterial3D_iron")
+
+[node name="EmberMesh" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.98, 0)
+mesh = SubResource("BoxMesh_ember")
+material_override = SubResource("StandardMaterial3D_ember")

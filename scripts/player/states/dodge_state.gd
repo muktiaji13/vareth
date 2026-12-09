@@ -19,7 +19,7 @@ func enter(_previous: StringName, _payload: Dictionary) -> void:
 
 func exit() -> void:
 	player.health.set_invulnerable(SOURCE, false)
-	player.dodge_cooldown_left = player.combat.dodge_cooldown
+	player.dodge_cooldown_left = player.combat.dodge_cooldown * player.get_dodge_cooldown_multiplier()
 	player.facing_locked = false
 	player.model.scale.y = 1.0
 

@@ -1,4 +1,4 @@
-# Technical Architecture (Phases 0-4)
+# Technical Architecture (Phases 0-5)
 
 Godot 4.7, GDScript, Compatibility renderer (`gl_compatibility`), physics interpolation on, 1280x720 baseline. Jolt is the default 3D physics engine in 4.7 and is what the tests ran on.
 
@@ -163,7 +163,22 @@ MainGame (scripts/core/main.gd)          scenes/boot/main.tscn
 - **Boss (`BossController` + `BossDefinition`, `data/enemies/fractured_warden.tres`):** 3-phase boss (*The Fractured Warden*) reusing `Health`, `Hurtbox`, `Hitbox`, `StatusEffects`, and `DamageSystem`. Phase 2 raises a golden Crystal Barrier (`physical` resistance 0.75); hitting with any non-physical spell shatters the barrier and staggers the boss for 1.6 s. Never flips `StandardMaterial3D` feature flags at runtime.
 - **Inventory & Loot (`scripts/inventory/`, `data/items/`):** 6 `.tres` items (`health_potion`, `mana_potion`, `corrupted_fang`, `moonleaf_herb`, `origin_shard_eldoria`, `warden_blade`). Equipped `warden_blade` adds `+8` physical melee damage through `Hurtbox.receive_hit()` -> `DamageSystem.create_info(..., bonus_damage)`. Defeated beasts spawn `LootPickup` nodes; `LootChest` opens once and persists via `WorldState`.
 - **Quests & Dialogue (`scripts/quests/`, `scripts/dialogue/`, `data/quests/`, `data/dialogue/`):** Data-driven quests (`eldoria_shards.tres`, `woods_herbs.tres`) and JSON branching dialogue graphs (`elder_rowan.json`, `kael_apothecary.json`) with a separate string table (`strings_en.json`), strict whitelisted condition/action evaluator (no `eval()`), and static graph validator (`DialogueRunner.validate_graph()`).
-- **Save/Load (`scripts/save/save_system.gd`):** Versioned JSON (`SAVE_VERSION = 1`), plain data only (no serialized Nodes/Resources), atomic `.tmp` -> `.bak` -> primary writes, automatic `.bak` fallback on primary corruption, newer-version refusal, and schema validation. Manual Save/Load lives in `PauseMenu`; autosaves run on Waystone rest, chests, quests, zone entry, and boss defeat.
+- **Save/Load (`scripts/save/save_system.gd`):** Versioned JSON (`SAVE_VERSION = 2` with automatic `1 -> 2` migration preserving v1 saves), plain data only (no serialized Nodes/Resources), atomic `.tmp` -> `.bak` -> primary writes, automatic `.bak` fallback on primary corruption, newer-version refusal, and schema validation. Manual Save/Load lives in `PauseMenu`; autosaves run on Waystone rest, chests, quests, zone entry, and boss defeat.
+
+## RPG Systems (Phase 5)
+
+- **Progression & Derived Stats (`scripts/progression/`, `data/progression/`):**
+  - `ProgressionConfig` (`default_progression.tres`): configurable XP curve (`100 * L + 25 * (L-1)^2`, cap 20), `+3` attribute points & `+1` skill point per level, and per-point scaling for **Vitality**, **Intelligence**, **Agility**, and **Strength**.
+  - `SkillNodeDefinition` (8 skills across 4 branches in `data/progression/skills/`: Magic Mastery, Combat Mastery, Exploration, Survival) with prerequisite validation.
+  - `ProgressionSystem.compute_stats(inventory)` recomputes all derived stats purely from `Base + Attributes + Skills + Equipped Gear` — never mutating base values, so unequipping always returns exact stats and gear swaps clamp `current` HP/Mana without free-healing.
+  - Plugged cleanly into `PlayerController.refresh_rpg_stats()`, `Hurtbox.receive_hit()` -> `DamageSystem.create_info(..., bonus_damage, damage_multiplier)`, `SpellCaster.get_effective_mana_cost()`, `DodgeState`, and `InventorySystem.use_item()`.
+- **Multi-Slot Equipment & Crafting (`scripts/inventory/`, `data/items/`, `data/recipes/`):**
+  - 4 Equipment slots (`WEAPON`, `ARMOR`, `ACCESSORY`, `CATALYST`), 12 total items (`warden_blade`, `fang_blade`, `frontier_mail`, `wayfarer_ring`, `origin_catalyst`, `warden_aegis`, `aether_catalyst`, potions, materials, Origin Shard).
+  - `CraftingSystem` + 6 `.tres` recipes in `data/recipes/` accessible from `EldoriaForge` (`scenes/interactables/crafting_station.tscn`) via `CraftingPanel`.
+- **Branching Quests & Reactive Dialogue (`data/quests/fate_of_the_shard.tres`, `data/dialogue/`):**
+  - `QuestDefinition` supports `prerequisite_quest_id` (starts `LOCKED` until prerequisite completes), `xp_reward`, `alternate_turn_in_npc_id`, and `branch_rewards`.
+  - *"Fate of the Shard"* unlocks after *"The Fractured Vault"* and lets the player side with **Elder Rowan (Restoration Order -> Warden's Aegis)** or **Kael (Free Arcanists -> Aether Catalyst)**, updating `faction_choice`, `QuestSystem.get_completed_branch()`, and both NPCs' dialogue (`flag_eq`, `complete_quest_branch`).
+- **UI (`scripts/ui/character_panel.gd`, `scripts/ui/crafting_panel.gd`):** `K` opens Character Sheet & Skill Tree; interacting with `EldoriaForge` opens Crafting; HUD QuickBar displays Level, XP, and unspent-point badge.
 
 ## Performance rules learned the hard way
 

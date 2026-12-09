@@ -8,9 +8,11 @@ const REQUIRED_ACTIONS: Array[StringName] = [
 	&"sprint", &"jump", &"walk_toggle", &"interact", &"pause", &"toggle_debug_overlay",
 	&"attack_light", &"attack_heavy", &"dodge", &"retry",
 	&"spell_1", &"spell_2", &"spell_3", &"spell_4",
-	&"quick_heal", &"quick_mana", &"inventory", &"journal",
+	&"quick_heal", &"quick_mana", &"inventory", &"journal", &"character_sheet",
 ]
-const KEYBOARD_ONLY: Array[StringName] = [&"walk_toggle", &"toggle_debug_overlay", &"inventory", &"journal"]
+const KEYBOARD_ONLY: Array[StringName] = [
+	&"walk_toggle", &"toggle_debug_overlay", &"inventory", &"journal", &"character_sheet",
+]
 
 
 func test_required_actions_exist() -> void:

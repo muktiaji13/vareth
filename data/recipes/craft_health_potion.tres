@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CraftingRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/crafting_recipe.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"craft_health_potion"
+display_name = "Brew Health Potions (x2)"
+description = "Distill 1 Moonleaf Herb into two restorative Health Potions."
+ingredients = {
+"moonleaf_herb": 1
+}
+output_item_id = &"health_potion"
+output_count = 2

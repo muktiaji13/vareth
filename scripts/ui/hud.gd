@@ -10,6 +10,7 @@ const TARGET_BAR_SECONDS := 4.0
 var _player: PlayerController
 var _inventory: InventorySystem
 var _quests: QuestSystem
+var _progression: ProgressionSystem
 var _boss: BossController
 var _message_time_left := 0.0
 var _debug_accumulator := 0.0
@@ -53,16 +54,22 @@ func _ready() -> void:
 	_update_crosshair()
 
 
-func bind_session(inventory: InventorySystem, quests: QuestSystem) -> void:
+func bind_session(inventory: InventorySystem, quests: QuestSystem,
+		progression: ProgressionSystem = null) -> void:
 	if _inventory != null and is_instance_valid(_inventory) and _inventory.changed.is_connected(_refresh_quick_bar):
 		_inventory.changed.disconnect(_refresh_quick_bar)
 	if _quests != null and is_instance_valid(_quests) and _quests.changed.is_connected(_refresh_quest_tracker):
 		_quests.changed.disconnect(_refresh_quest_tracker)
+	if _progression != null and is_instance_valid(_progression) and _progression.changed.is_connected(_refresh_quick_bar):
+		_progression.changed.disconnect(_refresh_quick_bar)
 	_inventory = inventory
 	_quests = quests
+	_progression = progression
 	if _inventory != null:
 		_inventory.changed.connect(_refresh_quick_bar)
-		_refresh_quick_bar()
+	if _progression != null:
+		_progression.changed.connect(_refresh_quick_bar)
+	_refresh_quick_bar()
 	if _quests != null:
 		_quests.changed.connect(_refresh_quest_tracker)
 		_refresh_quest_tracker()
@@ -217,7 +224,8 @@ func _refresh_spell_bar() -> void:
 		return
 	for slot in _slot_widgets.size():
 		var spell := _player.spell_caster.get_spell(slot)
-		var affordable := spell == null or _player.mana.can_afford(spell.mana_cost)
+		var cost := _player.spell_caster.get_effective_mana_cost(spell)
+		var affordable := spell == null or _player.mana.can_afford(cost)
 		_slot_widgets[slot].show_state(spell, _player.spell_caster.get_cooldown_fraction(slot), affordable)
 
 
@@ -286,15 +294,22 @@ func _on_boss_defeated(_boss_node: BossController) -> void:
 
 
 func _refresh_quick_bar() -> void:
-	if _inventory == null:
-		return
-	var hp_n := _inventory.get_count(&"health_potion")
-	var mp_n := _inventory.get_count(&"mana_potion")
-	_quick_bar_label.text = "[%s] HP x%d   [%s] MP x%d   [%s] Pack   [%s] Quests" % [
+	var hp_n := _inventory.get_count(&"health_potion") if _inventory != null else 0
+	var mp_n := _inventory.get_count(&"mana_potion") if _inventory != null else 0
+	var lv_part := ""
+	if _progression != null:
+		var next_xp := _progression.get_xp_to_next()
+		var xp_s := "MAX" if next_xp <= 0 else "%d/%d" % [_progression.xp, next_xp]
+		var pts := _progression.attribute_points + _progression.skill_points
+		var badge := " +%d!" % pts if pts > 0 else ""
+		lv_part = "Lv %d (%s)%s | " % [_progression.level, xp_s, badge]
+	_quick_bar_label.text = "%s[%s]HP:%d [%s]MP:%d | [%s]Pack [%s]Quest [%s]Skills" % [
+		lv_part,
 		get_action_label(&"quick_heal"), hp_n,
 		get_action_label(&"quick_mana"), mp_n,
 		get_action_label(&"inventory"),
 		get_action_label(&"journal"),
+		get_action_label(&"character_sheet"),
 	]
 
 

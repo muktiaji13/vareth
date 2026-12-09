@@ -122,6 +122,11 @@ func eval_condition(cond: Variant) -> bool:
 		if _world_state == null or args.size() < 2:
 			return false
 		return _world_state.has_flag(String(args[0])) == bool(args[1])
+	if d.has("flag_eq"):
+		var args: Array = d["flag_eq"]
+		if _world_state == null or args.size() < 2:
+			return false
+		return str(_world_state.get_flag(String(args[0]), "")) == str(args[1])
 	if d.has("has_item"):
 		var args: Array = d["has_item"]
 		if _inventory == null or args.size() < 2:
@@ -141,6 +146,10 @@ func apply_actions(actions: Variant) -> void:
 			_quests.start_quest(StringName(String(act["start_quest"])), _inventory, _world_state)
 		if act.has("complete_quest") and _quests != null:
 			_quests.complete_quest(StringName(String(act["complete_quest"])), _inventory)
+		if act.has("complete_quest_branch") and _quests != null:
+			var b_args: Array = act["complete_quest_branch"]
+			if b_args.size() >= 2:
+				_quests.complete_quest(StringName(String(b_args[0])), _inventory, String(b_args[1]))
 		if act.has("give_item") and _inventory != null:
 			var args: Array = act["give_item"]
 			if args.size() >= 2:
@@ -209,7 +218,7 @@ static func _validate_cond(cond: Variant, owner_id: String, problems: PackedStri
 		return
 	var d := cond as Dictionary
 	for key in d.keys():
-		if not (String(key) in ["all", "quest_state", "flag", "has_item"]):
+		if not (String(key) in ["all", "quest_state", "flag", "flag_eq", "has_item"]):
 			problems.append("node '%s' uses unknown condition '%s'" % [owner_id, key])
 		elif String(key) == "all" and d["all"] is Array:
 			for sub in d["all"]:

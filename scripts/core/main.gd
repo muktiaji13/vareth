@@ -14,6 +14,9 @@ const SFX_PICKUP := "res://assets/audio/sfx/pickup.wav"
 const SFX_CHEST := "res://assets/audio/sfx/chest_open.wav"
 const SFX_POTION := "res://assets/audio/sfx/potion.wav"
 const SFX_QUEST := "res://assets/audio/sfx/quest_update.wav"
+const XP_PER_ENEMY := 35
+const XP_PER_BOSS := 150
+const XP_PER_CHEST := 20
 
 ## Configurable paths so headless tests never touch the player's real user:// saves.
 var save_path := SaveSystem.MANUAL_SLOT_PATH
@@ -34,6 +37,8 @@ var _ui_audio: AudioStreamPlayer
 @onready var world_state: WorldState = $WorldState
 @onready var inventory: InventorySystem = $InventorySystem
 @onready var quests: QuestSystem = $QuestSystem
+@onready var progression: ProgressionSystem = $ProgressionSystem
+@onready var crafting: CraftingSystem = $CraftingSystem
 @onready var menus: GameMenus = $GameMenus
 
 
@@ -47,18 +52,26 @@ func _ready() -> void:
 
 	inventory.load_default_items()
 	quests.load_default_quests()
+	progression.load_defaults()
+	crafting.load_default_recipes(inventory)
 	player.inventory = inventory
+	player.progression = progression
+	player.refresh_rpg_stats()
 
 	hud.bind_player(player)
-	hud.bind_session(inventory, quests)
-	menus.setup(hud, inventory, quests, player, _has_any_save)
+	hud.bind_session(inventory, quests, progression)
+	menus.setup(hud, inventory, quests, player, _has_any_save, progression, crafting)
 	menus.save_requested.connect(_on_manual_save_requested)
 	menus.load_requested.connect(_on_manual_load_requested)
 	menus.quit_requested.connect(func() -> void: get_tree().quit())
 	menus.toast_requested.connect(hud.show_message)
 
 	inventory.changed.connect(_on_inventory_changed)
+	inventory.equipment_changed.connect(func(_w: ItemDefinition) -> void: player.refresh_rpg_stats())
 	inventory.item_used.connect(func(_item: ItemDefinition) -> void: _play_sfx(SFX_POTION))
+	progression.changed.connect(player.refresh_rpg_stats)
+	progression.leveled_up.connect(_on_leveled_up)
+	crafting.item_crafted.connect(func(_r: CraftingRecipe) -> void: _play_sfx(SFX_CHEST))
 	quests.quest_started.connect(_on_quest_started)
 	quests.quest_updated.connect(_on_quest_updated)
 	quests.quest_completed.connect(_on_quest_completed)
@@ -163,6 +176,7 @@ func capture_save_data() -> Dictionary:
 		"inventory": inventory.to_dict(),
 		"quests": quests.to_dict(),
 		"world_flags": world_state.to_dict(),
+		"progression": progression.to_dict(),
 	}
 
 
@@ -188,6 +202,8 @@ func apply_save_data(data: Dictionary) -> void:
 	world_state.from_dict(data["world_flags"] as Dictionary)
 	inventory.from_dict(data["inventory"] as Dictionary)
 	quests.from_dict(data["quests"] as Dictionary)
+	progression.from_dict(data["progression"] as Dictionary)
+	player.refresh_rpg_stats()
 	var p: Dictionary = data["player"]
 	var pos_arr: Array = p["pos"]
 	var pos := Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
@@ -238,6 +254,9 @@ func _wire_zone(zone: Node3D) -> void:
 		elif node is NpcInteractable:
 			var npc := node as NpcInteractable
 			npc.dialogue_requested.connect(_on_npc_dialogue_requested)
+		elif node is CraftingStation:
+			var station := node as CraftingStation
+			station.crafting_requested.connect(func(_s: CraftingStation) -> void: menus.open_crafting())
 		elif node is BossController:
 			var boss := node as BossController
 			boss.apply_world_state(world_state)
@@ -298,6 +317,7 @@ func _on_chest_opened(contents: Dictionary, flag: String) -> void:
 		world_state.set_flag(flag, true)
 	for raw_id in contents.keys():
 		inventory.add_item(StringName(String(raw_id)), int(contents[raw_id]))
+	progression.add_xp(XP_PER_CHEST)
 	_play_sfx(SFX_CHEST)
 	if autosave_enabled:
 		save_game(autosave_path)
@@ -330,6 +350,7 @@ func _on_npc_dialogue_requested(npc: NpcInteractable) -> void:
 
 func _on_enemy_died(enemy: EnemyController) -> void:
 	quests.notify_enemy_killed(enemy.enemy_id)
+	progression.add_xp(XP_PER_ENEMY)
 	if enemy.drop_item_id == &"" or enemy.drop_count <= 0 or _current_zone == null:
 		return
 	var pickup_scene := load(LOOT_PICKUP_PATH) as PackedScene
@@ -361,6 +382,7 @@ func _on_boss_defeated(boss: BossController) -> void:
 		world_state.set_flag(boss.definition.world_flag, true)
 	world_state.set_flag("boss_defeated_" + String(boss.get_boss_id()), true)
 	quests.notify_boss_defeated(boss.get_boss_id())
+	progression.add_xp(XP_PER_BOSS)
 	_refresh_zone_locks()
 	_refresh_npc_markers()
 	_play_sfx(SFX_QUEST)
@@ -394,11 +416,27 @@ func _on_quest_updated(quest: QuestDefinition) -> void:
 
 
 func _on_quest_completed(quest: QuestDefinition) -> void:
+	if quest.xp_reward > 0:
+		progression.add_xp(quest.xp_reward)
 	_play_sfx(SFX_QUEST)
 	hud.show_message("Quest Completed: " + quest.title)
 	_refresh_npc_markers()
 	if autosave_enabled:
 		save_game(autosave_path)
+
+
+func _on_leveled_up(new_level: int) -> void:
+	player.refresh_rpg_stats()
+	if not player.is_dead():
+		player.health.heal(player.health.max_health)
+		player.mana.refill()
+	_play_sfx(SFX_QUEST)
+	hud.show_message("Level Up! Level %d (+%d Attr, +%d Skill — press %s)" % [
+		new_level,
+		progression.config.attribute_points_per_level,
+		progression.config.skill_points_per_level,
+		Hud.get_action_label(&"character_sheet"),
+	])
 
 
 func _use_quick_potion(item_id: StringName, fallback_name: String) -> void:

@@ -4,10 +4,12 @@ extends RefCounted
 ## Writes atomically via `.tmp` + `.bak` backup, falls back to `.bak` if primary is corrupt,
 ## validates schema and version, and never serializes live engine Objects or Nodes.
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const MANUAL_SLOT_PATH := "user://save_slot_1.json"
 const AUTOSAVE_PATH := "user://autosave.json"
-const REQUIRED_KEYS: Array[String] = ["version", "zone_id", "player", "inventory", "quests", "world_flags"]
+const REQUIRED_KEYS: Array[String] = [
+	"version", "zone_id", "player", "inventory", "quests", "world_flags", "progression",
+]
 
 
 static func has_save(path: String) -> bool:
@@ -102,12 +104,33 @@ static func validate_data(data: Dictionary) -> PackedStringArray:
 		problems.append("quests must be a Dictionary")
 	if not (data["world_flags"] is Dictionary):
 		problems.append("world_flags must be a Dictionary")
+	if not (data["progression"] is Dictionary):
+		problems.append("progression must be a Dictionary")
 	return problems
 
 
-static func _migrate(data: Dictionary, _from_version: int) -> Dictionary:
-	# Future schema migrations go here in ascending version order.
-	return data
+static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
+	var out := data.duplicate(true)
+	if from_version == 1:
+		# v1 -> v2: add progression block and migrate single equipped_weapon into equipment map.
+		if not out.has("progression") or not (out["progression"] is Dictionary):
+			out["progression"] = {
+				"level": 1,
+				"xp": 0,
+				"attribute_points": 0,
+				"skill_points": 0,
+				"attributes": {"vitality": 0, "intelligence": 0, "agility": 0, "strength": 0},
+				"unlocked_skills": [],
+			}
+		if out.get("inventory", null) is Dictionary:
+			var inv: Dictionary = out["inventory"]
+			if not inv.has("equipment"):
+				var eq_map: Dictionary = {}
+				var weapon_id := String(inv.get("equipped_weapon", ""))
+				if not weapon_id.is_empty():
+					eq_map["weapon"] = weapon_id
+				inv["equipment"] = eq_map
+	return out
 
 
 static func delete_save(path: String) -> void:

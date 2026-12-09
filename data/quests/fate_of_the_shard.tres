@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Obj_decide"]
+script = ExtResource("2_obj")
+id = &"choose_shard_faction"
+description = "Entrust the Origin Shard to Elder Rowan (Restoration Order) or Kael (Free Arcanists)"
+kind = 4
+target_id = &"elder_rowan"
+required_count = 1
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_quest")
+id = &"fate_of_the_shard"
+title = "Fate of the Shard"
+description = "With the Sunken Vault cleared, Eldoria's leaders disagree on the Origin Shard's future. Side with Elder Rowan's Restoration Order to seal the village ward (Warden's Aegis armor), or Kael's Free Arcanists to channel open magic (Aether Catalyst)."
+is_main = true
+prerequisite_quest_id = &"eldoria_shards"
+giver_npc_id = &"elder_rowan"
+turn_in_npc_id = &"elder_rowan"
+alternate_turn_in_npc_id = &"kael_apothecary"
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_decide")])
+reward_items = {}
+branch_rewards = {
+"arcanists": {
+"aether_catalyst": 1
+},
+"restoration": {
+"warden_aegis": 1
+}
+}
+xp_reward = 120

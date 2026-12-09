@@ -79,9 +79,16 @@ func close() -> void:
 func refresh() -> void:
 	if _inventory == null:
 		return
-	var weapon := _inventory.get_equipped_weapon()
-	_equipped_label.text = "Equipped Weapon: %s (+%d Melee Damage)" % [weapon.display_name, int(weapon.attack_bonus)] \
-			if weapon != null else "Equipped Weapon: None (Standard Blade)"
+	var slot_parts: Array[String] = []
+	for pair in [
+		["Weapon", ItemDefinition.EquipSlot.WEAPON],
+		["Armor", ItemDefinition.EquipSlot.ARMOR],
+		["Accessory", ItemDefinition.EquipSlot.ACCESSORY],
+		["Catalyst", ItemDefinition.EquipSlot.CATALYST],
+	]:
+		var eq := _inventory.get_equipped_in_slot(pair[1])
+		slot_parts.append("%s: %s" % [pair[0], eq.display_name if eq != null else "None"])
+	_equipped_label.text = "  |  ".join(slot_parts)
 	for child in _list_box.get_children():
 		_list_box.remove_child(child)
 		child.queue_free()
@@ -108,7 +115,7 @@ func refresh() -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
 		var name_lbl := Label.new()
-		var eq_tag := " [EQUIPPED]" if _inventory.equipped_weapon_id == item.id else ""
+		var eq_tag := " [EQUIPPED]" if _inventory.is_equipped(item.id) else ""
 		name_lbl.text = "%s x%d%s" % [item.display_name, count, eq_tag]
 		name_lbl.add_theme_font_size_override(&"font_size", 16)
 		info.add_child(name_lbl)
@@ -132,12 +139,12 @@ func refresh() -> void:
 			row.add_child(use_btn)
 		elif item.category == ItemDefinition.Category.EQUIPMENT:
 			var eq_btn := Button.new()
-			var equipped := _inventory.equipped_weapon_id == item.id
+			var equipped := _inventory.is_equipped(item.id)
 			eq_btn.text = "Unequip" if equipped else "Equip"
 			eq_btn.custom_minimum_size = Vector2(90, 32)
 			eq_btn.pressed.connect(func() -> void:
-				if _inventory.equipped_weapon_id == item.id:
-					_inventory.unequip_weapon()
+				if _inventory.is_equipped(item.id):
+					_inventory.unequip_slot(item.equip_slot)
 					item_used_feedback.emit("Unequipped " + item.display_name)
 				elif _inventory.equip_item(item.id):
 					item_used_feedback.emit("Equipped " + item.display_name)

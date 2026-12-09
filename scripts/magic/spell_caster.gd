@@ -88,6 +88,13 @@ func unregister_projectile(projectile: SpellProjectile) -> void:
 	_active_projectiles.erase(projectile)
 
 
+func get_effective_mana_cost(spell: SpellDefinition) -> float:
+	if spell == null:
+		return 0.0
+	var mult := player.get_mana_cost_multiplier() if is_instance_valid(player) else 1.0
+	return roundf(spell.mana_cost * mult * 10.0) / 10.0
+
+
 ## Validates, pays mana, starts the cooldown and enters the Cast state. Returns true on success.
 func try_begin(slot: int) -> bool:
 	var spell := get_spell(slot)
@@ -97,7 +104,7 @@ func try_begin(slot: int) -> bool:
 		if reason == &"no_mana":
 			_play(_fizzle_audio, fizzle_sound)
 		return false
-	mana.spend(spell.mana_cost)
+	mana.spend(get_effective_mana_cost(spell))
 	_cooldowns[slot] = spell.cooldown
 	_play(_cast_audio, spell.cast_sound)
 	player.state_machine.transition_to(&"Cast", {"spell": spell, "slot": slot})
@@ -222,7 +229,7 @@ func _check_castable(slot: int, spell: SpellDefinition) -> StringName:
 		return &"empty"
 	if _cooldowns[slot] > 0.0:
 		return &"cooldown"
-	if not mana.can_afford(spell.mana_cost):
+	if not mana.can_afford(get_effective_mana_cost(spell)):
 		return &"no_mana"
 	return &""
 

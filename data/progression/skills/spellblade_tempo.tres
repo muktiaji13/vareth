@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillNodeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/skill_node_definition.gd" id="1_sk"]
+
+[resource]
+script = ExtResource("1_sk")
+id = &"spellblade_tempo"
+display_name = "Spellblade Tempo"
+description = "Adds +6 melee damage and +10% spell damage for hybrid builds."
+branch = 1
+prerequisite_id = &"keen_edge"
+cost = 1
+flat_melee_damage = 6.0
+spell_damage_pct = 0.1

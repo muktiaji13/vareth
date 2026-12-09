@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftingRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/crafting_recipe.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"craft_wayfarer_ring"
+display_name = "Craft Wayfarer's Ring"
+description = "Accessory (+15 Max HP, +15 Max Mana). Requires 1 Corrupted Fang and 1 Moonleaf Herb."
+ingredients = {
+"corrupted_fang": 1,
+"moonleaf_herb": 1
+}
+output_item_id = &"wayfarer_ring"
+output_count = 1

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"fang_blade"
+display_name = "Fang-Edged Blade"
+description = "Forged from Corrupted Beast fangs. Adds +5 physical melee damage."
+category = 3
+equip_slot = 1
+max_stack = 1
+attack_bonus = 5.0
+icon_color = Color(0.75, 0.45, 0.58, 1)

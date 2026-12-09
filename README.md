@@ -2,7 +2,7 @@
 
 3D open-world fantasy action RPG prototype built with **Godot 4.7 (GDScript)**, Compatibility renderer, stylized low-poly look. Single-player, third-person.
 
-> **Status: Phases 0-4 (foundation, movement, combat, first magic, Eldoria vertical slice).** Leveling/skill trees, crafting, remaining magic elements/combinations, and regions beyond Eldoria in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
+> **Status: Phases 0-5 (foundation, movement, combat, first magic, Eldoria vertical slice, RPG systems).** Additional regions beyond Eldoria, remaining magic elements/combinations, and final story/polish in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
 
 ## Run it
 
@@ -30,6 +30,7 @@ godot --headless --path . --import   # first time on a fresh checkout: builds .g
 | Quick Health / Mana Potion | 1 / 2 | D-pad Left / Right |
 | Inventory | Tab | - |
 | Quest Journal | J | - |
+| Character Sheet & Skill Tree | K | - |
 | Retry after dying | Enter | Back / Select |
 | Toggle walk | X | (tilt the stick lightly) |
 | Interact | E | Y / Triangle |
@@ -40,10 +41,11 @@ Bindings live in the Input Map. `tools/generate_input_map.gd` is the single sour
 
 ### Eldoria vertical slice (boot scene: `scenes/boot/main.tscn`)
 
-- **Eldoria Village (safe hub):** Talk to **Elder Rowan** (`!`) for the main quest (*The Fractured Vault*) and **Kael the Apothecary** (`!`) for starter Health Potions + the *Apothecary's Remedy* herb quest. Rest & autosave at the **Village Waystone** (left), open the **Village Supply Chest** (right).
-- **Whispering Woods (north road):** Fight 3 Corrupted Beasts (they drop **Corrupted Fangs**), gather 2 glowing **Moonleaf Herbs**, and burn the wooden barricade at the eastern trail with Flame Burst (`R`) to reach a hidden chest.
-- **Sunken Vault (mini-dungeon, far north):** Clear the Guardian Hall beasts & chest, burn the Sealed Passage barricade (`R`), rest/autosave at the **Sanctum Waystone**, then battle **The Fractured Warden** (3-phase boss — shatter its golden Phase 2 **Crystal Barrier** with Frost Bolt `Q` or Flame Burst `R`!). Claim the **Eldoria Origin Shard**, take the unsealed Return Portal back to Eldoria Village, and turn in the quest to earn **Warden's Blade** (+8 melee damage, equip in `Tab` Inventory).
-- **Save & Load:** Press `Esc` for the Pause Menu (**Resume / Save Game / Load Game / Quit**). Waystones, chests, quests, zone transitions, and boss defeats also autosave.
+- **Eldoria Village (safe hub):** Talk to **Elder Rowan** (`!`) for the main quest (*The Fractured Vault*) and **Kael the Apothecary** (`!`) for starter Health Potions + the *Apothecary's Remedy* herb quest. Craft potions and gear (Weapon, Armor, Accessory, Catalyst) at the glowing **Eldoria Forge**, rest & autosave at the **Village Waystone**, and open the **Village Supply Chest**.
+- **Whispering Woods (north road):** Fight 3 Corrupted Beasts (they grant XP and drop **Corrupted Fangs**), gather 2 glowing **Moonleaf Herbs**, and burn the wooden barricade at the eastern trail with Flame Burst (`R`) to reach a hidden chest.
+- **Sunken Vault (mini-dungeon, far north):** Clear the Guardian Hall beasts & chest, burn the Sealed Passage barricade (`R`), rest/autosave at the **Sanctum Waystone**, then battle **The Fractured Warden** (3-phase boss — shatter its golden Phase 2 **Crystal Barrier** with Frost Bolt `Q` or Flame Burst `R`!). Claim the **Eldoria Origin Shard**, take the unsealed Return Portal back to Eldoria Village, and turn in the quest to earn **Warden's Blade** (+8 melee damage) and unlock the branching **Fate of the Shard** quest (choose **Elder Rowan / Restoration Order** for *Warden's Aegis* armor, or **Kael / Free Arcanists** for *Aether Catalyst*).
+- **RPG Progression (`K`):** Gain XP from enemies, chests, quests, and the boss to level up (+3 Attribute Points, +1 Skill Point per level). Spend points on Vitality, Intelligence, Agility, Strength and unlock skills across 4 branches (Magic Mastery, Combat Mastery, Exploration, Survival).
+- **Save & Load (Schema v2):** Press `Esc` for the Pause Menu (**Resume / Save Game / Load Game / Quit**). Waystones, chests, quests, zone transitions, and boss defeats also autosave, and Phase 4 (v1) saves automatically migrate to v2.
 - The original movement/combat/magic greybox test arena remains available at `scenes/world/test_arena.tscn`.
 
 ## Test
