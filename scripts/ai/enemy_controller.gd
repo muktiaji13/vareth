@@ -177,6 +177,7 @@ func reset_to_home() -> void:
 	seen_duration = 0.0
 	time_since_seen = INF
 	health.reset()
+	status.clear()
 	state_machine.transition_to(&"Idle")
 
 
@@ -293,6 +294,7 @@ func _on_hit_received(info: DamageInfo) -> void:
 
 func _on_died() -> void:
 	hitbox.deactivate()
+	status.clear()
 	state_machine.transition_to(&"Dead")
 	died.emit(self)
 
@@ -302,6 +304,8 @@ func _on_died() -> void:
 func _update_visuals(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	if not flash_enabled:
+		if not is_equal_approx(0.0, _body_material.emission_energy_multiplier):
+			_body_material.emission_energy_multiplier = 0.0
 		return
 	var energy := 0.0
 	var color := Color(1.0, 0.15, 0.1)

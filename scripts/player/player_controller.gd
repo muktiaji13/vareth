@@ -70,8 +70,11 @@ func _ready() -> void:
 	if magic == null:
 		push_warning("PlayerController: no PlayerMagicConfig assigned, using empty defaults")
 		magic = PlayerMagicConfig.new()
-	for problem in magic.validate():
-		push_error("PlayerMagicConfig: " + problem)
+	var magic_problems := magic.validate()
+	if not magic_problems.is_empty():
+		for problem in magic_problems:
+			push_error("PlayerMagicConfig: " + problem)
+		magic = PlayerMagicConfig.new()
 	mana.configure(magic)
 	spell_caster.setup(self, mana, magic)
 
@@ -215,8 +218,10 @@ func revive() -> void:
 	health.reset()
 	_hit_invulnerability_left = 0.0
 	dodge_cooldown_left = 0.0
+	mana.regen_enabled = true
 	mana.refill()
 	spell_caster.reset_cooldowns()
+	spell_caster.clear_active_projectiles()
 	camera_rig.trauma = 0.0
 	hitbox.deactivate()
 	teleport_to(spawn_transform)
@@ -244,6 +249,7 @@ func _on_hit_received(info: DamageInfo) -> void:
 
 
 func _on_died() -> void:
+	mana.regen_enabled = false
 	hitbox.deactivate()
 	state_machine.transition_to(&"Dead")
 	died.emit()

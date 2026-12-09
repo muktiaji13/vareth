@@ -12,4 +12,5 @@ func physics_update(delta: float) -> void:
 		return
 	if enemy.move_toward_point(enemy.home_position, enemy.get_move_speed(), delta, 0.6):
 		enemy.health.heal(enemy.health.max_health)
+		enemy.status.clear()
 		machine.transition_to(&"Idle")

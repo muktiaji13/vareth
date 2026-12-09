@@ -25,6 +25,9 @@
 [ext_resource type="Script" path="res://scripts/magic/mana.gd" id="23_mana"]
 [ext_resource type="Script" path="res://scripts/magic/spell_caster.gd" id="24_caster"]
 [ext_resource type="Script" path="res://scripts/player/states/cast_state.gd" id="25_cast"]
+[ext_resource type="PackedScene" path="res://scenes/magic/spell_projectile.tscn" id="26_proj"]
+[ext_resource type="PackedScene" path="res://scenes/magic/spell_impact_vfx.tscn" id="27_impact"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fizzle.wav" id="28_fizzle"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -119,6 +122,9 @@ script = ExtResource("23_mana")
 
 [node name="SpellCaster" type="Node" parent="."]
 script = ExtResource("24_caster")
+projectile_scene = ExtResource("26_proj")
+impact_scene = ExtResource("27_impact")
+fizzle_sound = ExtResource("28_fizzle")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("14_health")

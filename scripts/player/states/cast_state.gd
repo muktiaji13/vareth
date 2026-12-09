@@ -18,6 +18,8 @@ func enter(_previous: StringName, payload: Dictionary) -> void:
 
 func exit() -> void:
 	player.facing_locked = false
+	if not _released:
+		player.spell_caster.stop_cast_audio()
 
 
 func physics_update(delta: float) -> void:
@@ -27,6 +29,7 @@ func physics_update(delta: float) -> void:
 	_time += delta
 	if not _released and _time >= _spell.cast_time:
 		_released = true
+		player.snap_facing(player.camera_rig.get_forward_flat())
 		player.spell_caster.release(_spell)
 	if _released and player.try_dodge():
 		return

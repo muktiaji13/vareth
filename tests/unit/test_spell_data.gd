@@ -37,10 +37,11 @@ func test_mana_budget_allows_a_few_casts_but_not_unlimited() -> void:
 			"spamming the spell at its cooldown still drains mana faster than it regenerates")
 
 
-func test_projectile_cannot_tunnel_through_a_thin_wall() -> void:
+func test_projectile_step_is_reasonable_relative_to_radius() -> void:
 	var frost := (load(MAGIC_PATH) as PlayerMagicConfig).slots[0]
 	var step := frost.projectile_speed / 60.0
-	check(step < frost.projectile_radius * 2.0 + 0.5, "one tick of travel (%.2f m) is within the overlap window of a 0.5 m wall" % step)
+	check(step < frost.projectile_radius * 2.0 + 0.5,
+			"one tick of travel (%.2f m) stays visually readable alongside swept collision" % step)
 
 
 func test_attack_built_from_a_spell_uses_its_element_and_numbers() -> void:

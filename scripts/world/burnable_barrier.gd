@@ -51,4 +51,4 @@ func _physics_process(delta: float) -> void:
 
 
 func _mesh_height() -> float:
-	return (_mesh.mesh as BoxMesh).size.y
+	return _mesh.get_aabb().size.y

@@ -23,5 +23,8 @@ func play(color: Color, radius: float, sound: AudioStream) -> void:
 		_audio.stream = sound
 		_audio.pitch_scale = randf_range(0.95, 1.05)
 		_audio.play()
-		lifetime = maxf(lifetime, sound.get_length())
-	get_tree().create_timer(lifetime).timeout.connect(queue_free)
+		lifetime = maxf(lifetime, sound.get_length() / _audio.pitch_scale)
+	# Node-owned tween pauses with the tree and cleans up automatically if freed early.
+	var cleanup := create_tween()
+	cleanup.tween_interval(lifetime)
+	cleanup.tween_callback(queue_free)

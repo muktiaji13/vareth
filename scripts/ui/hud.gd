@@ -25,6 +25,7 @@ var _target_time_left := 0.0
 @onready var _mana_bar: ProgressBar = $ManaBar
 @onready var _mana_label: Label = $ManaBar/ManaLabel
 @onready var _spell_bar: HBoxContainer = $SpellBar
+@onready var _crosshair: Control = $Crosshair
 
 var _slot_widgets: Array[SpellSlotWidget] = []
 
@@ -36,21 +37,46 @@ func _ready() -> void:
 	_target_bar.visible = false
 	_death_label.visible = false
 	_pause_label.visible = false
+	_update_crosshair()
 
 
 func bind_player(player: PlayerController) -> void:
+	_unbind_player()
 	_player = player
 	player.health.changed.connect(_on_player_health_changed)
 	player.died.connect(_on_player_died)
-	player.revived.connect(func() -> void: _death_label.visible = false)
+	player.revived.connect(_on_player_revived)
 	player.hit_landed.connect(_on_player_hit_landed)
 	_on_player_health_changed(player.health.current, player.health.max_health)
 	player.mana.changed.connect(_on_player_mana_changed)
 	_on_player_mana_changed(player.mana.current, player.mana.max_mana)
 	player.spell_caster.cast_failed.connect(_on_cast_failed)
-	_build_spell_bar(player)
+	_build_spell_bar()
 	player.interaction_sensor.focus_changed.connect(_on_focus_changed)
 	player.interaction_sensor.interaction_performed.connect(_on_interaction_performed)
+
+
+func _unbind_player() -> void:
+	if _player == null or not is_instance_valid(_player):
+		_player = null
+		return
+	if _player.health.changed.is_connected(_on_player_health_changed):
+		_player.health.changed.disconnect(_on_player_health_changed)
+	if _player.died.is_connected(_on_player_died):
+		_player.died.disconnect(_on_player_died)
+	if _player.revived.is_connected(_on_player_revived):
+		_player.revived.disconnect(_on_player_revived)
+	if _player.hit_landed.is_connected(_on_player_hit_landed):
+		_player.hit_landed.disconnect(_on_player_hit_landed)
+	if _player.mana.changed.is_connected(_on_player_mana_changed):
+		_player.mana.changed.disconnect(_on_player_mana_changed)
+	if _player.spell_caster.cast_failed.is_connected(_on_cast_failed):
+		_player.spell_caster.cast_failed.disconnect(_on_cast_failed)
+	if _player.interaction_sensor.focus_changed.is_connected(_on_focus_changed):
+		_player.interaction_sensor.focus_changed.disconnect(_on_focus_changed)
+	if _player.interaction_sensor.interaction_performed.is_connected(_on_interaction_performed):
+		_player.interaction_sensor.interaction_performed.disconnect(_on_interaction_performed)
+	_player = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,7 +95,7 @@ func _process(delta: float) -> void:
 		_message_time_left -= delta
 		if _message_time_left <= 0.0:
 			_message_label.visible = false
-	if _debug_label.visible and _player != null:
+	if _debug_label.visible and is_instance_valid(_player):
 		_debug_accumulator += delta
 		if _debug_accumulator >= DEBUG_REFRESH_SECONDS:
 			_debug_accumulator = 0.0
@@ -79,6 +105,12 @@ func _process(delta: float) -> void:
 func show_pause(paused: bool) -> void:
 	_pause_label.text = "PAUSED\nPress %s to resume" % get_action_label(&"pause")
 	_pause_label.visible = paused
+	_update_crosshair()
+
+
+func refresh_key_labels() -> void:
+	for slot in mini(_slot_widgets.size(), PlayerInput.SPELL_ACTIONS.size()):
+		_slot_widgets[slot].set_key_text(get_action_label(PlayerInput.SPELL_ACTIONS[slot]))
 
 
 func show_message(text: String) -> void:
@@ -101,7 +133,7 @@ func _on_player_mana_changed(current: float, maximum: float) -> void:
 	_mana_label.text = "%d / %d" % [floori(current), int(maximum)]
 
 
-func _build_spell_bar(player: PlayerController) -> void:
+func _build_spell_bar() -> void:
 	for widget in _slot_widgets:
 		widget.queue_free()
 	_slot_widgets.clear()
@@ -114,7 +146,7 @@ func _build_spell_bar(player: PlayerController) -> void:
 
 
 func _refresh_spell_bar() -> void:
-	if _player == null:
+	if not is_instance_valid(_player):
 		return
 	for slot in _slot_widgets.size():
 		var spell := _player.spell_caster.get_spell(slot)
@@ -133,6 +165,16 @@ func _on_cast_failed(_slot: int, reason: StringName) -> void:
 func _on_player_died() -> void:
 	_death_label.text = "YOU DIED\nPress %s to retry" % get_action_label(&"retry")
 	_death_label.visible = true
+	_update_crosshair()
+
+
+func _on_player_revived() -> void:
+	_death_label.visible = false
+	_update_crosshair()
+
+
+func _update_crosshair() -> void:
+	_crosshair.visible = not _death_label.visible and not _pause_label.visible
 
 
 func _on_player_hit_landed(hurtbox: Hurtbox, _info: DamageInfo) -> void:

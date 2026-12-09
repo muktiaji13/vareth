@@ -119,13 +119,16 @@ func test_casting_slows_movement_but_does_not_root_the_player() -> void:
 func test_cast_is_interrupted_by_a_hit_but_the_mana_is_gone() -> void:
 	var player := await _ready_player()
 	var attacker := spawn_dummy(Vector3(0, 0, -3))
+	var released := count_signal(player.spell_caster.spell_released)
 	_cast(player, FROST)
 	await ticks(3)
 	player.hurtbox.receive_hit(make_attack(5.0, 2.0, 0.3), attacker, Vector3.BACK)
-	await ticks(40)
-	check_eq(_count(SpellProjectile), 0, "the interrupted bolt never fired")
+	await ticks(20)
+	check_eq(released[0], 0, "the interrupted cast never released")
+	check_eq(_count(SpellProjectile), 0, "no projectile spawned")
+	check_near(dummy_health(attacker).current, 100.0, 0.001, "attacker was never hit by an interrupted bolt")
 	check_near(player.mana.current, 88.0, 0.001, "mana was spent")
-	check(player.spell_caster.get_cooldown_fraction(FROST) > 0.0 or player.spell_caster.is_ready(FROST), "cooldown handled")
+	check(player.spell_caster.get_cooldown_fraction(FROST) > 0.0, "cooldown still runs after interruption")
 
 
 func test_dead_players_cannot_cast() -> void:
@@ -320,10 +323,14 @@ func test_two_barricades_burn_independently() -> void:
 	var near_barrier := _spawn_barrier(Vector3(0, 0, -5))
 	var far_barrier := _spawn_barrier(Vector3(12, 0, -5))
 	await ticks(3)
+	var near_mat := near_barrier.get_node("Body/Mesh").material_override as StandardMaterial3D
+	var far_mat := far_barrier.get_node("Body/Mesh").material_override as StandardMaterial3D
 	_cast(player, FLAME)
-	await ticks(24)
+	await ticks(45)
 	check(near_barrier.is_burning, "the barricade in range burns")
 	check(not far_barrier.is_burning, "the one out of range does not")
+	check(near_mat.emission_energy_multiplier > 0.5, "burning barricade glows")
+	check_near(far_mat.emission_energy_multiplier, 0.0, 0.001, "other barricade material stays unlit")
 
 
 # --- Aim ----------------------------------------------------------------------------------------
@@ -346,11 +353,13 @@ func test_aim_assist_targets_an_enemy_near_the_camera_direction() -> void:
 func test_aim_assist_does_not_target_through_walls() -> void:
 	var player := await _ready_player(Vector3(0, 0.05, -5))
 	player.spell_caster.aim_override = Vector3.ZERO
-	var behind_wall := spawn_dummy(Vector3(0, 0, -20))
+	var behind_wall := spawn_dummy(Vector3(0, 0, -20)) # straight ahead, behind wall at z = -15
+	var in_front_off_axis := spawn_dummy(Vector3(1.2, 0, -11)) # visible, ~11 degrees off axis
 	await ticks(10)
 	_cast(player, FROST)
-	await ticks(120)
-	check_near(dummy_health(behind_wall).current, 100.0, 0.001, "the wall still blocks the shot")
+	await ticks(60)
+	check_near(dummy_health(behind_wall).current, 100.0, 0.001, "target behind wall untouched")
+	check_near(dummy_health(in_front_off_axis).current, 86.0, 0.001, "assist skipped the walled target and hit the visible one")
 
 
 func test_aim_assist_can_be_turned_off() -> void:
@@ -399,9 +408,126 @@ func test_spell_hits_drive_the_hud_target_bar_and_mana_widgets() -> void:
 	check(target_bar.visible, "a spell hit shows the target bar")
 	check_near(target_bar.value, 86.0, 0.001, "target health shown")
 	var frost_slot := spell_bar.get_child(FROST) as SpellSlotWidget
-	check(frost_slot.modulate.a > 0.9, "frost slot shown as available")
+	check_eq(frost_slot.modulate, SpellSlotWidget.READY_TINT, "frost slot shown as affordable")
 	check_near(dummy_health(dummy).current, 86.0, 0.001, "damage applied")
-	player.mana.current = 1.0
+	player.mana.spend(player.mana.current - 1.0)
+	await ticks(2)
+	check_eq(frost_slot.modulate, SpellSlotWidget.NO_MANA_TINT, "frost slot dims when unaffordable")
 	_cast(player, FLAME)
 	await ticks(3)
 	check((hud.get_node("MessageLabel") as Label).text == "Not enough mana", "the player is told why the cast failed")
+
+
+# --- Review regression tests ----------------------------------------------------------------------
+
+func test_flame_burst_cannot_hit_enemies_or_barricades_through_a_wall() -> void:
+	# Wall in PlayerTestCase spans z = -15.5..-14.5.
+	var player := await _ready_player(Vector3(0, 0.05, -13.6))
+	var behind_wall := spawn_dummy(Vector3(0, 0, -16.5))
+	var barrier_behind := _spawn_barrier(Vector3(1.5, 0, -16.5))
+	await ticks(3)
+	_cast(player, FLAME)
+	await ticks(40)
+	check_near(dummy_health(behind_wall).current, 100.0, 0.001, "wall blocks Flame Burst damage to enemy")
+	check(not barrier_behind.is_burning and not barrier_behind.is_burned, "wall blocks Flame Burst from igniting barricade")
+
+
+func test_frost_bolt_passes_through_dead_hurtbox_to_hit_live_target_behind() -> void:
+	var player := await _ready_player()
+	var dead_dummy := spawn_dummy(Vector3(0, 0, -5))
+	dummy_hurtbox(dead_dummy).receive_hit(make_attack(999.0), player, Vector3.FORWARD)
+	var live_dummy := spawn_dummy(Vector3(0, 0, -10))
+	await ticks(2)
+	_cast(player, FROST)
+	await ticks(60)
+	check_near(dummy_health(live_dummy).current, 86.0, 0.001, "bolt passed through dead hurtbox and hit the live target")
+
+
+func test_revive_clears_in_flight_projectiles() -> void:
+	var player := await _ready_player()
+	var distant := spawn_dummy(Vector3(0, 0, -12)) # in front of the z = -15 wall
+	_cast(player, FROST)
+	await ticks(14) # bolt in flight
+	check_eq(_count(SpellProjectile), 1, "bolt is in flight before revive")
+	player.revive()
+	await ticks(60)
+	check_eq(_count(SpellProjectile), 0, "revive removed the old in-flight bolt")
+	check_near(dummy_health(distant).current, 100.0, 0.001, "cleared bolt never hit after retry")
+
+
+func test_enemy_chill_clears_on_death_and_reset_to_home() -> void:
+	var player := await _ready_player()
+	var enemy := spawn_enemy(Vector3(0, 0.05, -6), PI, false)
+	await ticks(3)
+	enemy.status.apply(StatusEffects.CHILL, 10.0, 0.4)
+	enemy.reset_to_home()
+	check(not enemy.status.has(StatusEffects.CHILL), "reset_to_home clears chill")
+	# Now kill the enemy with Frost Bolt: a killing bolt must not leave a chilled corpse.
+	enemy.health.current = 10.0
+	_cast(player, FROST)
+	await ticks(45)
+	check(enemy.health.is_dead(), "enemy killed by Frost Bolt")
+	check(not enemy.status.has(StatusEffects.CHILL), "killing Frost Bolt leaves no chill on the corpse")
+
+
+func test_two_projectiles_with_different_radii_do_not_overwrite_each_other() -> void:
+	var player := await _ready_player()
+	var big := player.spell_caster.get_spell(FROST).duplicate() as SpellDefinition
+	big.projectile_radius = 0.6
+	big.cooldown = 0.0
+	big.cast_time = 0.02
+	big.recovery = 0.02
+	var small := big.duplicate() as SpellDefinition
+	small.projectile_radius = 0.15
+	player.spell_caster.config = player.spell_caster.config.duplicate()
+	player.spell_caster.config.slots = [big, small, null, null]
+	_cast(player, 0)
+	await ticks(5)
+	_cast(player, 1)
+	await ticks(5)
+	var radii: Array[float] = []
+	for child in world.get_children():
+		if child is SpellProjectile:
+			var shape := (child.get_node("CollisionShape3D") as CollisionShape3D).shape as SphereShape3D
+			radii.append(shape.radius)
+	radii.sort()
+	check_eq(radii.size(), 2, "both projectiles in flight")
+	if radii.size() == 2:
+		check_near(radii[0], 0.15, 0.001, "small projectile kept its radius")
+		check_near(radii[1], 0.6, 0.001, "big projectile kept its radius")
+
+
+func test_impact_vfx_does_not_expire_while_paused() -> void:
+	var player := await _ready_player()
+	spawn_dummy(Vector3(0, 0, -4))
+	_cast(player, FROST)
+	await ticks(25)
+	check(_count(SpellImpactVfx) > 0, "impact VFX spawned")
+	tree.paused = true
+	await tree.create_timer(0.85, true).timeout # > 0.7 s MIN_LIFETIME while paused
+	var still_there := _count(SpellImpactVfx) > 0
+	tree.paused = false
+	check(still_there, "impact VFX did not expire while the game was paused")
+
+
+func test_point_blank_frost_bolt_into_wall_does_not_hit_behind() -> void:
+	var player := await _ready_player(Vector3(0, 0.05, -14.1)) # right in front of wall at z = -14.5
+	var behind := spawn_dummy(Vector3(0, 0, -16.5))
+	_cast(player, FROST)
+	await ticks(30)
+	check_near(dummy_health(behind).current, 100.0, 0.001, "point-blank wall cast never clips through")
+	check_eq(_count(SpellProjectile), 0, "fizzled at the wall without spawning a stray bolt")
+
+
+func test_aim_ignores_enemy_behind_player_between_camera_and_player() -> void:
+	var player := await _ready_player()
+	player.spell_caster.aim_override = Vector3.ZERO
+	player.camera_rig.yaw = 0.0 # looking toward -Z; camera sits at +Z ~4.5 m
+	player.camera_rig.pitch = 0.0 # level ray directly through z = +2 toward player
+	var behind_player := spawn_dummy(Vector3(0, 0.6, 2.0)) # directly on camera ray behind player
+	var ahead_off_axis := spawn_dummy(Vector3(1.0, 0, -9.0)) # visible ahead inside assist cone
+	await ticks(10)
+	_cast(player, FROST)
+	await ticks(60)
+	check_near(dummy_health(behind_player).current, 100.0, 0.001, "enemy behind player not hit")
+	check_near(dummy_health(ahead_off_axis).current, 86.0, 0.001, "assist still locked onto the enemy ahead")

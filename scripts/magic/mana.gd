@@ -10,6 +10,7 @@ signal changed(current: float, maximum: float)
 @export_range(0.0, 10.0, 0.1) var regen_delay := 1.5
 
 var current := 100.0
+var regen_enabled := true
 var _since_spent := 999.0
 
 
@@ -50,7 +51,7 @@ func get_fraction() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	if current >= max_mana:
+	if not regen_enabled or current >= max_mana:
 		return
 	_since_spent += delta
 	if _since_spent < regen_delay:

@@ -45,3 +45,14 @@ func test_changed_signal_and_clear() -> void:
 	status.clear()
 	check(not status.has(StatusEffects.CHILL), "clear removes effects")
 	status.free()
+
+
+func test_invalid_duration_ignored_and_speed_multiplier_clamped() -> void:
+	var status := StatusEffects.new()
+	status.apply(StatusEffects.CHILL, 0.0, 0.5)
+	status.apply(StatusEffects.CHILL, -1.0, 0.5)
+	check(not status.has(StatusEffects.CHILL), "non-positive duration is ignored")
+	status.apply(StatusEffects.CHILL, 2.0, 2.5)
+	check(status.get_speed_multiplier() >= 0.0 and status.get_speed_multiplier() <= 1.0,
+			"speed multiplier stays within [0, 1] (%.2f)" % status.get_speed_multiplier())
+	status.free()

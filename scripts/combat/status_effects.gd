@@ -11,10 +11,13 @@ var _effects: Dictionary = {} # name -> {"time": float, "magnitude": float}
 
 
 func apply(effect: StringName, duration: float, magnitude: float) -> void:
+	if duration <= 0.0:
+		return
+	var clamped_magnitude := clampf(magnitude, 0.0, 1.0)
 	var current: Dictionary = _effects.get(effect, {})
 	_effects[effect] = {
 		"time": maxf(duration, current.get("time", 0.0)),
-		"magnitude": maxf(magnitude, current.get("magnitude", 0.0)),
+		"magnitude": maxf(clamped_magnitude, current.get("magnitude", 0.0)),
 	}
 	changed.emit()
 
@@ -35,7 +38,7 @@ func clear() -> void:
 
 ## Multiplier for movement speed: 1 = normal, 0.6 = 40 % slow.
 func get_speed_multiplier() -> float:
-	return 1.0 - _effects.get(CHILL, {}).get("magnitude", 0.0)
+	return clampf(1.0 - _effects.get(CHILL, {}).get("magnitude", 0.0), 0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:
