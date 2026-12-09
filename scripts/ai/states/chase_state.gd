@@ -8,7 +8,7 @@ const FACING_TO_ATTACK := 0.85 # cos(~32 degrees)
 func physics_update(delta: float) -> void:
 	var def := enemy.definition
 	enemy.apply_gravity(delta)
-	if enemy.target == null or enemy.target.is_dead():
+	if not is_instance_valid(enemy.target) or enemy.target.is_dead():
 		machine.transition_to(&"Return")
 		return
 	if enemy.distance_to_flat(enemy.home_position) > def.leash_range \

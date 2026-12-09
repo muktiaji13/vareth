@@ -33,7 +33,7 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 | Take damage | enemy chase/telegraph/hit test, hit-reaction test, damage matches data |
 | Defeat it | death test (Dead state, no collision, removed after corpse time) |
 | Repeat the encounter | `test_retry_*` (player and enemies reset, no leftovers) |
-| Dodge i-frames configurable and tested | `test_dodge_*`, `test_hit_*_i_frame*`, config validation |
+| Dodge i-frames configurable and tested | `test_i_frames_are_what_protects_a_dodging_player` (with a negative control: same hit lands when i-frames are moved), `test_dodge_*`, `test_hit_*`, config validation |
 | Combat *feel* (timing, hit-stop strength, enemy difficulty) | **Not verifiable headless.** Needs a play session. |
 
 ## Next: Phase 3 plan (not started)
@@ -48,3 +48,7 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 Fixed after the independent review: vacuous test passes on runtime errors; stale grounded/coyote state after teleport/respawn (`PlayerController.is_grounded()`); shared camera config mutation.
 
 Deferred minors: `respawn_height` still lives on the controller, not the config; camera yaw is not realigned to the spawn marker; mouse recapture needs a mouse click until the pause menu exists; quick-tap jumps give a ~0.34 m hop (no minimum hold); camera behaviour with render rate above physics rate is unverified (manual check at 144 FPS near walls).
+
+Phase 2 independent review: no Critical findings. Fixed: mouse recapture click also swinging (now a real pause), dead player un-killed by the world-fall respawn, active windows under 3 ticks never hitting (now rejected), the dodge/enemy test not actually proving i-frames (negative control added), hard-coded feedback values (now from `AttackDefinition`), HUD linger timer and null guards, dead-enemy visuals, encounter spawn transform and double start, leash hysteresis, navmesh availability check cost, harness gaps (engine errors, shared log, stale time scale).
+
+Deferred (known): magic numbers still in code for visual placeholders and AI internals (dodge squash 0.65, dead tilt -80 degrees, chest/head ray heights, perception sleep 1 s, stuck guard timings, hit-flash values, corpse shrink timing); `respawn_height` not in a config; `EnemyController` is large and could split perception/navigation into components when a second enemy type arrives; `StateMachine` transitions inside `enter()`/`exit()` are not guarded (nothing does this today) and a same-state chain (Attack to Attack) starts its first update next tick; dormant enemies still run their state machine each tick (only perception is throttled); a `0`-damage attack is impossible because of the 1-damage floor.

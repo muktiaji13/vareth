@@ -23,6 +23,9 @@ func start() -> void:
 	if enemy_scene == null:
 		push_error("Encounter: enemy_scene is not set")
 		return
+	if not _enemies.is_empty():
+		push_warning("Encounter.start() called while enemies exist; use reset() to restart")
+		return
 	for marker in get_tree().get_nodes_in_group(spawn_group):
 		_spawn_at(marker as Node3D)
 	started.emit()
@@ -60,9 +63,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _spawn_at(marker: Node3D) -> void:
 	var enemy := enemy_scene.instantiate() as EnemyController
-	enemy.position = marker.global_position
-	enemy.rotation.y = marker.global_rotation.y
-	get_parent().add_child(enemy)
+	if enemy == null:
+		push_error("Encounter: enemy_scene root is not an EnemyController")
+		return
+	# Set the transform before entering the tree (no frame overlapping something at the origin),
+	# converted through the parent so it is right under any parent transform.
+	var level := get_parent() as Node3D
+	enemy.position = level.to_local(marker.global_position)
+	enemy.rotation.y = marker.global_rotation.y - level.global_rotation.y
+	level.add_child(enemy)
 	enemy.died.connect(_on_enemy_died)
 	_enemies.append(enemy)
 	_alive += 1

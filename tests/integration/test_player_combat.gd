@@ -155,7 +155,7 @@ func test_hit_before_the_i_frames_start_lands_and_interrupts_the_dodge() -> void
 	check(player.hurtbox.receive_hit(make_attack(10.0), attacker, Vector3.BACK) != null, "hit lands")
 	await ticks(2)
 	check_eq(player.state_machine.current_name, &"Hit", "dodge interrupted by the hit")
-	check(not player.health.is_invulnerable() or player.health.current < 100.0, "damage was taken")
+	check_near(player.health.current, 90.0, 0.001, "the 10 damage was taken")
 
 
 func test_hit_after_the_dodge_ends_lands() -> void:
@@ -267,3 +267,80 @@ func test_dying_disables_control_and_revive_restores_it() -> void:
 	check_near(player.health.current, 100.0, 0.001, "full health")
 	check_eq(player.state_machine.current_name, &"Idle", "idle after revive")
 	check_near(player.model.rotation_degrees.x, 0.0, 0.001, "model upright again")
+
+
+# --- Review follow-ups ----------------------------------------------------------
+
+## Rolls INTO a stationary enemy (its body blocks the roll, so the player cannot escape the
+## hit by distance) and has the enemy's hitbox go live at a chosen moment of the roll.
+func _damage_taken_by_dodging_into_a_live_hitbox(iframe_start: float, iframe_end: float) -> float:
+	var player := await _ready_player()
+	player.combat = player.combat.duplicate()
+	player.combat.dodge_iframe_start = iframe_start
+	player.combat.dodge_iframe_end = iframe_end
+	var enemy := preload("res://scenes/enemies/corrupted_beast.tscn").instantiate() as EnemyController
+	enemy.ai_enabled = false
+	enemy.position = Vector3(0, 0.05, -1.2)
+	enemy.rotation.y = PI # facing the player
+	world.add_child(enemy)
+	await ticks(3)
+	player.input.move_vector = Vector2(0, -1)
+	player.input.press_combat(&"dodge")
+	await ticks(8) # ~0.13 s into the roll: inside the default 0.04-0.30 s window
+	enemy.hitbox.activate(make_attack(10.0), enemy)
+	await ticks(6)
+	enemy.hitbox.deactivate()
+	await ticks(30)
+	return 100.0 - player.health.current
+
+
+func test_i_frames_are_what_protects_a_dodging_player() -> void:
+	var protected_damage: float = await _damage_taken_by_dodging_into_a_live_hitbox(0.04, 0.30)
+	check_near(protected_damage, 0.0, 0.001, "default i-frames absorb the hit")
+	await after_each()
+	before_each()
+	var exposed_damage: float = await _damage_taken_by_dodging_into_a_live_hitbox(0.40, 0.44)
+	check_near(exposed_damage, 10.0, 0.001, "negative control: with the i-frames moved away the same hit lands")
+
+
+func test_a_dead_player_who_falls_out_of_the_world_stays_dead() -> void:
+	var player := await _ready_player()
+	player.set_spawn(Transform3D(Basis.IDENTITY, Vector3(5, 0.05, 5)))
+	player.hurtbox.receive_hit(make_attack(500.0), spawn_dummy(Vector3(0, 0, -3)), Vector3.BACK)
+	await ticks(3)
+	check_eq(player.state_machine.current_name, &"Dead", "dead")
+	player.global_position = Vector3(0, -40.0, 0) # the corpse fell off the world
+	await ticks(10)
+	check(player.global_position.y > -1.0, "respawn plane returned the corpse to the spawn point")
+	check(player.is_dead(), "still dead")
+	check_eq(player.state_machine.current_name, &"Dead", "still in the Dead state: no controls")
+	player.input.move_vector = Vector2(0, -1)
+	await ticks(20)
+	check(horizontal_speed(player) < 0.05, "cannot walk around as a corpse")
+
+
+func test_revive_clears_stale_combat_state() -> void:
+	var player := await _ready_player()
+	player.dodge_cooldown_left = 0.3
+	player.camera_rig.add_trauma(0.8)
+	player.revive()
+	check_near(player.dodge_cooldown_left, 0.0, 0.0001, "no leftover dodge cooldown")
+	check_near(player.camera_rig.trauma, 0.0, 0.0001, "no leftover camera shake")
+
+
+func test_attack_active_windows_too_short_to_register_are_rejected() -> void:
+	var attack := AttackDefinition.new()
+	attack.active = 0.03 # < 3 physics ticks at 60 Hz: the hitbox could never see an overlap
+	check(attack.validate().size() > 0, "validation rejects an unreliably short active window")
+	attack.active = AttackDefinition.MIN_ACTIVE
+	check_eq(attack.validate().size(), 0, "the minimum is accepted")
+	# And at the minimum a swing really does connect.
+	var player := await _ready_player()
+	var dummy := spawn_dummy(Vector3(0, 0, -1.3))
+	player.combat = player.combat.duplicate()
+	player.combat.light_combo = [attack.duplicate()]
+	(player.combat.light_combo[0] as AttackDefinition).base_damage = 10.0
+	(player.combat.light_combo[0] as AttackDefinition).windup = 0.05
+	player.input.press_combat(&"attack_light")
+	await ticks(30)
+	check_near(dummy_health(dummy).current, 90.0, 0.001, "a minimum-length active window still hits")

@@ -26,6 +26,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Engine.time_scale = 1.0
+	tree.paused = false
 	for action in InputMap.get_actions():
 		Input.action_release(action)
 	world.queue_free()

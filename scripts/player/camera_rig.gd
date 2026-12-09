@@ -52,12 +52,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		# screen_relative is unscaled by stretch settings, so sensitivity is window-independent.
 		var motion := (event as InputEventMouseMotion).screen_relative
 		add_look_input(motion * config.mouse_sensitivity)
-	elif event.is_action_pressed(&"pause"):
-		# Temporary until the pause menu exists: Esc releases the mouse.
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed \
-			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _process(delta: float) -> void:

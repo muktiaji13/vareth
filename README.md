@@ -27,7 +27,7 @@ godot --headless --path . --import   # first time on a fresh checkout: builds .g
 | Retry after dying | Enter | Back / Select |
 | Toggle walk | X | (tilt the stick lightly) |
 | Interact | E | Y / Triangle |
-| Release mouse | Esc (click to recapture) | Start |
+| Pause / resume (frees and recaptures the mouse) | Esc | Start |
 | Debug overlay (FPS, state, speed, nodes, draw calls) | F3 | - |
 
 Bindings live in the Input Map. `tools/generate_input_map.gd` is the single source of truth for the defaults; a rebinding UI is planned (Settings, later phase).

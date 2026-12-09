@@ -11,7 +11,7 @@ python3 <godot-nodes-scenes skill>/scripts/check_godot_project.py .  # static re
 
 `--fixed-fps 60` makes each frame exactly one physics tick so tests run fast and deterministically. Filter: `-- jump` runs only files/tests whose name contains `jump`.
 
-Godot exits 0 after script errors, and a runtime error aborts a test function silently. The runner therefore fails any test that records zero checks, and `tools/run_tests.sh` also fails on `SCRIPT ERROR`.
+Engine shutdown diagnostics about resources still in use at exit are filtered out (the runner keeps a static navmesh alive); every other `ERROR` fails the run. Godot exits 0 after script errors, and a runtime error aborts a test function silently. The runner therefore fails any test that records zero checks, and `tools/run_tests.sh` also fails on `SCRIPT ERROR`.
 
 ## Suites
 
@@ -26,8 +26,9 @@ Godot exits 0 after script errors, and a runtime error aborts a test function si
 | `integration/test_player_world.gd` | Wall blocks sprint, 25° ramp climb and follow, downhill stays grounded, 55° blocked, 0.1 m steps, respawn. |
 | `integration/test_player_teleport.gd` | `teleport_to`/`respawn`: airborne teleport enters Fall at once, no free mid-air coyote jump, coyote and buffers cleared, camera snaps, settles to Idle. |
 | `unit/test_damage_system.gd`, `unit/test_health.gd`, `unit/test_combat_data.gd` | Damage formula (floor, resistance cap, armor), Health (death once, invulnerability sources, heal/reset), shipped combat data valid and fairly tuned (heavy vs light, telegraph vs i-frames). |
-| `integration/test_player_combat.gd` | Attacks hit once per swing, windup, reach and facing, 3-hit combo, buffering, heavy, facing lock, no air attacks, swing visual; dodge i-frame window/cooldown/distance/cancel; flinch, grace, interruption, death and revive. |
+| `integration/test_player_combat.gd` | **Negative-controlled i-frame test** (rolling into a live hitbox is absorbed by the i-frames and lands once they are moved away), dead players stay dead after falling out of the world, revive cleanup, minimum active window. Attacks hit once per swing, windup, reach and facing, 3-hit combo, buffering, heavy, facing lock, no air attacks, swing visual; dodge i-frame window/cooldown/distance/cancel; flinch, grace, interruption, death and revive. |
 | `integration/test_enemy_ai.gd` | Sight range, reaction delay, no seeing through walls, rear awareness, chase -> telegraph -> hit, dodge avoids the attack, stagger and immunity, death and cleanup, give-up and return home, dormancy (no raycasts), pathing around a wall via the navmesh (mutation-checked: fails without navigation). |
+| `integration/test_pause.gd` | Esc pauses everything (player frozen, label shown) and resumes. Mouse release/recapture is **not** checked (headless ignores mouse mode). |
 | `integration/test_encounter_hud_feel.gd` | Encounter spawn/clear/retry (no leftovers), retry key only while dead, arena spawns 3 enemies and has navigation, HUD health/target/death, hit feedback (trauma, hit-stop, restore, no damage change), overlapping hit-stops, shake off. |
 | `integration/test_camera.gd` | Full distance in the open, push-in against a wall with margin, recovery, faces the player, look directions and pitch limits, follow lag, independence from body rotation. |
 | `integration/test_interaction_and_boot.gd` | Focus/perform/release, nearest wins, no shared pedestal state, the real boot scene settles at the spawn. |
@@ -54,7 +55,8 @@ Feel and visuals need a person at the keyboard. Checklist for each milestone:
 5. F3 overlay readable; interaction prompt appears near the pedestal and sign and shows the right key.
 6. Gamepad: plug in a pad, check move/look/jump/sprint/interact/attacks/dodge (right trigger = heavy).
 7. Combat feel: does the 3-hit combo flow, is the hit-stop/shake punchy but not nauseating, is the dodge window forgiving, is the beast's windup readable, is the fight too easy or too hard? Does anything feel unfair (hits through walls, stun-locks)?
-8. Try to break it: retry mid-fight, die during a dodge, fight two beasts at once, kite a beast across the arena.
+8. Pause (Esc / Start): the mouse appears and the game freezes; Esc again recaptures it and resumes. (Mouse mode cannot be verified headless.)
+9. Try to break it: retry mid-fight, die during a dodge, fight two beasts at once, kite a beast across the arena.
 
 ## Performance measurements
 

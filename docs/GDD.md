@@ -12,7 +12,7 @@ Meaningful exploration, flexible magic (6 elements: Frost, Flame, Nature, Storm,
 Eldoria (start), Ashen Valley, Noctis Forest, Solhara, The Shattered Sky. Build incrementally; measure performance before scaling.
 
 ## Roadmap
-Phases 0-9 are tracked in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). Only Phases 0-1 are built.
+Phases 0-9 are tracked in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). Phases 0-2 are built (foundation, movement, combat prototype).
 
 ## Working rules (condensed from the GDD)
 1. One milestone at a time; playable first, polish later.
@@ -23,4 +23,4 @@ Phases 0-9 are tracked in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). Only
 6. Definition of done: implemented, no syntax or resource errors, reachable in gameplay/UI, normal and failure paths tested, persistence if needed, nothing broken, docs updated, honest results.
 
 ## Control scheme target
-WASD, mouse, Shift sprint, Space jump, Ctrl dodge, LMB light attack, RMB heavy/aim, spell slots, Tab inventory, M map, J journal, E interact, Esc pause. Rebindable. (Phase 1 implements movement, sprint, jump, interact, pause-as-mouse-release.)
+WASD, mouse, Shift sprint, Space jump, Ctrl dodge, LMB light attack, RMB heavy/aim, spell slots, Tab inventory, M map, J journal, E interact, Esc pause. Rebindable. (Implemented so far: movement, sprint, jump, interact, light/heavy attack, dodge, pause. Not yet: spells, inventory, map, journal.)

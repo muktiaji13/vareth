@@ -6,7 +6,8 @@ extends EnemyState
 func physics_update(delta: float) -> void:
 	enemy.apply_gravity(delta)
 	if enemy.can_see_target and enemy.seen_duration >= enemy.definition.reaction_time \
-			and enemy.distance_to_flat(enemy.home_position) <= enemy.definition.leash_range:
+			and enemy.distance_to_flat(enemy.home_position) \
+			<= enemy.definition.leash_range * enemy.definition.rechase_leash_fraction:
 		machine.transition_to(&"Chase")
 		return
 	if enemy.move_toward_point(enemy.home_position, enemy.definition.move_speed, delta, 0.6):

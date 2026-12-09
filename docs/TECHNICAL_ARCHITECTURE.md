@@ -55,7 +55,7 @@ Main (scripts/core/main.gd)             scenes/boot/main.tscn
 | Slopes | walkable up to 46°, floor snap 0.35 m |
 | Respawn | below y = -30 teleports back to the spawn point |
 
-Not implemented here (by design): step-up for ledges above ~0.12 m (capsule rounding climbs 0.1 m steps; taller steps need a jump), climbing, swimming, dodge.
+Not implemented here (by design): step-up for ledges above ~0.12 m (capsule rounding climbs 0.1 m steps; taller steps need a jump), climbing, swimming.
 
 ## Camera
 
@@ -67,8 +67,12 @@ Not implemented here (by design): step-up for ledges above ~0.12 m (capsule roun
 |---|---|---|
 | 1 | world | static geometry; camera spring arm scans it |
 | 2 | player | player body |
-| 3 | enemy | reserved |
+| 3 | enemy | enemy bodies (player and enemies collide with them) |
 | 4 | interactable | `Interactable` areas; `InteractionSensor` scans it |
+| 5 | player_hitbox | player attack volumes (scan layer 8) |
+| 6 | enemy_hitbox | enemy attack volumes (scan layer 7) |
+| 7 | player_hurtbox | where the player can be hurt |
+| 8 | enemy_hurtbox | where enemies can be hurt |
 
 Constants live in `PhysicsLayers`; names mirror `[layer_names]` in `project.godot`.
 
@@ -100,10 +104,13 @@ AttackDefinition (data)                         DamageInfo -> Health.apply_damag
 - **`Health`**: named invulnerability sources (`dodge`, `hit`) so systems never clear each other's flag; `died` fires once.
 - **`Hitbox`**: inactive and not even processing until an attack activates it; hits each hurtbox at most once per activation. A swing that is blocked by i-frames does not get a second chance.
 - **Player states:** `Attack` (one state for every swing, driven by the AttackDefinition payload; recovery allows dodge cancel, combo chain, heavy), `Dodge` (roll with a configurable i-frame window and cooldown), `Hit` (knockback flinch, 0.5 s grace), `Dead` (until `revive()`). Presses are buffered for 0.2 s in `PlayerInput`.
-- **Enemy** (`EnemyController` + `EnemyDefinition`): layers *perceive* (every 0.2 s: distance -> view cone -> up to two rays; far-away enemies wake once per second) -> *decide* (states `Idle`, `Chase`, `Attack`, `Stagger`, `Return`, `Dead`) -> *path* (`NavigationAgent3D`, repathed every 0.35 s, stuck guard) -> *steer*. Fairness rules: reaction delay before the first chase, 0.55 s visible windup glow, stagger immunity after a flinch (no stun-lock), lose-target and leash hysteresis, return home and heal.
+- **Enemy** (`EnemyController` + `EnemyDefinition`): layers *perceive* (every 0.2 s: distance -> view cone -> up to two rays; far-away enemies wake once per second) -> *decide* (states `Idle`, `Chase`, `Attack`, `Stagger`, `Return`, `Dead`) -> *path* (`NavigationAgent3D`, repathed every 0.35 s, stuck guard) -> *steer*. Fairness rules: reaction delay before the first chase, 0.55 s visible windup glow, stagger immunity after a flinch (no stun-lock), lose-target hysteresis (4 s) and leash hysteresis (a returning enemy re-engages only inside 80 % of the leash), return home and heal. A swing that is blocked by i-frames or hit grace on first overlap does not get a second chance in the same activation (intended; one chance per swing).
 - **`Encounter`**: spawns an enemy at each `enemy_spawn` marker, counts survivors, emits `cleared`, and `retry()` revives the player and replaces every enemy.
-- **Game feel** (`CombatFeedback`, `CameraRig.add_trauma`): trauma^2 camera-offset shake and short `Engine.time_scale` hit-stop with a last-caller-wins restore. Visual only; never changes damage or positions. `CameraConfig.shake_strength = 0` disables the shake.
-- **Layers added:** 5 player_hitbox, 6 enemy_hitbox, 7 player_hurtbox, 8 enemy_hurtbox. The player body now also collides with `enemy` bodies; the camera still scans only `world`.
+- **Game feel** (`CombatFeedback`, `CameraRig.add_trauma`): trauma^2 camera-offset shake and short `Engine.time_scale` hit-stop with a last-caller-wins restore of the *previous* scale. Strength per hit comes from the `AttackDefinition` (`shake`, `hit_stop`). Visual only; never changes damage or positions. `CameraConfig.shake_strength = 0` disables the shake.
+- **Layers:** see the table above; the camera still scans only `world`.
+- **Active-window floor:** `AttackDefinition.MIN_ACTIVE` (0.05 s). A hitbox reads overlaps once per physics tick and sees them one tick late, so shorter windows can miss entirely; `validate()` rejects them.
+- **Pause:** `PauseController` (under Main, `process_mode = ALWAYS`) toggles `get_tree().paused`, shows the pause label and frees/recaptures the mouse. Combat input therefore cannot leak through while the mouse is free.
+- **Dead stays dead:** falling out of the world while dead returns the body to the spawn point (`teleport_to(..., restore_control = false)`) but keeps the Dead state until `revive()`.
 - **Navigation:** the arena builder bakes a `NavigationMesh` from every static mesh (agent radius 0.5, max slope 45 degrees, max climb 0.4). Enemies fall back to steering straight at the target (with a one-time warning) if no region exists.
 
 Not yet implemented in combat: lock-on, block/parry, status effects, critical hits, attribute scaling, air attacks, enemy ranged/caster types, multiple enemy archetypes, boss phases.

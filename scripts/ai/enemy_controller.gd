@@ -31,6 +31,7 @@ var _repath_timer := 0.0
 var _progress_timer := 0.0
 var _progress_anchor := Vector3.ZERO
 var _warned_no_navigation := false
+var _nav_available := false
 var _flash_left := 0.0
 var _telegraph := 0.0
 var _body_material: StandardMaterial3D
@@ -80,6 +81,7 @@ func _physics_process(delta: float) -> void:
 	if state_machine.current_name == &"Dead":
 		state_machine.physics_update(delta)
 		move_and_slide()
+		_update_visuals(delta) # lets the final hit flash play and clears any telegraph glow
 		return
 	attack_cooldown_left = maxf(attack_cooldown_left - delta, 0.0)
 	stagger_immunity_left = maxf(stagger_immunity_left - delta, 0.0)
@@ -226,10 +228,11 @@ func _check_sight() -> bool:
 func _next_path_direction(point: Vector3, delta: float) -> Vector3:
 	_repath_timer -= delta
 	if _repath_timer <= 0.0 or nav_agent.target_position.distance_to(point) > 1.0:
+		_nav_available = _check_navigation_available() # re-checked per repath, not per tick
 		nav_agent.target_position = point
 		_repath_timer = definition.repath_interval
 	var next := point
-	if _navigation_available():
+	if _nav_available:
 		next = nav_agent.get_next_path_position()
 		if nav_agent.is_navigation_finished() and distance_to_flat(point) > 1.0:
 			next = point # path ended short of the goal (e.g. goal off the mesh): steer straight
@@ -238,7 +241,7 @@ func _next_path_direction(point: Vector3, delta: float) -> Vector3:
 	return direction.normalized() if direction.length_squared() > 0.0001 else Vector3.ZERO
 
 
-func _navigation_available() -> bool:
+func _check_navigation_available() -> bool:
 	var map := nav_agent.get_navigation_map()
 	if NavigationServer3D.map_get_regions(map).is_empty():
 		if not _warned_no_navigation:

@@ -190,6 +190,8 @@ func try_dodge() -> bool:
 
 
 func start_light_attack(combo_index: int) -> void:
+	if combo_index >= combat.light_combo.size():
+		return
 	state_machine.transition_to(&"Attack", {"attack": combat.light_combo[combo_index],
 			"combo_index": combo_index, "kind": &"light"})
 
@@ -198,6 +200,8 @@ func start_light_attack(combo_index: int) -> void:
 func revive() -> void:
 	health.reset()
 	_hit_invulnerability_left = 0.0
+	dodge_cooldown_left = 0.0
+	camera_rig.trauma = 0.0
 	hitbox.deactivate()
 	teleport_to(spawn_transform)
 	revived.emit()
@@ -237,7 +241,9 @@ func set_spawn(spawn: Transform3D) -> void:
 	teleport_to(spawn)
 
 
-func teleport_to(destination: Transform3D) -> void:
+## `restore_control` = false moves the body but leaves the state machine alone (a corpse
+## returning from outside the world must stay dead).
+func teleport_to(destination: Transform3D, restore_control: bool = true) -> void:
 	global_transform = destination
 	velocity = Vector3.ZERO
 	last_vertical_speed = 0.0
@@ -247,11 +253,12 @@ func teleport_to(destination: Transform3D) -> void:
 	reset_physics_interpolation()
 	camera_rig.snap_to_target()
 	input.clear_buffers()
-	state_machine.transition_to(&"Fall")
+	if restore_control:
+		state_machine.transition_to(&"Fall")
 
 
 func respawn() -> void:
-	teleport_to(spawn_transform)
+	teleport_to(spawn_transform, not is_dead())
 	respawned.emit()
 
 

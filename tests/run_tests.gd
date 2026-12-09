@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	await process_frame # the tree must be running before tests add nodes to it
 	var filter := ""
 	var user_args := OS.get_cmdline_user_args()
 	if not user_args.is_empty():

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/combat/encounter.gd" id="5_enc"]
+[ext_resource type="Script" path="res://scripts/core/pause_controller.gd" id="7_pause"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/corrupted_beast.tscn" id="6_beast"]
 
 [node name="Main" type="Node3D"]
@@ -20,3 +21,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 [node name="Encounter" type="Node" parent="."]
 script = ExtResource("5_enc")
 enemy_scene = ExtResource("6_beast")
+
+[node name="PauseController" type="Node" parent="." node_paths=PackedStringArray("hud")]
+script = ExtResource("7_pause")
+hud = NodePath("../HUD")

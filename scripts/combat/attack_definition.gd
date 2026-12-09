@@ -3,6 +3,10 @@ extends Resource
 ## One attack's data: damage, timing, movement and impact feedback. Used by the player's
 ## combo and by enemies. Tunables live in .tres files, not in state scripts.
 
+## Shortest reliable active window: the hitbox reads overlaps once per physics tick and sees
+## them one tick late, so anything under ~3 ticks at 60 Hz can miss entirely.
+const MIN_ACTIVE := 0.05
+
 @export var id: StringName = &"attack"
 @export var damage_type: StringName = &"physical"
 
@@ -15,7 +19,7 @@ extends Resource
 ## Telegraph / anticipation: no damage yet. Enemies show their warning here.
 @export_range(0.0, 3.0, 0.01) var windup := 0.12
 ## Hitbox is live for this long.
-@export_range(0.02, 2.0, 0.01) var active := 0.12
+@export_range(0.05, 2.0, 0.01) var active := 0.12
 ## Cannot act (except combo/dodge cancel for the player) for this long afterwards.
 @export_range(0.0, 3.0, 0.01) var recovery := 0.25
 
@@ -45,8 +49,8 @@ func validate() -> PackedStringArray:
 	var problems := PackedStringArray()
 	if base_damage < 0.0 or multiplier < 0.0:
 		problems.append("%s: damage values must be >= 0" % id)
-	if active <= 0.0:
-		problems.append("%s: active window must be > 0" % id)
+	if active < MIN_ACTIVE:
+		problems.append("%s: active window must be at least %.2f s (3 physics ticks)" % [id, MIN_ACTIVE])
 	if windup < 0.0 or recovery < 0.0:
 		problems.append("%s: windup and recovery must be >= 0" % id)
 	if hitbox_scale <= 0.0:

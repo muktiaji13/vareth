@@ -39,6 +39,7 @@ perception_interval = 0.2
 reaction_time = 0.35
 lose_target_time = 4.0
 leash_range = 30.0
+rechase_leash_fraction = 0.8
 active_range = 45.0
 attack = SubResource("Resource_claw")
 attack_range = 1.9

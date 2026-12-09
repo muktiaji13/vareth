@@ -36,6 +36,9 @@ extends Resource
 @export_range(0.5, 20.0, 0.1) var lose_target_time := 4.0
 ## Gives up and returns home when farther than this from home.
 @export_range(5.0, 200.0, 1.0) var leash_range := 30.0
+## A returning enemy only re-engages while within this fraction of the leash from home,
+## so it cannot flip between Chase and Return at the leash boundary.
+@export_range(0.1, 1.0, 0.05) var rechase_leash_fraction := 0.8
 ## Beyond this distance from the player the enemy only wakes once per second.
 @export_range(10.0, 300.0, 1.0) var active_range := 45.0
 
@@ -65,6 +68,8 @@ func validate() -> PackedStringArray:
 		problems.append("%s: close_awareness_range exceeds sight_range" % id)
 	if leash_range < sight_range:
 		problems.append("%s: leash_range should not be smaller than sight_range" % id)
+	if active_range < sight_range:
+		problems.append("%s: active_range must be at least sight_range" % id)
 	if attack_range <= 0.0:
 		problems.append("%s: attack_range must be positive" % id)
 	return problems

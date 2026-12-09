@@ -21,6 +21,7 @@ var _target_time_left := 0.0
 @onready var _target_bar: ProgressBar = $TargetBar
 @onready var _target_label: Label = $TargetBar/TargetLabel
 @onready var _death_label: Label = $DeathLabel
+@onready var _pause_label: Label = $PauseLabel
 
 
 func _ready() -> void:
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_debug_label.visible = false
 	_target_bar.visible = false
 	_death_label.visible = false
+	_pause_label.visible = false
 
 
 func bind_player(player: PlayerController) -> void:
@@ -64,6 +66,11 @@ func _process(delta: float) -> void:
 			_debug_label.text = _build_debug_text()
 
 
+func show_pause(paused: bool) -> void:
+	_pause_label.text = "PAUSED\nPress %s to resume" % get_action_label(&"pause")
+	_pause_label.visible = paused
+
+
 func show_message(text: String) -> void:
 	if text.is_empty():
 		return
@@ -85,12 +92,14 @@ func _on_player_died() -> void:
 
 func _on_player_hit_landed(hurtbox: Hurtbox, _info: DamageInfo) -> void:
 	_hide_target()
+	if hurtbox.target_health == null:
+		return
 	_target_health = hurtbox.target_health
 	_target_health.changed.connect(_on_target_health_changed)
 	_target_label.text = hurtbox.get_actor_name()
-	_on_target_health_changed(_target_health.current, _target_health.max_health)
 	_target_bar.visible = true
-	_target_time_left = TARGET_BAR_SECONDS
+	_target_time_left = TARGET_BAR_SECONDS # set first: a killing blow shortens it below
+	_on_target_health_changed(_target_health.current, _target_health.max_health)
 
 
 func _on_target_health_changed(current: float, maximum: float) -> void:
@@ -105,6 +114,7 @@ func _hide_target() -> void:
 			and _target_health.changed.is_connected(_on_target_health_changed):
 		_target_health.changed.disconnect(_on_target_health_changed)
 	_target_health = null
+	_target_time_left = 0.0
 	_target_bar.visible = false
 
 
