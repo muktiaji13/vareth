@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"ashen_greatsword"
+display_name = "Ashen Greatsword"
+description = "Heavy mountain-forged blade tempered with Origin Crystal. Adds +13 Melee Damage and +15 Max HP."
+category = 3
+equip_slot = 1
+max_stack = 1
+attack_bonus = 13.0
+max_hp_bonus = 15.0
+icon_color = Color(0.95, 0.52, 0.24, 1)

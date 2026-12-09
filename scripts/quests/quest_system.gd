@@ -14,6 +14,7 @@ const DEFAULT_QUEST_PATHS: Array[String] = [
 	"res://data/quests/eldoria_shards.tres",
 	"res://data/quests/woods_herbs.tres",
 	"res://data/quests/fate_of_the_shard.tres",
+	"res://data/quests/ashen_quarry_survey.tres",
 ]
 
 var _definitions: Dictionary = {}        # StringName -> QuestDefinition
@@ -340,6 +341,12 @@ func _sync_quest_world_state(quest: QuestDefinition, world_state: WorldState) ->
 			flag = "visited_zone_" + String(obj.target_id)
 		elif obj.kind == QuestObjective.Kind.DEFEAT_BOSS:
 			flag = "boss_defeated_" + String(obj.target_id)
+		elif obj.kind == QuestObjective.Kind.KILL_ENEMY:
+			var kills := int(world_state.get_flag("kills_" + String(obj.target_id), 0))
+			var capped := mini(kills, obj.required_count)
+			if capped > int(prog.get(obj.id, 0)):
+				prog[obj.id] = capped
+				quest_changed = true
 		if not flag.is_empty() and world_state.has_flag(flag):
 			if int(prog.get(obj.id, 0)) < obj.required_count:
 				prog[obj.id] = obj.required_count

@@ -73,7 +73,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _spawn_at(marker: Node3D) -> void:
-	var enemy := enemy_scene.instantiate() as EnemyController
+	var scene := enemy_scene
+	if marker.has_meta(&"enemy_scene_path"):
+		var custom_path := String(marker.get_meta(&"enemy_scene_path"))
+		var loaded := load(custom_path) as PackedScene
+		if loaded != null:
+			scene = loaded
+		else:
+			push_error("Encounter: failed to load custom enemy_scene_path '%s' on '%s'" % [custom_path, marker.name])
+	var enemy := scene.instantiate() as EnemyController
 	if enemy == null:
 		push_error("Encounter: enemy_scene root is not an EnemyController")
 		return

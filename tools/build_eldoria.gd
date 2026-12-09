@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_add_village()
 	_add_woods()
 	_add_alcove()
+	_add_ashen_pass()
 	_add_vault_entrance()
 	_add_perimeter()
 	_add_spawns_and_enemies()
@@ -105,6 +106,8 @@ func _add_ground_and_road() -> void:
 	_add_visual_box(terrain, "NorthRoad", Vector3(5.2, 0.04, 52), Vector3(0, 0.0, -30), Vector3.ZERO, ROAD)
 	# Side trail to eastern brush alcove
 	_add_visual_box(terrain, "EastTrail", Vector3(13, 0.04, 3.6), Vector3(8.5, 0.0, -25.5), Vector3.ZERO, ROAD)
+	# Mountain trail west toward Ashen Pass (Region 2)
+	_add_visual_box(terrain, "WestPassTrail", Vector3(21, 0.04, 3.8), Vector3(-13.0, 0.0, -34.0), Vector3.ZERO, ROAD)
 
 
 func _add_village() -> void:
@@ -151,7 +154,7 @@ func _add_woods() -> void:
 	var tree_spots: Array[Vector3] = [
 		Vector3(-9, 0, -14), Vector3(-16, 0, -17), Vector3(-11, 0, -21), Vector3(-18, 0, -27),
 		Vector3(-9, 0, -31), Vector3(-15, 0, -37), Vector3(-11, 0, -44), Vector3(-17, 0, -49),
-		Vector3(-8, 0, -51), Vector3(-21, 0, -12), Vector3(-22, 0, -34), Vector3(-20, 0, -43),
+		Vector3(-8, 0, -51), Vector3(-21, 0, -12), Vector3(-22, 0, -29), Vector3(-20, 0, -43),
 		Vector3(9, 0, -14), Vector3(15, 0, -16), Vector3(10, 0, -19), Vector3(11, 0, -33),
 		Vector3(17, 0, -36), Vector3(14, 0, -43), Vector3(9, 0, -48), Vector3(19, 0, -47),
 		Vector3(21, 0, -13), Vector3(22, 0, -39), Vector3(-13, 0, -55), Vector3(13, 0, -54),
@@ -209,6 +212,25 @@ func _add_alcove() -> void:
 	alcove.add_child(barrier)
 
 
+func _add_ashen_pass() -> void:
+	var pass_gate := _group("AshenPassGate")
+	# Dark basalt mountain-pass archway on Eldoria's western border leading to Ashen Valley.
+	var basalt := Color(0.24, 0.23, 0.27)
+	_add_box(pass_gate, "PillarNorth", Vector3(2.2, 5.2, 2.2), Vector3(-23.2, 2.6, -37.2), Vector3.ZERO, basalt)
+	_add_box(pass_gate, "PillarSouth", Vector3(2.2, 5.2, 2.2), Vector3(-23.2, 2.6, -30.8), Vector3.ZERO, basalt)
+	_add_box(pass_gate, "ArchLintel", Vector3(2.6, 1.4, 9.2), Vector3(-23.2, 5.5, -34.0), Vector3.ZERO, basalt)
+	_add_visual_box(pass_gate, "CairnEmber", Vector3(0.55, 0.55, 0.55), Vector3(-21.8, 1.6, -37.2), Vector3.ZERO, Color(0.96, 0.52, 0.2), true)
+	var portal_scene: PackedScene = load(PORTAL_SCENE)
+	var portal: Node3D = portal_scene.instantiate()
+	portal.name = "AshenValleyPortal"
+	portal.position = Vector3(-21.6, 0, -34.0)
+	portal.rotation_degrees = Vector3(0, 90, 0)
+	portal.set("prompt_text", "Travel to Ashen Valley")
+	portal.set("target_zone_id", &"ashen_valley")
+	portal.set("target_spawn_name", &"default")
+	pass_gate.add_child(portal)
+
+
 func _add_vault_entrance() -> void:
 	var vault := _group("VaultEntrance")
 	_add_box(vault, "FacadeLeft", Vector3(7.0, 6.0, 2.2), Vector3(-5.8, 3.0, -58.5), Vector3.ZERO, RUIN)
@@ -249,6 +271,12 @@ func _add_spawns_and_enemies() -> void:
 	village_return.name = "Spawn_village_return"
 	village_return.position = Vector3(-2, 0.05, 6)
 	_root.add_child(village_return)
+
+	var from_ashen := Marker3D.new()
+	from_ashen.name = "Spawn_from_ashen"
+	from_ashen.position = Vector3(-18.0, 0.05, -34.0)
+	from_ashen.rotation_degrees = Vector3(0, -90, 0)
+	_root.add_child(from_ashen)
 
 	var spawns: Array[Dictionary] = [
 		{"name": "WoodsBeast_1", "pos": Vector3(-4.5, 0.05, -21), "yaw": 180.0},

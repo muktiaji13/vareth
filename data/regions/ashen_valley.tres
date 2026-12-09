@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RegionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/region_definition.gd" id="1_reg"]
+
+[resource]
+script = ExtResource("1_reg")
+id = &"ashen_valley"
+display_name = "Ashen Valley"
+subtitle = "The Broken Mountains"
+scene_path = "res://scenes/regions/ashen_valley.tscn"
+recommended_level = 3
+is_dungeon = false

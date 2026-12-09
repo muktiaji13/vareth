@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftingRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/crafting_recipe.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"craft_crystal_plate"
+display_name = "Forge Crystal-Forged Plate"
+description = "Armor (+6 Armor, +55 Max HP). Requires 3 Ashen Iron Ore and 2 Origin Crystals."
+ingredients = {
+"ashen_iron": 3,
+"origin_crystal": 2
+}
+output_item_id = &"crystal_plate"
+output_count = 1

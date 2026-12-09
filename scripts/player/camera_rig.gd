@@ -14,6 +14,9 @@ var target: Node3D
 ## Shake energy 0..1; the visible shake is trauma squared (light hits barely move the view).
 var trauma := 0.0
 var _shake_time := 0.0
+var _current_shoulder := 0.0
+var _allowed_shoulder := 0.0
+var _shoulder_probe := SphereShape3D.new()
 
 @onready var _pitch_pivot: Node3D = $PitchPivot
 @onready var _spring_arm: SpringArm3D = $PitchPivot/SpringArm3D
@@ -38,8 +41,12 @@ func _ready() -> void:
 	_spring_arm.margin = config.collision_margin
 	_spring_arm.collision_mask = PhysicsLayers.WORLD
 	(_spring_arm.shape as SphereShape3D).radius = config.probe_radius
+	_shoulder_probe.radius = config.probe_radius + config.collision_margin
 	camera.fov = config.fov_degrees
 	pitch = deg_to_rad(config.start_pitch_degrees)
+	_current_shoulder = config.shoulder_offset
+	_allowed_shoulder = config.shoulder_offset
+	_pitch_pivot.position.x = _current_shoulder
 	camera.make_current()
 	if capture_mouse_on_ready:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -54,12 +61,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		add_look_input(motion * config.mouse_sensitivity)
 
 
+func _physics_process(_delta: float) -> void:
+	_allowed_shoulder = _measure_shoulder_clearance()
+
+
 func _process(delta: float) -> void:
 	var stick := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
 	if stick != Vector2.ZERO:
 		add_look_input(stick * config.stick_sensitivity * delta)
 	_follow_target(delta)
 	_apply_rotation()
+	_allowed_shoulder = _measure_shoulder_clearance()
+	_update_shoulder_offset(delta)
 	_apply_shake(delta)
 
 
@@ -78,6 +91,13 @@ func add_trauma(amount: float) -> void:
 func snap_to_target() -> void:
 	if target != null:
 		global_position = _target_pivot_position()
+	if _pitch_pivot != null:
+		_apply_rotation()
+	if config != null and is_inside_tree():
+		_allowed_shoulder = _measure_shoulder_clearance()
+		_current_shoulder = _allowed_shoulder
+		if _pitch_pivot != null:
+			_pitch_pivot.position.x = _current_shoulder
 
 
 ## Unit vector the camera looks along, flattened onto the XZ plane.
@@ -88,6 +108,15 @@ func get_forward_flat() -> Vector3:
 ## Distance from pivot to camera after collision push-in.
 func get_current_distance() -> float:
 	return camera.global_position.distance_to(_pitch_pivot.global_position)
+
+
+## Current lateral shoulder offset in metres (pulls inward when a side wall blocks it).
+func get_current_shoulder_offset() -> float:
+	return _current_shoulder
+
+
+func get_shoulder_pivot_position() -> Vector3:
+	return _pitch_pivot.global_position
 
 
 func set_mouse_sensitivity(value: float) -> void:
@@ -131,6 +160,33 @@ func _target_pivot_position() -> Vector3:
 func _apply_rotation() -> void:
 	rotation.y = yaw
 	_pitch_pivot.rotation.x = pitch
+
+
+func _measure_shoulder_clearance() -> float:
+	if config == null or absf(config.shoulder_offset) < 0.001:
+		return 0.0
+	var desired := config.shoulder_offset
+	var world := get_world_3d()
+	if world == null:
+		return desired
+	var side_sign := signf(desired)
+	var right := Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, yaw) * side_sign
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _shoulder_probe
+	query.transform = Transform3D(Basis.IDENTITY, global_position)
+	query.motion = right * absf(desired)
+	query.collision_mask = PhysicsLayers.WORLD
+	var safe_fraction := world.direct_space_state.cast_motion(query)[0]
+	return desired * clampf(safe_fraction, 0.0, 1.0)
+
+
+func _update_shoulder_offset(delta: float) -> void:
+	if absf(_allowed_shoulder) < absf(_current_shoulder):
+		_current_shoulder = _allowed_shoulder # snap in immediately against walls
+	else:
+		_current_shoulder = lerpf(_current_shoulder, _allowed_shoulder,
+				follow_weight(config.shoulder_recover_rate, delta))
+	_pitch_pivot.position.x = _current_shoulder
 
 
 ## Frame-rate independent smoothing weight: same feel at 30 or 144 FPS.

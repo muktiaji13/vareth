@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"ashen_iron"
+display_name = "Ashen Iron Ore"
+description = "Dense volcanic iron mined from the Broken Mountains. Used to forge high-tier arms and armor."
+category = 1
+equip_slot = 0
+max_stack = 20
+icon_color = Color(0.82, 0.5, 0.28, 1)

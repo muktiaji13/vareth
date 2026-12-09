@@ -49,6 +49,30 @@ func _run(player: PlayerController) -> void:
 			Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
 	print("PERF player_pos=%s state=%s" % [player.global_position.snappedf(0.01),
 			player.state_machine.current_name])
+	# Measure multi-region transitions (Eldoria -> Ashen Valley -> Eldoria).
+	var main := player.get_parent() as MainGame
+	if main != null:
+		main.autosave_enabled = false
+		var t0 := Time.get_ticks_usec()
+		main.load_zone(&"ashen_valley", &"default", false)
+		var load_ashen_ms := (Time.get_ticks_usec() - t0) / 1000.0
+		await physics_frame
+		await physics_frame
+		var ashen_nodes := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+		var ashen_mem := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
+		var ashen_orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+		var t1 := Time.get_ticks_usec()
+		main.load_zone(&"eldoria", &"from_ashen", false)
+		var load_eldoria_ms := (Time.get_ticks_usec() - t1) / 1000.0
+		await physics_frame
+		await physics_frame
+		print("PERF region_ashen load_ms=%.1f nodes=%d static_mem_mib=%.1f orphan_nodes=%d" % [
+				load_ashen_ms, ashen_nodes, ashen_mem, ashen_orphans])
+		print("PERF region_eldoria_return load_ms=%.1f nodes=%d static_mem_mib=%.1f orphan_nodes=%d" % [
+				load_eldoria_ms,
+				Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
 	quit(0)
 
 

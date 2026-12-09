@@ -157,7 +157,8 @@ func compute_aim_direction(origin: Vector3) -> Vector3:
 	var forward := -camera.global_transform.basis.z
 	var to := from + forward * config.aim_distance
 	var space := player.get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(from, to, PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURTBOX)
+	var mask := PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURTBOX | PhysicsLayers.SPELL_TARGET
+	var query := PhysicsRayQueryParameters3D.create(from, to, mask)
 	query.collide_with_areas = true
 	var hit := space.intersect_ray(query)
 	if not hit.is_empty() and hit["collider"] is Hurtbox:
@@ -167,6 +168,10 @@ func compute_aim_direction(origin: Vector3) -> Vector3:
 		var alive := hurtbox.target_health == null or not hurtbox.target_health.is_dead()
 		if ahead and alive:
 			return _direction_to(origin, hit_pos, forward)
+	if not hit.is_empty() and hit["collider"] is SpellReceptor:
+		var hit_pos: Vector3 = hit["position"]
+		if (hit_pos - origin).dot(forward) > 0.0:
+			return _direction_to(origin, hit_pos, forward)
 	var assist := _find_assist_target(origin, player.camera_rig.get_forward_flat())
 	if assist != Vector3.INF:
 		return _direction_to(origin, assist, forward)
@@ -175,10 +180,10 @@ func compute_aim_direction(origin: Vector3) -> Vector3:
 
 func _direction_to(origin: Vector3, point: Vector3, fallback: Vector3) -> Vector3:
 	var direction := point - origin
-	if direction.length() < 1.0:
+	if direction.length() < 0.25:
 		return fallback
 	var unit := direction.normalized()
-	if unit.dot(fallback.normalized()) < 0.2:
+	if unit.dot(fallback.normalized()) < 0.15:
 		return fallback # target point is behind or far off to the side of the caster
 	return unit
 

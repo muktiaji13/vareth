@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftingRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/crafting_recipe.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"craft_rift_band"
+display_name = "Shape Riftstone Band"
+description = "Accessory (+25 HP, +25 Mana, +2 Spell). Requires 2 Origin Crystals and 1 Moonleaf Herb."
+ingredients = {
+"moonleaf_herb": 1,
+"origin_crystal": 2
+}
+output_item_id = &"rift_band"
+output_count = 1

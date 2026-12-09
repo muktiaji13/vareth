@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_qd"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_qo"]
+
+[sub_resource type="Resource" id="Resource_obj_iron"]
+script = ExtResource("2_qo")
+id = &"gather_ashen_iron"
+description = "Mine 3 Ashen Iron Ore in Ashen Valley"
+kind = 2
+target_id = &"ashen_iron"
+required_count = 3
+consume_on_turn_in = true
+
+[sub_resource type="Resource" id="Resource_obj_constructs"]
+script = ExtResource("2_qo")
+id = &"defeat_constructs"
+description = "Defeat 2 Stone Constructs in Ashen Valley"
+kind = 1
+target_id = &"stone_construct"
+required_count = 2
+
+[sub_resource type="Resource" id="Resource_obj_return"]
+script = ExtResource("2_qo")
+id = &"return_veyra"
+description = "Report back to Scout Veyra at Warden's Overlook"
+kind = 4
+target_id = &"scout_veyra"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qd")
+id = &"ashen_quarry_survey"
+title = "Echoes of the Quarry"
+description = "Scout Veyra at Warden's Overlook needs Ashen Iron samples and the Stone Constructs thinned before expeditions can reach the Crystal Mine."
+is_main = false
+giver_npc_id = &"scout_veyra"
+turn_in_npc_id = &"scout_veyra"
+objectives = Array[ExtResource("2_qo")]([SubResource("Resource_obj_iron"), SubResource("Resource_obj_constructs"), SubResource("Resource_obj_return")])
+reward_items = {
+"health_potion": 2,
+"origin_crystal": 2
+}
+xp_reward = 220

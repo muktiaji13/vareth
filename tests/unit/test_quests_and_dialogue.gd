@@ -78,7 +78,11 @@ func test_collect_quest_syncs_and_consumes_items_on_turn_in() -> void:
 func test_shipped_dialogue_graphs_validate_cleanly_and_invalid_graphs_fail() -> void:
 	var strings := DialogueRunner.load_json(DialogueRunner.STRINGS_PATH)
 	check(not strings.is_empty(), "strings_en.json loads")
-	for path in ["res://data/dialogue/elder_rowan.json", "res://data/dialogue/kael_apothecary.json"]:
+	for path in [
+		"res://data/dialogue/elder_rowan.json",
+		"res://data/dialogue/kael_apothecary.json",
+		"res://data/dialogue/scout_veyra.json",
+	]:
 		var graph := DialogueRunner.load_json(path)
 		var problems := DialogueRunner.validate_graph(graph, strings)
 		check_eq(problems.size(), 0, "%s validates cleanly (%s)" % [path, ", ".join(problems)])

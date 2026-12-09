@@ -11,6 +11,10 @@ const DEFAULT_RECIPE_PATHS: Array[String] = [
 	"res://data/recipes/craft_frontier_mail.tres",
 	"res://data/recipes/craft_wayfarer_ring.tres",
 	"res://data/recipes/craft_origin_catalyst.tres",
+	"res://data/recipes/craft_ashen_greatsword.tres",
+	"res://data/recipes/craft_crystal_plate.tres",
+	"res://data/recipes/craft_rift_band.tres",
+	"res://data/recipes/craft_void_catalyst.tres",
 ]
 
 var _recipes: Array[CraftingRecipe] = []

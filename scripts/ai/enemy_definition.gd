@@ -54,6 +54,7 @@ extends Resource
 
 @export_group("Death")
 @export_range(0.0, 30.0, 0.5) var corpse_time := 3.0
+@export_range(0, 2000, 5) var xp_reward := 35
 
 
 func validate() -> PackedStringArray:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"rift_band"
+display_name = "Riftstone Band"
+description = "An accessory ring cut from fractured mountain crystal. Adds +25 Max HP, +25 Max Mana, and +2 Spell Damage."
+category = 3
+equip_slot = 3
+max_stack = 1
+spell_bonus = 2.0
+max_hp_bonus = 25.0
+max_mana_bonus = 25.0
+icon_color = Color(0.72, 0.45, 0.96, 1)

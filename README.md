@@ -2,7 +2,7 @@
 
 3D open-world fantasy action RPG prototype built with **Godot 4.7 (GDScript)**, Compatibility renderer, stylized low-poly look. Single-player, third-person.
 
-> **Status: Phases 0-5 (foundation, movement, combat, first magic, Eldoria vertical slice, RPG systems).** Additional regions beyond Eldoria, remaining magic elements/combinations, and final story/polish in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
+> **Status: Phases 0-6 (foundation, movement, combat, first magic, Eldoria vertical slice, RPG systems, World Expansion / Ashen Valley).** Additional regions beyond Ashen Valley, remaining magic elements/combinations, and final story/polish in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
 
 ## Run it
 
@@ -45,7 +45,9 @@ Bindings live in the Input Map. `tools/generate_input_map.gd` is the single sour
 - **Whispering Woods (north road):** Fight 3 Corrupted Beasts (they grant XP and drop **Corrupted Fangs**), gather 2 glowing **Moonleaf Herbs**, and burn the wooden barricade at the eastern trail with Flame Burst (`R`) to reach a hidden chest.
 - **Sunken Vault (mini-dungeon, far north):** Clear the Guardian Hall beasts & chest, burn the Sealed Passage barricade (`R`), rest/autosave at the **Sanctum Waystone**, then battle **The Fractured Warden** (3-phase boss — shatter its golden Phase 2 **Crystal Barrier** with Frost Bolt `Q` or Flame Burst `R`!). Claim the **Eldoria Origin Shard**, take the unsealed Return Portal back to Eldoria Village, and turn in the quest to earn **Warden's Blade** (+8 melee damage) and unlock the branching **Fate of the Shard** quest (choose **Elder Rowan / Restoration Order** for *Warden's Aegis* armor, or **Kael / Free Arcanists** for *Aether Catalyst*).
 - **RPG Progression (`K`):** Gain XP from enemies, chests, quests, and the boss to level up (+3 Attribute Points, +1 Skill Point per level). Spend points on Vitality, Intelligence, Agility, Strength and unlock skills across 4 branches (Magic Mastery, Combat Mastery, Exploration, Survival).
-- **Save & Load (Schema v2):** Press `Esc` for the Pause Menu (**Resume / Save Game / Load Game / Quit**). Waystones, chests, quests, zone transitions, and boss defeats also autosave, and Phase 4 (v1) saves automatically migrate to v2.
+- **Ashen Valley — The Broken Mountains (Region 2, west of Whispering Woods):** Follow the western trail through **Ashen Pass** into a deterministic low-poly mountain valley with 5 interconnected landmarks (**Eldoria Pass**, **Warden's Overlook**, **Shattered Quarry**, **Western Ridge**, **Crystal Mine Entrance**). Meet **Scout Veyra** (reacts to your Eldoria faction choice and offers *Echoes of the Quarry*), mine **Ashen Iron Veins** and **Origin Crystal Outcrops** to craft Tier-2 gear at the **Ashen Field Forge**, fight **Stone Constructs** (resistant to physical/Frost, vulnerable to Flame Burst), and clear the **Rift Surge** World Event in the Shattered Quarry.
+- **Over-the-shoulder camera:** Camera sits over the character's right shoulder so the player stands left of the center `+` crosshair with unobstructed forward sightlines and automatic lateral wall collision.
+- **Save & Load (Schema v2):** Press `Esc` for the Pause Menu (**Resume / Save Game / Load Game / Quit**). Waystones, chests, quests, world events, zone transitions, and boss defeats also autosave, and Phase 4 (v1) saves automatically migrate to v2.
 - The original movement/combat/magic greybox test arena remains available at `scenes/world/test_arena.tscn`.
 
 ## Test

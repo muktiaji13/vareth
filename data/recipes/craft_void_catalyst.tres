@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftingRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/crafting_recipe.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"craft_void_catalyst"
+display_name = "Bind Quarry Focus"
+description = "Catalyst (+11 Spell, +35 Mana). Requires 2 Origin Crystals and 2 Corrupted Fangs."
+ingredients = {
+"corrupted_fang": 2,
+"origin_crystal": 2
+}
+output_item_id = &"void_catalyst"
+output_count = 1

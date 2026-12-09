@@ -1,0 +1,88 @@
+{
+  "start": "intro_neutral",
+  "entry": [
+    { "if": { "quest_state": ["ashen_quarry_survey", "ready_to_turn_in"] }, "to": "turn_in" },
+    { "if": { "quest_state": ["ashen_quarry_survey", "active"] }, "to": "active" },
+    { "if": { "quest_state": ["ashen_quarry_survey", "completed"] }, "to": "after" },
+    { "if": { "flag_eq": ["faction_choice", "restoration"] }, "to": "intro_restoration" },
+    { "if": { "flag_eq": ["faction_choice", "arcanists"] }, "to": "intro_arcanists" },
+    { "to": "intro_neutral" }
+  ],
+  "nodes": {
+    "intro_neutral": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_INTRO_NEUTRAL",
+      "choices": [
+        { "text": "OPT_ACCEPT_QUARRY", "to": "accepted", "actions": [{ "start_quest": "ashen_quarry_survey" }] },
+        { "text": "OPT_ASK_CONSTRUCTS", "to": "lore_constructs" },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "intro_restoration": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_INTRO_RESTORATION",
+      "choices": [
+        { "text": "OPT_ACCEPT_QUARRY", "to": "accepted", "actions": [{ "start_quest": "ashen_quarry_survey" }] },
+        { "text": "OPT_ASK_CONSTRUCTS", "to": "lore_constructs" },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "intro_arcanists": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_INTRO_ARCANISTS",
+      "choices": [
+        { "text": "OPT_ACCEPT_QUARRY", "to": "accepted", "actions": [{ "start_quest": "ashen_quarry_survey" }] },
+        { "text": "OPT_ASK_CONSTRUCTS", "to": "lore_constructs" },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "lore_constructs": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_LORE_CONSTRUCTS",
+      "choices": [
+        { "text": "OPT_ACCEPT_QUARRY", "to": "accepted", "actions": [{ "start_quest": "ashen_quarry_survey" }] },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "accepted": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_ACCEPTED",
+      "next": "end"
+    },
+    "active": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_ACTIVE",
+      "choices": [
+        { "text": "OPT_ASK_CONSTRUCTS", "to": "active_hint" },
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "active_hint": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_LORE_CONSTRUCTS",
+      "next": "end"
+    },
+    "turn_in": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_TURNIN",
+      "choices": [
+        {
+          "text": "OPT_TURNIN_QUARRY",
+          "to": "after",
+          "actions": [
+            { "complete_quest": "ashen_quarry_survey" },
+            { "set_flag": ["ashen_survey_done", true] }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "speaker": "Scout Veyra",
+      "line": "VEYRA_AFTER",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "end": { "end": true }
+  }
+}

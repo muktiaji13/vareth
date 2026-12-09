@@ -6,6 +6,8 @@
 script = ExtResource("1_cfg")
 distance = 4.5
 pivot_height = 1.5
+shoulder_offset = 0.85
+shoulder_recover_rate = 14.0
 fov_degrees = 70.0
 mouse_sensitivity = 0.0025
 stick_sensitivity = 3.0

@@ -55,6 +55,7 @@ func test_equip_and_unequip_every_item_restores_exact_derived_stats() -> void:
 	var equip_ids: Array[StringName] = [
 		&"warden_blade", &"fang_blade", &"frontier_mail",
 		&"wayfarer_ring", &"origin_catalyst", &"warden_aegis", &"aether_catalyst",
+		&"ashen_greatsword", &"crystal_plate", &"rift_band", &"void_catalyst",
 	]
 	for id in equip_ids:
 		inv.add_item(id, 1)
@@ -89,7 +90,7 @@ func test_all_crafting_recipes_validate_and_craft_consumes_ingredients() -> void
 	inv.load_default_items()
 	var craft := CraftingSystem.new()
 	craft.load_default_recipes(inv)
-	check_eq(craft.get_recipes().size(), 6, "all 6 recipes loaded and validated")
+	check_eq(craft.get_recipes().size(), 10, "all 10 recipes loaded and validated")
 
 	# Missing ingredients rejected.
 	var mail_recipe: CraftingRecipe = null

@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_event_zone.gd" id="1_evt"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_trig"]
+radius = 11.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_plinth"]
+top_radius = 1.1
+bottom_radius = 1.45
+height = 0.55
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.24, 0.23, 0.28, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_spire"]
+size = Vector3(0.7, 2.8, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rift"]
+albedo_color = Color(0.68, 0.34, 0.96, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.72, 0.32, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_solid"]
+radius = 1.25
+height = 3.2
+
+[node name="WorldEventZone" type="Area3D"]
+script = ExtResource("1_evt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("SphereShape3D_trig")
+
+[node name="SolidBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="SolidBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("CylinderShape3D_solid")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+mesh = SubResource("CylinderMesh_plinth")
+material_override = SubResource("StandardMaterial3D_stone")
+
+[node name="RiftSpire" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 1.85, 0)
+mesh = SubResource("BoxMesh_spire")
+material_override = SubResource("StandardMaterial3D_rift")

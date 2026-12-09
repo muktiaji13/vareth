@@ -29,5 +29,17 @@
   "KAEL_CHOSE_RESTORATION": "Locked behind Rowan's Restoration Ward again... well, at least the village is safe. Come by the Forge whenever you need potions.",
   "OPT_ACCEPT_HERBS": "I'll gather two Moonleaf Herbs for you.",
   "OPT_TURNIN_HERBS": "Here are the two Moonleaf Herbs.",
-  "OPT_SIDE_ARCANISTS": "[Free Arcanists] Channel the Shard for free magic. (Reward: Aether Catalyst)"
+  "OPT_SIDE_ARCANISTS": "[Free Arcanists] Channel the Shard for free magic. (Reward: Aether Catalyst)",
+
+  "VEYRA_INTRO_NEUTRAL": "Careful on the ash slopes, traveller. Since the Fracture shook these peaks, Stone Constructs patrol the Shattered Quarry and a violent Rift Spire pulses at its center. Help me survey the valley?",
+  "VEYRA_INTRO_RESTORATION": "Word reached the mountains — you bound Eldoria's Origin Shard to the Restoration Order's ward. Good. The Order needs disciplined iron and cleared quarries before the Crystal Mine breaks open too.",
+  "VEYRA_INTRO_ARCANISTS": "So you're the wanderer who sided with the Free Arcanists in Eldoria! Bold choice. If wild magic is our future, we still need Ashen Iron and quieted Constructs before the Quarry Rift swallows the pass.",
+  "VEYRA_LORE_CONSTRUCTS": "Stone Constructs shrug off steel and Frost Bolt alike, but their crystalline cores crack fast under Flame Burst. Watch the purple Rift Spire in the Quarry bowl — stepping close wakes a Construct surge.",
+  "VEYRA_ACCEPTED": "Mine 3 Ashen Iron Ore from the glowing amber veins and take down 2 Stone Constructs. Feel free to use our Field Forge beside me to temper mountain gear.",
+  "VEYRA_ACTIVE": "Still surveying the valley? Amber ore veins dot the Shattered Quarry and Western Ridge, and Flame Burst melts straight through Stone Constructs.",
+  "VEYRA_TURNIN": "Clean Ashen Iron and quieter trails — fine work! Take these Origin Crystals and potions. You'll be ready when the Crystal Mine seal finally gives way.",
+  "VEYRA_AFTER": "With the Quarry surveyed, the path north to the Crystal Mine stands watched. Use the Field Forge anytime to shape Ashen gear.",
+  "OPT_ACCEPT_QUARRY": "I'll mine the Ashen Iron and thin the Stone Constructs.",
+  "OPT_ASK_CONSTRUCTS": "How do I fight the Stone Constructs?",
+  "OPT_TURNIN_QUARRY": "Here are the 3 Ashen Iron Ore — the Constructs are cleared."
 }

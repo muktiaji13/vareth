@@ -6,6 +6,11 @@ extends Resource
 @export_range(1.0, 12.0, 0.1) var distance := 4.5
 ## Height of the orbit pivot above the player's feet.
 @export_range(0.5, 3.0, 0.05) var pivot_height := 1.5
+## Right-shoulder lateral offset (metres). Positive shifts camera right so the character sits left
+## of the center crosshair, keeping forward sightlines unobstructed.
+@export_range(-2.0, 2.0, 0.05) var shoulder_offset := 0.85
+## Exponential rate at which the shoulder offset recovers after pulling in from a side wall.
+@export_range(1.0, 40.0, 0.5) var shoulder_recover_rate := 14.0
 @export_range(30.0, 120.0, 1.0) var fov_degrees := 70.0
 
 @export_group("Look")
@@ -45,4 +50,6 @@ func validate() -> PackedStringArray:
 		problems.append("start_pitch_degrees must lie within the pitch range")
 	if mouse_sensitivity <= 0.0 or stick_sensitivity <= 0.0:
 		problems.append("sensitivities must be positive")
+	if shoulder_recover_rate <= 0.0:
+		problems.append("shoulder_recover_rate must be positive")
 	return problems

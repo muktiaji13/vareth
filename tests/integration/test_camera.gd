@@ -34,16 +34,72 @@ func test_camera_recovers_after_leaving_the_wall() -> void:
 			"camera returns to full distance")
 
 
-func test_camera_looks_at_the_player_from_behind() -> void:
+func test_camera_looks_over_right_shoulder_with_character_left_of_crosshair() -> void:
 	var player := spawn_player(Vector3(0, 0.05, 5))
 	await ticks(30)
-	var camera := player.camera_rig.camera
-	var pivot := player.global_position + Vector3.UP * player.camera_rig.config.pivot_height
-	var to_pivot := (pivot - camera.global_position).normalized()
+	var rig := player.camera_rig
+	var camera := rig.camera
+	var shoulder_pivot := rig.get_shoulder_pivot_position()
+	var player_pivot := player.global_position + Vector3.UP * rig.config.pivot_height
+	var to_shoulder := (shoulder_pivot - camera.global_position).normalized()
 	var forward := -camera.global_transform.basis.z
-	check(forward.dot(to_pivot) > 0.99, "camera faces the player pivot (dot %.3f)" % forward.dot(to_pivot))
-	check(camera.global_position.z > pivot.z, "camera starts behind the player (+Z)")
+	check(forward.dot(to_shoulder) > 0.99,
+			"camera looks straight through the shoulder aim pivot (dot %.3f)" % forward.dot(to_shoulder))
+	check(camera.global_position.z > player_pivot.z, "camera starts behind the player (+Z)")
 	check(camera.current, "camera is the current camera")
+	var player_in_cam := camera.to_local(player_pivot)
+	check(player_in_cam.x < -0.5,
+			"player body sits clearly left of the center '+' crosshair (local x = %.2f)" % player_in_cam.x)
+
+
+func test_camera_shoulder_offset_pulls_in_against_right_wall() -> void:
+	# North wall south face is at z = -14.5. Standing at z = -14.0 facing west (yaw = PI/2)
+	# places the wall directly to the player's right shoulder (-Z), so the offset must pull in.
+	var player := spawn_player(Vector3(0.0, 0.05, -14.0))
+	player.camera_rig.yaw = PI * 0.5
+	await ticks(15)
+	var rig := player.camera_rig
+	check(rig.get_current_shoulder_offset() < rig.config.shoulder_offset - 0.3,
+			"shoulder offset pulled inward against right wall (%.2f vs %.2f)" % [
+				rig.get_current_shoulder_offset(), rig.config.shoulder_offset])
+	check(rig.get_shoulder_pivot_position().z > -14.45,
+			"shoulder pivot stayed outside the wall (z = %.2f)" % rig.get_shoulder_pivot_position().z)
+
+	# Facing EAST (yaw = -PI/2) puts the wall on the player's LEFT, so the right shoulder recovers!
+	rig.yaw = -PI * 0.5
+	await ticks(30)
+	check_near(rig.get_current_shoulder_offset(), rig.config.shoulder_offset, 0.08,
+			"shoulder offset recovers to full width when wall is on the left")
+
+	# snap_to_target() immediately aligns rig rotation to yaw (no 1-frame stale yaw on teleport).
+	rig.yaw = 1.2
+	rig.snap_to_target()
+	check_near(rig.rotation.y, 1.2, 0.0001, "snap_to_target aligns rig rotation immediately")
+
+
+func test_over_the_shoulder_crosshair_converges_spell_aim_on_center_target() -> void:
+	var player := spawn_player(Vector3(0.0, 0.05, 5.0))
+	player.camera_rig.yaw = 0.0
+	player.camera_rig.pitch = 0.0
+	player.camera_rig.snap_to_target()
+	await ticks(10)
+	# Place a SpellReceptor directly along the camera's center '+' ray (offset +0.85 on X!).
+	var cam := player.camera_rig.camera
+	var target_pos := cam.global_position + (-cam.global_transform.basis.z) * 10.0
+	var receptor := SpellReceptor.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.2, 1.2, 1.2)
+	cs.shape = box
+	receptor.add_child(cs)
+	receptor.position = target_pos
+	world.add_child(receptor)
+	await ticks(3)
+	var origin := player.global_position + Vector3.UP * player.magic.cast_origin_height
+	var aim_dir := player.spell_caster.compute_aim_direction(origin)
+	var expected_dir := (target_pos - origin).normalized()
+	check(aim_dir.dot(expected_dir) > 0.99,
+			"over-the-shoulder '+' ray converges spell aim onto SpellReceptor (dot %.3f)" % aim_dir.dot(expected_dir))
 
 
 func test_look_input_directions_and_pitch_limits() -> void:

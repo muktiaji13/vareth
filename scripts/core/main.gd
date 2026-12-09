@@ -1,14 +1,16 @@
 class_name MainGame
 extends Node3D
-## Phase 4 vertical slice coordinator: manages zone loading (Eldoria <-> Sunken Vault),
-## Player, Inventory, Quests, WorldState, Dialogue, Boss/Encounters, Save/Load, HUD & Menus.
+## Session coordinator: manages modular region loading (Eldoria, Sunken Vault, Ashen Valley),
+## Player, Inventory, Crafting, Progression, Quests, WorldState, World Events, Dialogue,
+## Boss/Encounters, Save/Load, HUD & Menus.
 
 signal zone_loaded(zone_id: StringName)
 
-const ZONE_SCENES: Dictionary = {
-	&"eldoria": "res://scenes/regions/eldoria.tscn",
-	&"eldoria_vault": "res://scenes/dungeon/eldoria_vault.tscn",
-}
+const DEFAULT_REGION_PATHS: Array[String] = [
+	"res://data/regions/eldoria.tres",
+	"res://data/regions/eldoria_vault.tres",
+	"res://data/regions/ashen_valley.tres",
+]
 const LOOT_PICKUP_PATH := "res://scenes/interactables/loot_pickup.tscn"
 const SFX_PICKUP := "res://assets/audio/sfx/pickup.wav"
 const SFX_CHEST := "res://assets/audio/sfx/chest_open.wav"
@@ -23,11 +25,13 @@ var save_path := SaveSystem.MANUAL_SLOT_PATH
 var autosave_path := SaveSystem.AUTOSAVE_PATH
 var autosave_enabled := true
 
+var regions: Dictionary = {} # StringName -> RegionDefinition
 var current_zone_id: StringName = &"eldoria"
 var checkpoint_zone_id: StringName = &"eldoria"
 var checkpoint_position := Vector3(0, 0.05, 8)
 var _current_zone: Node3D
 var _active_boss: BossController
+var _zone_events: Array[WorldEventZone] = []
 var _ui_audio: AudioStreamPlayer
 var _loading_save := false
 
@@ -51,6 +55,7 @@ func _ready() -> void:
 	_ui_audio.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_ui_audio)
 
+	_load_regions()
 	inventory.load_default_items()
 	quests.load_default_quests()
 	progression.load_defaults()
@@ -110,10 +115,29 @@ func retry_from_checkpoint() -> void:
 	encounter.reset()
 
 
+func _load_regions() -> void:
+	regions.clear()
+	for path in DEFAULT_REGION_PATHS:
+		var reg := load(path) as RegionDefinition
+		if reg == null:
+			push_error("MainGame: failed to load region at " + path)
+			continue
+		var problems := reg.validate()
+		if not problems.is_empty():
+			push_error("RegionDefinition '%s' invalid: %s" % [reg.id, ", ".join(problems)])
+			continue
+		regions[reg.id] = reg
+
+
+func get_region(zone_id: StringName) -> RegionDefinition:
+	return regions.get(zone_id, null) as RegionDefinition
+
+
 func load_zone(zone_id: StringName, spawn_name: StringName = &"default", do_autosave: bool = false,
 		explicit_position: Variant = null, explicit_yaw: Variant = null,
 		update_checkpoint: bool = true) -> bool:
-	var scene_path := String(ZONE_SCENES.get(zone_id, ""))
+	var region := get_region(zone_id)
+	var scene_path := region.scene_path if region != null else ""
 	if scene_path.is_empty():
 		push_error("MainGame: unknown zone_id '%s'" % zone_id)
 		return false
@@ -122,9 +146,10 @@ func load_zone(zone_id: StringName, spawn_name: StringName = &"default", do_auto
 		push_error("MainGame: failed to load zone scene " + scene_path)
 		return false
 
-	# Clean up previous zone, enemies, projectiles, and boss bar.
+	# Clean up previous zone, enemies, world events, projectiles, and boss bar.
 	player.spell_caster.clear_active_projectiles()
 	encounter.clear_enemies()
+	_zone_events.clear()
 	hud.unbind_boss()
 	_active_boss = null
 	if _current_zone != null and is_instance_valid(_current_zone):
@@ -260,6 +285,17 @@ func _wire_zone(zone: Node3D) -> void:
 		elif node is CraftingStation:
 			var station := node as CraftingStation
 			station.crafting_requested.connect(func(_s: CraftingStation) -> void: menus.open_crafting())
+		elif node is ResourceNode:
+			var res_node := node as ResourceNode
+			res_node.apply_world_state(world_state)
+			res_node.harvested.connect(_on_resource_harvested)
+		elif node is WorldEventZone:
+			var evt := node as WorldEventZone
+			evt.apply_world_state(world_state)
+			evt.event_started.connect(_on_world_event_started)
+			evt.event_enemy_died.connect(_on_enemy_died)
+			evt.event_completed.connect(_on_world_event_completed)
+			_zone_events.append(evt)
 		elif node is BossController:
 			var boss := node as BossController
 			boss.apply_world_state(world_state)
@@ -340,7 +376,47 @@ func _on_waystone_rested(waystone: Waystone) -> void:
 
 func _on_portal_entered(target_zone_id: StringName, target_spawn_name: StringName) -> void:
 	load_zone(target_zone_id, target_spawn_name, true)
-	hud.show_message("Entered " + ("Sunken Vault" if target_zone_id == &"eldoria_vault" else "Eldoria"))
+	var reg := get_region(target_zone_id)
+	var banner := reg.get_banner_title() if reg != null else String(target_zone_id)
+	hud.show_message("Entered " + banner)
+
+
+func _on_resource_harvested(item_id: StringName, count: int, xp: int, flag: String) -> void:
+	if not flag.is_empty():
+		world_state.set_flag(flag, true)
+	var added := inventory.add_item(item_id, count)
+	if xp > 0:
+		progression.add_xp(xp)
+	_play_sfx(SFX_PICKUP)
+	if added > 0:
+		var def := inventory.get_definition(item_id)
+		var label := def.display_name if def != null else String(item_id)
+		hud.show_message("Mined %s x%d" % [label, added])
+
+
+func _on_world_event_started(evt: WorldEventZone) -> void:
+	_play_sfx(SFX_QUEST)
+	hud.show_message("World Event: %s!" % evt.display_name)
+
+
+func _on_world_event_completed(evt: WorldEventZone) -> void:
+	if not evt.world_flag.is_empty():
+		world_state.set_flag(evt.world_flag, true)
+	var item_note := ""
+	if evt.reward_item_id != &"" and evt.reward_item_count > 0:
+		var added := inventory.add_item(evt.reward_item_id, evt.reward_item_count)
+		if added > 0:
+			var def := inventory.get_definition(evt.reward_item_id)
+			var label := def.display_name if def != null else String(evt.reward_item_id)
+			item_note = ", +%d %s" % [added, label]
+	if evt.reward_xp > 0:
+		progression.add_xp(evt.reward_xp)
+	_refresh_zone_locks()
+	_refresh_npc_markers()
+	_play_sfx(SFX_QUEST)
+	hud.show_message("%s Cleared! (+%d XP%s)" % [evt.display_name, evt.reward_xp, item_note])
+	if autosave_enabled:
+		save_game(autosave_path)
 
 
 func _on_npc_dialogue_requested(npc: NpcInteractable) -> void:
@@ -352,8 +428,11 @@ func _on_npc_dialogue_requested(npc: NpcInteractable) -> void:
 
 
 func _on_enemy_died(enemy: EnemyController) -> void:
+	var kill_key := "kills_" + String(enemy.enemy_id)
+	world_state.set_flag(kill_key, int(world_state.get_flag(kill_key, 0)) + 1)
 	quests.notify_enemy_killed(enemy.enemy_id)
-	progression.add_xp(XP_PER_ENEMY)
+	var xp := enemy.definition.xp_reward if enemy.definition != null else XP_PER_ENEMY
+	progression.add_xp(xp)
 	if enemy.drop_item_id == &"" or enemy.drop_count <= 0 or _current_zone == null:
 		return
 	var pickup_scene := load(LOOT_PICKUP_PATH) as PackedScene
@@ -374,6 +453,8 @@ func _on_enemy_died(enemy: EnemyController) -> void:
 func _on_encounter_cleared() -> void:
 	if current_zone_id == &"eldoria":
 		hud.show_message("Whispering Woods cleared of beasts.")
+	elif current_zone_id == &"ashen_valley":
+		hud.show_message("Ashen Valley patrols cleared.")
 
 
 func _on_boss_engaged(boss: BossController) -> void:
@@ -398,6 +479,9 @@ func _on_player_revived() -> void:
 	hud.unbind_boss()
 	if _active_boss != null and is_instance_valid(_active_boss) and not _active_boss.health.is_dead():
 		_active_boss.reset_boss()
+	for evt in _zone_events:
+		if is_instance_valid(evt):
+			evt.reset_event()
 
 
 func _on_inventory_changed() -> void:
