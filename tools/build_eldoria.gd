@@ -192,10 +192,13 @@ func _add_tree(parent: Node, tree_name: String, pos: Vector3, scale_val: float, 
 
 func _add_alcove() -> void:
 	var alcove := _group("EasternBrushAlcove")
-	# Stone alcove at x = 15..22, z = -22..-29, opening facing -X at x = 15.2
+	# Stone alcove at x = 15..22, z = -22..-29, cheek walls narrow the opening to 3.8 m so
+	# the 4.0 m WoodsBarricade seals it completely until burned.
 	_add_box(alcove, "NorthWall", Vector3(7.0, 3.2, 0.8), Vector3(18.5, 1.6, -29.0), Vector3.ZERO, RUIN)
 	_add_box(alcove, "SouthWall", Vector3(7.0, 3.2, 0.8), Vector3(18.5, 1.6, -22.0), Vector3.ZERO, RUIN)
 	_add_box(alcove, "BackWall", Vector3(0.8, 3.2, 7.8), Vector3(22.0, 1.6, -25.5), Vector3.ZERO, RUIN)
+	_add_box(alcove, "NorthCheek", Vector3(0.8, 3.2, 1.8), Vector3(15.2, 1.6, -28.3), Vector3.ZERO, RUIN)
+	_add_box(alcove, "SouthCheek", Vector3(0.8, 3.2, 1.8), Vector3(15.2, 1.6, -22.7), Vector3.ZERO, RUIN)
 	var barrier_scene: PackedScene = load(BARRIER_SCENE)
 	var barrier: Node3D = barrier_scene.instantiate()
 	barrier.name = "WoodsBarricade"

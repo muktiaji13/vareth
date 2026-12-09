@@ -41,13 +41,13 @@ func test_pause_freezes_the_game_and_resume_restores_it() -> void:
 	check_near(player.global_position.z, z_paused, 0.0001, "player does not move while paused")
 	var enemies := tree.get_nodes_in_group(&"enemies")
 	check(enemies.size() > 0, "enemies exist")
-	check((main.get_node("HUD/PauseLabel") as Label).visible, "pause label shown")
+	check((main as MainGame).menus.pause_menu.visible, "pause menu shown")
 
 	_press_pause()
 	await ticks(5)
 	check(not tree.paused, "tree resumed")
 	await ticks(20)
 	check(player.global_position.z < z_paused - 0.5, "player moves again")
-	check(not (main.get_node("HUD/PauseLabel") as Label).visible, "pause label hidden")
+	check(not (main as MainGame).menus.pause_menu.visible, "pause menu hidden")
 	main.queue_free()
 	await tree.process_frame

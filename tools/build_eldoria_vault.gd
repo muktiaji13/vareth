@@ -199,6 +199,8 @@ func _add_interactables() -> void:
 	relic_chest.name = "SanctumRelicChest"
 	relic_chest.position = Vector3(0, 0, -65.5)
 	relic_chest.set("world_flag", "chest_vault_sanctum")
+	relic_chest.set("required_flag", "boss_warden_defeated")
+	relic_chest.set("locked_message", "Defeat The Fractured Warden to unseal the Relic Chest.")
 	relic_chest.set("contents", {"origin_shard_eldoria": 1, "health_potion": 1, "mana_potion": 1})
 	relic_chest.set("message", "Claimed Eldoria Origin Shard + potions!")
 	_root.add_child(relic_chest)

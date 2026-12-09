@@ -31,6 +31,9 @@ func _ready() -> void:
 func apply_world_state(world_state: WorldState) -> void:
 	if world_state != null and not world_flag.is_empty() and world_state.has_flag(world_flag):
 		_collected = true
+		process_mode = Node.PROCESS_MODE_DISABLED
+		monitorable = false
+		visible = false
 		queue_free()
 
 
@@ -38,9 +41,15 @@ func can_interact(_interactor: Node) -> bool:
 	return not _collected
 
 
-func _on_interact(_interactor: Node) -> String:
+func _on_interact(interactor: Node) -> String:
 	if _collected:
 		return ""
+	if interactor is PlayerController:
+		var inv := (interactor as PlayerController).inventory
+		if inv != null:
+			var def := inv.get_definition(item_id)
+			if def != null and inv.get_count(item_id) >= def.max_stack:
+				return "Pack full (%s)" % def.display_name
 	_collected = true
 	monitorable = false
 	collected.emit(item_id, count, world_flag)

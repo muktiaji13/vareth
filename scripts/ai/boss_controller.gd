@@ -20,6 +20,7 @@ enum ActionState { IDLE, CHASE, WINDUP, ACTIVE, RECOVERY, STAGGER, DEAD }
 
 var display_name := "The Fractured Warden"
 var home_position := Vector3.ZERO
+var _home_rotation := Vector3.ZERO
 var target: PlayerController
 var phase := 1
 var crystal_shield_active := false
@@ -37,6 +38,8 @@ var _corpse_timer := 0.0
 var _body_material: StandardMaterial3D
 var _core_material: StandardMaterial3D
 var _shockwave_hit_done := false
+var _repath_timer := 0.0
+var _nav_available := false
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -49,6 +52,7 @@ var _shockwave_hit_done := false
 @onready var slam_visual: MeshInstance3D = $Model/SlamHitbox/SwingVisual
 @onready var shockwave_ring: MeshInstance3D = $Model/ShockwaveRing
 @onready var audio: AudioStreamPlayer3D = $Audio
+@onready var nav_agent: NavigationAgent3D = get_node_or_null(^"NavigationAgent3D") as NavigationAgent3D
 
 
 func _ready() -> void:
@@ -59,6 +63,7 @@ func _ready() -> void:
 		push_error("BossDefinition: " + p)
 	display_name = definition.display_name
 	home_position = global_position
+	_home_rotation = rotation
 	add_to_group(&"boss")
 
 	collision_layer = PhysicsLayers.ENEMY
@@ -84,6 +89,11 @@ func _ready() -> void:
 
 func apply_world_state(world_state: WorldState) -> void:
 	if world_state != null and not definition.world_flag.is_empty() and world_state.has_flag(definition.world_flag):
+		process_mode = Node.PROCESS_MODE_DISABLED
+		collision_layer = 0
+		if hurtbox != null:
+			hurtbox.monitorable = false
+		visible = false
 		queue_free()
 
 
@@ -100,6 +110,7 @@ func get_move_speed() -> float:
 
 func reset_boss() -> void:
 	global_position = home_position
+	rotation = _home_rotation
 	velocity = Vector3.ZERO
 	phase = 1
 	_phase2_triggered = false
@@ -108,6 +119,7 @@ func reset_boss() -> void:
 	action_state = ActionState.IDLE
 	_state_timer = 0.0
 	_cooldown_left = 0.0
+	_repath_timer = 0.0
 	_attack_counter = 0
 	_telegraph = 0.0
 	_flash_left = 0.0
@@ -151,21 +163,27 @@ func _tick_ai(delta: float) -> void:
 		return
 
 	var dist := _flat_distance_to(target.global_position)
+	# Leash to the Sanctum arena so the boss cannot be dragged into the Waystone room.
+	if is_engaged:
+		var target_from_home := Vector2(target.global_position.x - home_position.x,
+				target.global_position.z - home_position.z).length()
+		if _flat_distance_to(home_position) > 19.0 or target_from_home > 19.5:
+			reset_boss()
+			return
 	match action_state:
 		ActionState.IDLE:
 			_damp_horizontal(delta)
 			if dist <= definition.engage_range:
 				_engage()
 		ActionState.CHASE:
+			var move_dir := _next_chase_direction(target.global_position, delta)
 			_face_toward(target.global_position, delta)
 			var use_shockwave := phase >= 2 and (_attack_counter % 2 == 1)
 			var desired_range := definition.shockwave_radius * 0.85 if use_shockwave else definition.slam_range
 			if _cooldown_left <= 0.0 and dist <= desired_range:
 				_begin_attack(&"shockwave" if use_shockwave else &"slam")
 			else:
-				var dir := target.global_position - global_position
-				dir.y = 0.0
-				var vel := (dir.normalized() * get_move_speed()) if dir.length_squared() > 0.001 else Vector3.ZERO
+				var vel := move_dir * get_move_speed()
 				var h := Vector3(velocity.x, 0.0, velocity.z).move_toward(vel, definition.acceleration * delta)
 				velocity.x = h.x
 				velocity.z = h.z
@@ -242,10 +260,35 @@ func _trigger_shockwave_damage() -> void:
 		return
 	if _flat_distance_to(target.global_position) > definition.shockwave_radius:
 		return
+	# Shockwave does not penetrate solid monoliths or Sanctum walls.
+	var from := global_position + Vector3.UP * 0.9
+	var to := target.hurtbox.get_center()
+	var los := PhysicsRayQueryParameters3D.create(from, to, PhysicsLayers.WORLD)
+	if not get_world_3d().direct_space_state.intersect_ray(los).is_empty():
+		return
 	var away := target.global_position - global_position
 	away.y = 0.0
 	var dir := away.normalized() if away.length_squared() > 0.001 else _facing_direction()
 	target.hurtbox.receive_hit(definition.shockwave_attack, self, dir)
+
+
+func _next_chase_direction(point: Vector3, delta: float) -> Vector3:
+	var next := point
+	if nav_agent != null:
+		_repath_timer -= delta
+		if _repath_timer <= 0.0 or nav_agent.target_position.distance_to(point) > 1.0:
+			var map := nav_agent.get_navigation_map()
+			_nav_available = not NavigationServer3D.map_get_regions(map).is_empty() \
+					and NavigationServer3D.map_get_iteration_id(map) > 0
+			nav_agent.target_position = point
+			_repath_timer = 0.35
+		if _nav_available:
+			next = nav_agent.get_next_path_position()
+			if nav_agent.is_navigation_finished() and _flat_distance_to(point) > 1.2:
+				next = point
+	var dir := next - global_position
+	dir.y = 0.0
+	return dir.normalized() if dir.length_squared() > 0.0001 else Vector3.ZERO
 
 
 func _current_attack() -> AttackDefinition:
@@ -349,7 +392,9 @@ func _update_visuals(delta: float) -> void:
 		_body_material.emission_energy_multiplier = energy
 	if _body_material.emission != color:
 		_body_material.emission = color
-	_core_material.emission_energy_multiplier = 3.0 if phase >= 3 else 1.8
+	var core_energy := 3.0 if phase >= 3 else 1.8
+	if not is_equal_approx(core_energy, _core_material.emission_energy_multiplier):
+		_core_material.emission_energy_multiplier = core_energy
 
 
 func _apply_gravity(delta: float) -> void:

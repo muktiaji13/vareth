@@ -55,11 +55,13 @@ func test_boss_phases_crystal_barrier_magic_shatter_and_no_shader_flag_flip() ->
 	check_eq(boss.action_state, BossController.ActionState.STAGGER, "boss staggered after barrier shatter")
 
 	# Push boss into Phase 3 (<= 30% HP = 78) and verify faster speed & reset_boss().
+	boss.status.clear()
 	boss.hurtbox.receive_hit(make_attack(90.0), player, Vector3.FORWARD)
 	await ticks(3)
 	flags_seen[body_mat.emission_enabled] = true
 	check_eq(boss.phase, 3, "entered Phase 3 at <= 30% HP")
-	check(boss.get_move_speed() > boss.definition.move_speed * 0.5, "boss still moves in Phase 3")
+	check_near(boss.get_move_speed(), boss.definition.move_speed * boss.definition.phase3_speed_multiplier, 0.05,
+			"Phase 3 speed scales by phase3_speed_multiplier (%.2f)" % boss.get_move_speed())
 
 	boss.reset_boss()
 	await ticks(3)
@@ -268,5 +270,165 @@ func test_modal_menus_open_focus_and_pause_cleanly() -> void:
 	check(not tree.paused, "closing menus unpauses game")
 	check(not main.menus.is_any_open(), "all menus closed")
 
+	main.queue_free()
+	await tree.process_frame
+
+
+# --- Phase 4 review regression tests -----------------------------------------
+
+func test_loading_a_save_while_dead_fully_revives_player_and_clears_death_ui() -> void:
+	var main := _boot_main()
+	await ticks(15)
+	check_eq(main.save_game(SLICE_SAVE), OK, "saved healthy player")
+	main.player.hurtbox.receive_hit(make_attack(500.0), spawn_dummy(Vector3(0, 0, 5)), Vector3.BACK)
+	await ticks(3)
+	check(main.player.is_dead(), "player is dead before load")
+	check((main.hud.get_node("DeathLabel") as Label).visible, "DeathLabel shown")
+	check(main.save_game(SLICE_SAVE) != OK, "saving while dead is refused")
+
+	check(main.load_game(SLICE_SAVE), "loading save while dead succeeds")
+	await ticks(10)
+	check(not main.player.is_dead(), "player is alive after loading save (no zombie state)")
+	check(main.player.mana.regen_enabled, "mana regen re-enabled after load")
+	check(not (main.hud.get_node("DeathLabel") as Label).visible, "DeathLabel hidden after load")
+	# Prove the loaded player can actually take damage and heal again.
+	var hp_before := main.player.health.current
+	main.player.health.apply_damage(10.0)
+	check_near(main.player.health.current, hp_before - 10.0, 0.01, "loaded player can take damage normally")
+	main.queue_free()
+	await tree.process_frame
+
+
+func test_out_of_order_boss_defeat_does_not_soft_lock_main_quest() -> void:
+	var main := _boot_main()
+	await ticks(15)
+	# Walk straight into Sunken Vault and kill the boss BEFORE ever talking to Elder Rowan!
+	main.load_zone(&"eldoria_vault", &"default", false)
+	await ticks(5)
+	var boss := main.zone_container.get_child(0).get_node("FracturedWarden") as BossController
+	boss.hurtbox.receive_hit(make_attack(999.0), main.player, Vector3.FORWARD)
+	await ticks(5)
+	check(main.world_state.has_flag("boss_warden_defeated"), "boss flag set out of order")
+	main.load_zone(&"eldoria", &"village_return", false)
+	await ticks(5)
+
+	# Now accept eldoria_shards from Rowan: already-completed objectives must reconcile!
+	check(main.quests.start_quest(&"eldoria_shards", main.inventory, main.world_state), "accepted quest after boss kill")
+	check(main.quests.is_ready_to_turn_in(&"eldoria_shards"), "retroactively ready to turn in (no soft-lock)")
+	check(main.quests.complete_quest(&"eldoria_shards", main.inventory), "can turn in and earn reward")
+	check(main.inventory.has_item(&"warden_blade", 1), "Warden's Blade earned")
+	main.queue_free()
+	await tree.process_frame
+
+
+func test_checkpoint_retry_works_after_save_load_and_across_zones() -> void:
+	var main := _boot_main()
+	await ticks(15)
+	main.load_zone(&"eldoria_vault", &"default", false)
+	await ticks(5)
+	var vault := main.zone_container.get_child(0)
+	var waystone := vault.get_node("SanctumWaystone") as Waystone
+	waystone.interact(main.player)
+	await ticks(2)
+	var expected_cp := main.checkpoint_position
+
+	# Move deep into the boss arena, save, reload into a fresh session, die, and retry.
+	main.player.teleport_to(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, -52.0)))
+	await ticks(5)
+	check_eq(main.save_game(SLICE_SAVE), OK, "saved in boss arena")
+	main.queue_free()
+	await ticks(5)
+
+	var reloaded := _boot_main()
+	await ticks(15)
+	check(reloaded.load_game(SLICE_SAVE), "loaded save")
+	await ticks(5)
+	reloaded.player.hurtbox.receive_hit(make_attack(500.0), spawn_dummy(Vector3(0, 0, -50)), Vector3.BACK)
+	await ticks(3)
+	reloaded.retry_from_checkpoint()
+	await ticks(10)
+	check(not reloaded.player.is_dead(), "revived on retry")
+	check(reloaded.player.global_position.distance_to(expected_cp) < 0.6,
+			"retried at SanctumWaystone checkpoint (got %s, expected %s)" % [reloaded.player.global_position, expected_cp])
+
+	# Cross-zone checkpoint test: set checkpoint in eldoria while standing in eldoria_vault.
+	reloaded.checkpoint_zone_id = &"eldoria"
+	reloaded.checkpoint_position = Vector3(-7.0, 0.05, 7.3)
+	reloaded.player.hurtbox.receive_hit(make_attack(500.0), spawn_dummy(Vector3(0, 0, -33)), Vector3.BACK)
+	await ticks(3)
+	reloaded.retry_from_checkpoint()
+	await ticks(10)
+	check_eq(reloaded.current_zone_id, &"eldoria", "cross-zone retry returned to checkpoint zone")
+	check(reloaded.player.global_position.distance_to(Vector3(-7.0, 0.05, 7.3)) < 0.6,
+			"cross-zone retry placed player at eldoria checkpoint")
+	reloaded.queue_free()
+	await tree.process_frame
+
+
+func test_vault_exit_portal_keeps_player_root_unrotated_so_facing_and_melee_stay_correct() -> void:
+	var main := _boot_main()
+	await ticks(15)
+	main.load_zone(&"eldoria", &"from_vault", false)
+	await ticks(10)
+	check_near(main.player.rotation.y, 0.0, 0.001, "Player root stays unrotated on 180-deg spawn")
+	# Model faces +Z (away from vault door) and camera yaw matches +Z (~PI).
+	var facing := main.player.get_facing_direction()
+	check(facing.z > 0.9, "model faces +Z after exiting vault (got %s)" % facing)
+	var dummy_ahead := spawn_dummy(main.player.global_position + Vector3(0, 0, 1.5))
+	main.player.input.press_combat(&"attack_light")
+	await ticks(20)
+	check(dummy_health(dummy_ahead).current < 100.0, "melee swing hits in front (+Z), not behind the back")
+	main.queue_free()
+	await tree.process_frame
+
+
+func test_boss_shockwave_is_blocked_by_solid_wall_and_respects_dodge_iframes() -> void:
+	# Wall in PlayerTestCase sits at z = -15.5..-14.5.
+	var player := await spawn_settled_player(Vector3(0, 0.05, -13.5))
+	var boss := BOSS_SCENE.instantiate() as BossController
+	boss.position = Vector3(0, 0.05, -16.5) # 3 m away, within 4.8 m radius, but across solid wall!
+	boss.ai_enabled = false
+	world.add_child(boss)
+	await ticks(5)
+	boss.target = player
+	boss._trigger_shockwave_damage()
+	check_near(player.health.current, 100.0, 0.001, "solid wall blocks boss shockwave")
+
+	# Move player to the same side as the boss: shockwave hits when vulnerable, misses during i-frames.
+	player.teleport_to(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, -19.5)))
+	await ticks(5)
+	player.health.set_invulnerable(&"dodge", true)
+	boss._trigger_shockwave_damage()
+	check_near(player.health.current, 100.0, 0.001, "dodge i-frames absorb boss shockwave")
+	player.health.set_invulnerable(&"dodge", false)
+	boss._trigger_shockwave_damage()
+	check(player.health.current < 100.0, "unobstructed shockwave damages vulnerable player")
+
+
+func test_woods_barricade_seals_alcove_and_inventory_focus_survives_reopen() -> void:
+	var main := _boot_main()
+	await ticks(15)
+	# Try walking around WoodsBarricade at x = 15.2, z = -23.0 (near SouthWall) -> must be blocked!
+	main.player.teleport_to(Transform3D(Basis.IDENTITY, Vector3(13.0, 0.05, -23.1)))
+	await ticks(5)
+	main.player.input.move_vector = Vector2(1, 0) # walk +X toward alcove gap
+	await ticks(80)
+	check(main.player.global_position.x < 15.2,
+			"cannot slip around WoodsBarricade into EasternBrushAlcove (x %.2f)" % main.player.global_position.x)
+	main.player.input.move_vector = Vector2.ZERO
+
+	# Re-opening InventoryPanel twice and clicking Use must keep keyboard/gamepad focus valid.
+	main.inventory.add_item(&"health_potion", 2)
+	main.player.health.apply_damage(30.0)
+	main.menus.open_inventory()
+	await ticks(2)
+	main.menus.close_all()
+	await ticks(2)
+	main.menus.open_inventory()
+	await ticks(3)
+	var focused := main.get_viewport().gui_get_focus_owner()
+	check(focused != null and not focused.is_queued_for_deletion(),
+			"InventoryPanel focuses a live button on second open")
+	main.menus.close_all()
 	main.queue_free()
 	await tree.process_frame

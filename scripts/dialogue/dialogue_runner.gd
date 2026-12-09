@@ -138,7 +138,7 @@ func apply_actions(actions: Variant) -> void:
 			continue
 		var act := raw as Dictionary
 		if act.has("start_quest") and _quests != null:
-			_quests.start_quest(StringName(String(act["start_quest"])), _inventory)
+			_quests.start_quest(StringName(String(act["start_quest"])), _inventory, _world_state)
 		if act.has("complete_quest") and _quests != null:
 			_quests.complete_quest(StringName(String(act["complete_quest"])), _inventory)
 		if act.has("give_item") and _inventory != null:

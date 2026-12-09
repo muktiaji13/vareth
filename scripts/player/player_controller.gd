@@ -233,6 +233,25 @@ func revive() -> void:
 	revived.emit()
 
 
+## Restores HP/Mana from a save file cleanly (clears Dead state, resets cooldowns & timers).
+func restore_vitals(hp: float, mana_val: float) -> void:
+	var was_dead := is_dead()
+	health.reset()
+	health.current = clampf(hp, 1.0, health.max_health)
+	health.changed.emit(health.current, health.max_health)
+	_hit_invulnerability_left = 0.0
+	dodge_cooldown_left = 0.0
+	mana.regen_enabled = true
+	mana.current = clampf(mana_val, 0.0, mana.max_mana)
+	mana.changed.emit(mana.current, mana.max_mana)
+	spell_caster.reset_cooldowns()
+	spell_caster.clear_active_projectiles()
+	camera_rig.trauma = 0.0
+	hitbox.deactivate()
+	if was_dead:
+		revived.emit()
+
+
 func _tick_combat_timers(delta: float) -> void:
 	dodge_cooldown_left = maxf(dodge_cooldown_left - delta, 0.0)
 	if _hit_invulnerability_left > 0.0:
@@ -264,14 +283,18 @@ func _on_died() -> void:
 
 ## Sets the point respawns return to and moves the player there.
 func set_spawn(spawn: Transform3D) -> void:
-	spawn_transform = spawn
+	spawn_transform = Transform3D(Basis.IDENTITY, spawn.origin)
 	teleport_to(spawn)
 
 
 ## `restore_control` = false moves the body but leaves the state machine alone (a corpse
-## returning from outside the world must stay dead).
+## returning from outside the world must stay dead). Keeps Player root unrotated so local
+## model yaw always matches world yaw.
 func teleport_to(destination: Transform3D, restore_control: bool = true) -> void:
-	global_transform = destination
+	var spawn_yaw := destination.basis.get_euler().y
+	global_transform = Transform3D(Basis.IDENTITY, destination.origin)
+	if absf(spawn_yaw) > 0.0001:
+		model.rotation.y = spawn_yaw
 	velocity = Vector3.ZERO
 	last_vertical_speed = 0.0
 	coyote_available = false

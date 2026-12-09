@@ -170,6 +170,8 @@ func set_modal_open(open: bool) -> void:
 	_modal_open = open
 	if open:
 		_prompt_label.visible = false
+	elif is_instance_valid(_player):
+		_on_focus_changed(_player.interaction_sensor.current)
 	_update_crosshair()
 
 

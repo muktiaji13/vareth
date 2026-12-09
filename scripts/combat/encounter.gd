@@ -10,6 +10,7 @@ signal enemy_died(enemy: EnemyController)
 
 @export var enemy_scene: PackedScene
 @export var spawn_group: StringName = &"enemy_spawn"
+@export var handle_retry_input := true
 
 var player: PlayerController
 ## Optional root node to restrict spawn lookup (used when swapping zones cleanly).
@@ -67,7 +68,7 @@ func retry() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"retry") and player != null and player.is_dead():
+	if handle_retry_input and event.is_action_pressed(&"retry") and player != null and player.is_dead():
 		retry()
 
 

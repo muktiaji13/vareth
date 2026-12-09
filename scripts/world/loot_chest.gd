@@ -8,8 +8,12 @@ signal opened(contents: Dictionary, world_flag: String)
 @export var world_flag := ""
 ## Item id (String) -> int count.
 @export var contents: Dictionary = {}
+## Optional WorldState flag required before this chest can be opened.
+@export var required_flag := ""
+@export var locked_message := "The chest is sealed."
 
 var is_opened := false
+var _unlocked := true
 
 @onready var _lid_pivot: Node3D = $LidPivot
 @onready var _gem: MeshInstance3D = $Gem
@@ -19,9 +23,11 @@ func _ready() -> void:
 	super._ready()
 	if _gem != null and _gem.material_override is StandardMaterial3D:
 		_gem.material_override = _gem.material_override.duplicate()
+	_unlocked = required_flag.is_empty()
 
 
 func apply_world_state(world_state: WorldState) -> void:
+	_unlocked = required_flag.is_empty() or (world_state != null and world_state.has_flag(required_flag))
 	if world_state != null and not world_flag.is_empty() and world_state.has_flag(world_flag):
 		_snap_open()
 
@@ -33,6 +39,8 @@ func can_interact(_interactor: Node) -> bool:
 func _on_interact(_interactor: Node) -> String:
 	if is_opened:
 		return ""
+	if not _unlocked:
+		return locked_message
 	is_opened = true
 	if _lid_pivot != null:
 		var tween := create_tween()

@@ -38,6 +38,8 @@ static func save_atomic(path: String, data: Dictionary) -> Error:
 	var abs_tmp := ProjectSettings.globalize_path(tmp_path)
 	var abs_bak := ProjectSettings.globalize_path(path + ".bak")
 	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(path + ".bak"):
+			DirAccess.remove_absolute(abs_bak) # Windows rename fails if destination exists
 		var bak_err := DirAccess.rename_absolute(abs_path, abs_bak)
 		if bak_err != OK:
 			return bak_err

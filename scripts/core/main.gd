@@ -42,6 +42,7 @@ func _ready() -> void:
 	_ui_audio.name = &"UiAudio"
 	_ui_audio.bus = &"SFX"
 	_ui_audio.max_polyphony = 4
+	_ui_audio.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_ui_audio)
 
 	inventory.load_default_items()
@@ -57,10 +58,12 @@ func _ready() -> void:
 	menus.toast_requested.connect(hud.show_message)
 
 	inventory.changed.connect(_on_inventory_changed)
+	inventory.item_used.connect(func(_item: ItemDefinition) -> void: _play_sfx(SFX_POTION))
 	quests.quest_started.connect(_on_quest_started)
 	quests.quest_updated.connect(_on_quest_updated)
 	quests.quest_completed.connect(_on_quest_completed)
 
+	encounter.handle_retry_input = false
 	encounter.setup(player)
 	encounter.enemy_died.connect(_on_enemy_died)
 	encounter.cleared.connect(_on_encounter_cleared)
@@ -70,7 +73,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if menus.is_any_open() or player.is_dead():
+	if menus.is_any_open():
+		return
+	if player.is_dead():
+		if event.is_action_pressed(&"retry"):
+			retry_from_checkpoint()
 		return
 	if event.is_action_pressed(&"quick_heal"):
 		_use_quick_potion(&"health_potion", "Health Potion")
@@ -78,8 +85,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_use_quick_potion(&"mana_potion", "Mana Potion")
 
 
+func retry_from_checkpoint() -> void:
+	if checkpoint_zone_id != current_zone_id:
+		load_zone(checkpoint_zone_id, &"default", false, checkpoint_position, null, false)
+		player.restore_vitals(player.health.max_health, player.mana.max_mana)
+		player.spawn_transform = Transform3D(Basis.IDENTITY, checkpoint_position)
+		return
+	player.spawn_transform = Transform3D(Basis.IDENTITY, checkpoint_position)
+	player.revive()
+	encounter.reset()
+
+
 func load_zone(zone_id: StringName, spawn_name: StringName = &"default", do_autosave: bool = false,
-		explicit_position: Variant = null, explicit_yaw: Variant = null) -> bool:
+		explicit_position: Variant = null, explicit_yaw: Variant = null,
+		update_checkpoint: bool = true) -> bool:
 	var scene_path := String(ZONE_SCENES.get(zone_id, ""))
 	if scene_path.is_empty():
 		push_error("MainGame: unknown zone_id '%s'" % zone_id)
@@ -100,19 +119,22 @@ func load_zone(zone_id: StringName, spawn_name: StringName = &"default", do_auto
 		_current_zone = null
 
 	current_zone_id = zone_id
+	world_state.set_flag("visited_zone_" + String(zone_id), true)
 	_current_zone = packed.instantiate() as Node3D
 	zone_container.add_child(_current_zone)
 	_wire_zone(_current_zone)
 
 	var spawn_xform := _resolve_spawn(_current_zone, spawn_name)
+	var spawn_yaw := spawn_xform.basis.get_euler().y
 	if explicit_position is Vector3:
 		spawn_xform = Transform3D(Basis.IDENTITY, explicit_position as Vector3)
+		spawn_yaw = 0.0
 	player.set_spawn(spawn_xform)
-	if explicit_yaw is float:
-		player.camera_rig.yaw = float(explicit_yaw)
-		player.camera_rig.snap_to_target()
-	checkpoint_zone_id = zone_id
-	checkpoint_position = spawn_xform.origin
+	player.camera_rig.yaw = float(explicit_yaw) if explicit_yaw is float else spawn_yaw
+	player.camera_rig.snap_to_target()
+	if update_checkpoint:
+		checkpoint_zone_id = zone_id
+		checkpoint_position = spawn_xform.origin
 
 	encounter.zone_root = _current_zone
 	encounter.start()
@@ -145,6 +167,8 @@ func capture_save_data() -> Dictionary:
 
 
 func save_game(path: String = "") -> Error:
+	if player.is_dead():
+		return ERR_UNAVAILABLE
 	var target := save_path if path.is_empty() else path
 	return SaveSystem.save_atomic(target, capture_save_data())
 
@@ -169,20 +193,20 @@ func apply_save_data(data: Dictionary) -> void:
 	var pos := Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
 	var yaw := float(p.get("yaw", 0.0))
 	var target_zone := StringName(String(data["zone_id"]))
-	load_zone(target_zone, &"default", false, pos, yaw)
-	var saved_hp := clampf(float(p["hp"]), 1.0, player.health.max_health)
-	player.health.current = saved_hp
-	player.health.changed.emit(player.health.current, player.health.max_health)
-	var saved_mana := clampf(float(p["mana"]), 0.0, player.mana.max_mana)
-	player.mana.current = saved_mana
-	player.mana.changed.emit(player.mana.current, player.mana.max_mana)
+	load_zone(target_zone, &"default", false, pos, yaw, false)
+	player.restore_vitals(float(p["hp"]), float(p["mana"]))
+	checkpoint_zone_id = target_zone
+	checkpoint_position = pos
 	if data.has("checkpoint") and data["checkpoint"] is Dictionary:
 		var cp: Dictionary = data["checkpoint"]
 		checkpoint_zone_id = StringName(String(cp.get("zone_id", String(target_zone))))
 		var cp_pos = cp.get("pos", pos_arr)
 		if cp_pos is Array and (cp_pos as Array).size() == 3:
 			checkpoint_position = Vector3(float(cp_pos[0]), float(cp_pos[1]), float(cp_pos[2]))
+	if checkpoint_zone_id == current_zone_id:
+		player.spawn_transform = Transform3D(Basis.IDENTITY, checkpoint_position)
 	quests.sync_inventory(inventory)
+	quests.sync_world_state(world_state)
 	_refresh_npc_markers()
 
 
@@ -242,12 +266,14 @@ func _refresh_npc_markers() -> void:
 			npc.set_marker(quests.get_npc_marker(npc.npc_id))
 
 
-func _refresh_zone_portals() -> void:
+func _refresh_zone_locks() -> void:
 	if _current_zone == null or not is_instance_valid(_current_zone):
 		return
 	for node in _all_descendants(_current_zone):
 		if node is ZonePortal:
 			(node as ZonePortal).apply_world_state(world_state)
+		elif node is LootChest:
+			(node as LootChest).apply_world_state(world_state)
 
 
 # --- Gameplay event handlers ------------------------------------------------
@@ -333,8 +359,9 @@ func _on_boss_engaged(boss: BossController) -> void:
 func _on_boss_defeated(boss: BossController) -> void:
 	if not boss.definition.world_flag.is_empty():
 		world_state.set_flag(boss.definition.world_flag, true)
+	world_state.set_flag("boss_defeated_" + String(boss.get_boss_id()), true)
 	quests.notify_boss_defeated(boss.get_boss_id())
-	_refresh_zone_portals()
+	_refresh_zone_locks()
 	_refresh_npc_markers()
 	_play_sfx(SFX_QUEST)
 	hud.show_message("The Fractured Warden defeated! Claim the Relic Chest or take the Return Portal.")
@@ -379,7 +406,6 @@ func _use_quick_potion(item_id: StringName, fallback_name: String) -> void:
 		hud.show_message("No %s left" % fallback_name)
 		return
 	if inventory.use_item(item_id, player):
-		_play_sfx(SFX_POTION)
 		hud.show_message("Used " + fallback_name)
 	else:
 		hud.show_message("Already full")
@@ -388,10 +414,10 @@ func _use_quick_potion(item_id: StringName, fallback_name: String) -> void:
 func _on_manual_save_requested() -> void:
 	var err := save_game(save_path)
 	if err == OK:
-		menus.pause_menu.set_status("Game saved.")
+		menus.pause_menu.set_status("Game saved.", _has_any_save())
 		hud.show_message("Game saved.")
 	else:
-		menus.pause_menu.set_status("Save failed: " + error_string(err))
+		menus.pause_menu.set_status("Save failed: " + error_string(err), _has_any_save())
 
 
 func _on_manual_load_requested() -> void:
@@ -399,7 +425,7 @@ func _on_manual_load_requested() -> void:
 		menus.close_all()
 		hud.show_message("Save loaded.")
 	else:
-		menus.pause_menu.set_status("No valid save found.")
+		menus.pause_menu.set_status("No valid save found.", _has_any_save())
 
 
 func _has_any_save() -> bool:

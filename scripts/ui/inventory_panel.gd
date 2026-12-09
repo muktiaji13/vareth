@@ -83,6 +83,7 @@ func refresh() -> void:
 	_equipped_label.text = "Equipped Weapon: %s (+%d Melee Damage)" % [weapon.display_name, int(weapon.attack_bonus)] \
 			if weapon != null else "Equipped Weapon: None (Standard Blade)"
 	for child in _list_box.get_children():
+		_list_box.remove_child(child)
 		child.queue_free()
 	var entries := _inventory.get_entries()
 	if entries.is_empty():
@@ -142,6 +143,8 @@ func refresh() -> void:
 					item_used_feedback.emit("Equipped " + item.display_name)
 			)
 			row.add_child(eq_btn)
+	if visible:
+		_focus_first()
 
 
 func _focus_first() -> void:

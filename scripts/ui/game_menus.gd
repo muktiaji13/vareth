@@ -12,6 +12,7 @@ enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL }
 
 var active_screen: Screen = Screen.NONE
 var _hud: Hud
+var _player: PlayerController
 var _save_check_callable: Callable
 
 var pause_menu := PauseMenu.new()
@@ -41,6 +42,7 @@ func _ready() -> void:
 func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: PlayerController,
 		has_save_fn: Callable) -> void:
 	_hud = hud
+	_player = player
 	_save_check_callable = has_save_fn
 	inventory_panel.bind(inventory, player)
 	journal_panel.bind(quests)
@@ -56,13 +58,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"inventory"):
 		if active_screen == Screen.INVENTORY:
 			close_all()
-		elif active_screen == Screen.NONE:
+		elif active_screen == Screen.NONE and not _is_player_dead():
 			open_inventory()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"journal"):
 		if active_screen == Screen.JOURNAL:
 			close_all()
-		elif active_screen == Screen.NONE:
+		elif active_screen == Screen.NONE and not _is_player_dead():
 			open_journal()
 		get_viewport().set_input_as_handled()
 
@@ -71,8 +73,8 @@ func open_pause() -> void:
 	_close_panels_only()
 	active_screen = Screen.PAUSE
 	var has_save := bool(_save_check_callable.call()) if _save_check_callable.is_valid() else false
-	pause_menu.open(has_save)
-	_apply_pause_state(true, true)
+	pause_menu.open(has_save, not _is_player_dead())
+	_apply_pause_state(true)
 
 
 func open_dialogue(runner: DialogueRunner) -> bool:
@@ -81,32 +83,43 @@ func open_dialogue(runner: DialogueRunner) -> bool:
 		close_all()
 		return false
 	active_screen = Screen.DIALOGUE
-	_apply_pause_state(true, false)
+	_apply_pause_state(true)
 	return true
 
 
 func open_inventory() -> void:
+	if _is_player_dead():
+		return
 	_close_panels_only()
 	active_screen = Screen.INVENTORY
 	inventory_panel.open()
-	_apply_pause_state(true, false)
+	_apply_pause_state(true)
 
 
 func open_journal() -> void:
+	if _is_player_dead():
+		return
 	_close_panels_only()
 	active_screen = Screen.JOURNAL
 	journal_panel.open()
-	_apply_pause_state(true, false)
+	_apply_pause_state(true)
 
 
 func close_all() -> void:
 	_close_panels_only()
 	active_screen = Screen.NONE
-	_apply_pause_state(false, false)
+	if is_instance_valid(_player):
+		_player.input.clear_buffers()
+		Input.action_release(&"jump") # prevent Space confirming a modal button from jumping
+	_apply_pause_state(false)
 
 
 func is_any_open() -> bool:
 	return active_screen != Screen.NONE
+
+
+func _is_player_dead() -> bool:
+	return is_instance_valid(_player) and _player.is_dead()
 
 
 func _close_panels_only() -> void:
@@ -116,9 +129,9 @@ func _close_panels_only() -> void:
 	journal_panel.close()
 
 
-func _apply_pause_state(paused: bool, show_pause_label: bool) -> void:
+func _apply_pause_state(paused: bool) -> void:
 	get_tree().paused = paused
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
 	if _hud != null:
 		_hud.set_modal_open(paused)
-		_hud.show_pause(show_pause_label)
+		_hud.show_pause(false)

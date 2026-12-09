@@ -61,4 +61,9 @@ func apply_world_state(world_state: WorldState) -> void:
 		return
 	if world_state.has_flag(world_flag):
 		is_burned = true
+		process_mode = Node.PROCESS_MODE_DISABLED
+		monitorable = false
+		if _collision != null:
+			_collision.disabled = true
+		visible = false
 		queue_free()

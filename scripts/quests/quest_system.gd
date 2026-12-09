@@ -68,7 +68,8 @@ func get_state_name(quest_id: StringName) -> String:
 			return "locked"
 
 
-func start_quest(quest_id: StringName, inventory: InventorySystem = null) -> bool:
+func start_quest(quest_id: StringName, inventory: InventorySystem = null,
+		world_state: WorldState = null) -> bool:
 	var quest := get_definition(quest_id)
 	if quest == null or get_state(quest_id) != QuestState.AVAILABLE:
 		return false
@@ -79,6 +80,8 @@ func start_quest(quest_id: StringName, inventory: InventorySystem = null) -> boo
 	_progress[quest_id] = prog
 	if inventory != null:
 		_sync_quest_inventory(quest, inventory)
+	if world_state != null:
+		_sync_quest_world_state(quest, world_state)
 	quest_started.emit(quest)
 	changed.emit()
 	return true
@@ -153,6 +156,23 @@ func sync_inventory(inventory: InventorySystem) -> void:
 			continue
 		var quest := get_definition(quest_id)
 		if _sync_quest_inventory(quest, inventory):
+			any_changed = true
+			quest_updated.emit(quest)
+	if any_changed:
+		changed.emit()
+
+
+## Reconciles active VISIT_ZONE / DEFEAT_BOSS objectives against WorldState (prevents soft-locks
+## when the player enters a dungeon or defeats a boss before accepting the quest).
+func sync_world_state(world_state: WorldState) -> void:
+	if world_state == null:
+		return
+	var any_changed := false
+	for quest_id in _order:
+		if get_state(quest_id) != QuestState.ACTIVE:
+			continue
+		var quest := get_definition(quest_id)
+		if _sync_quest_world_state(quest, world_state):
 			any_changed = true
 			quest_updated.emit(quest)
 	if any_changed:
@@ -271,5 +291,21 @@ func _sync_quest_inventory(quest: QuestDefinition, inventory: InventorySystem) -
 			var next := mini(inventory.get_count(obj.target_id), obj.required_count)
 			if next != prev:
 				prog[obj.id] = next
+				quest_changed = true
+	return quest_changed
+
+
+func _sync_quest_world_state(quest: QuestDefinition, world_state: WorldState) -> bool:
+	var prog: Dictionary = _progress[quest.id]
+	var quest_changed := false
+	for obj in quest.objectives:
+		var flag := ""
+		if obj.kind == QuestObjective.Kind.VISIT_ZONE:
+			flag = "visited_zone_" + String(obj.target_id)
+		elif obj.kind == QuestObjective.Kind.DEFEAT_BOSS:
+			flag = "boss_defeated_" + String(obj.target_id)
+		if not flag.is_empty() and world_state.has_flag(flag):
+			if int(prog.get(obj.id, 0)) < obj.required_count:
+				prog[obj.id] = obj.required_count
 				quest_changed = true
 	return quest_changed

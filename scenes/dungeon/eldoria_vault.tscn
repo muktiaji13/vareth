@@ -235,12 +235,12 @@ agent_height = 1.8
 agent_radius = 0.6
 agent_max_climb = 0.4
 
-[node name="EldoriaVault" type="Node3D" unique_id=1395842872]
+[node name="EldoriaVault" type="Node3D" unique_id=330178588]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1381117315]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=64798105]
 environment = SubResource("Environment_tn0ry")
 
-[node name="VaultLight" type="DirectionalLight3D" parent="." unique_id=89800236]
+[node name="VaultLight" type="DirectionalLight3D" parent="." unique_id=2083072963]
 transform = Transform3D(0.9396926, -0.28016648, 0.1961747, 0, 0.57357645, 0.81915206, -0.34202012, -0.76975113, 0.53898555, 0, 0, 0)
 light_color = Color(0.76, 0.82, 1, 1)
 light_energy = 0.72
@@ -248,355 +248,355 @@ shadow_enabled = true
 directional_shadow_mode = 0
 directional_shadow_max_distance = 70.0
 
-[node name="VaultGeometry" type="Node3D" parent="." unique_id=814233760]
+[node name="VaultGeometry" type="Node3D" parent="." unique_id=1883663920]
 
-[node name="Floor" type="StaticBody3D" parent="VaultGeometry" unique_id=514968292]
+[node name="Floor" type="StaticBody3D" parent="VaultGeometry" unique_id=1481600031]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -29)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Floor" unique_id=2055134401]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Floor" unique_id=468302422]
 material_override = SubResource("StandardMaterial3D_aefx7")
 mesh = SubResource("BoxMesh_iciok")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Floor" unique_id=512251695]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Floor" unique_id=638142046]
 shape = SubResource("BoxShape3D_ikuet")
 
-[node name="RunePath" type="MeshInstance3D" parent="VaultGeometry" unique_id=945128569]
+[node name="RunePath" type="MeshInstance3D" parent="VaultGeometry" unique_id=1765058307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21)
 material_override = SubResource("StandardMaterial3D_m0h6p")
 mesh = SubResource("BoxMesh_irt5h")
 
-[node name="SanctumDais" type="MeshInstance3D" parent="VaultGeometry" unique_id=1177141881]
+[node name="SanctumDais" type="MeshInstance3D" parent="VaultGeometry" unique_id=1797410444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -54)
 material_override = SubResource("StandardMaterial3D_m0h6p")
 mesh = SubResource("BoxMesh_8hjw8")
 
-[node name="EntrySouth" type="StaticBody3D" parent="VaultGeometry" unique_id=1594145697]
+[node name="EntrySouth" type="StaticBody3D" parent="VaultGeometry" unique_id=1522043994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 11)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/EntrySouth" unique_id=593533933]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/EntrySouth" unique_id=272552170]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_xvqhn")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/EntrySouth" unique_id=1342299725]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/EntrySouth" unique_id=1551118305]
 shape = SubResource("BoxShape3D_pk1cj")
 
-[node name="EntryWest" type="StaticBody3D" parent="VaultGeometry" unique_id=1222225856]
+[node name="EntryWest" type="StaticBody3D" parent="VaultGeometry" unique_id=2046544696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2.75, 2.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/EntryWest" unique_id=798626706]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/EntryWest" unique_id=673168827]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_s0te7")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/EntryWest" unique_id=1783874771]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/EntryWest" unique_id=1148324799]
 shape = SubResource("BoxShape3D_mvo10")
 
-[node name="EntryEast" type="StaticBody3D" parent="VaultGeometry" unique_id=157226512]
+[node name="EntryEast" type="StaticBody3D" parent="VaultGeometry" unique_id=785054898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2.75, 2.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/EntryEast" unique_id=1076030177]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/EntryEast" unique_id=1919850660]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_ij7xe")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/EntryEast" unique_id=372373492]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/EntryEast" unique_id=2007973991]
 shape = SubResource("BoxShape3D_gq88t")
 
-[node name="HallStepW" type="StaticBody3D" parent="VaultGeometry" unique_id=1903588329]
+[node name="HallStepW" type="StaticBody3D" parent="VaultGeometry" unique_id=1698760558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 2.75, -6)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallStepW" unique_id=97259694]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallStepW" unique_id=1793887666]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_hqsbr")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallStepW" unique_id=2048888625]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallStepW" unique_id=256728790]
 shape = SubResource("BoxShape3D_h8dhr")
 
-[node name="HallStepE" type="StaticBody3D" parent="VaultGeometry" unique_id=1724435804]
+[node name="HallStepE" type="StaticBody3D" parent="VaultGeometry" unique_id=132689323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.75, -6)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallStepE" unique_id=935641738]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallStepE" unique_id=1037134523]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_v0mfr")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallStepE" unique_id=1513087108]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallStepE" unique_id=1856945061]
 shape = SubResource("BoxShape3D_h7cf2")
 
-[node name="HallWest" type="StaticBody3D" parent="VaultGeometry" unique_id=1200110890]
+[node name="HallWest" type="StaticBody3D" parent="VaultGeometry" unique_id=1820772611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.75, -16)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallWest" unique_id=137297442]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallWest" unique_id=1535820074]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_wv652")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallWest" unique_id=2097770507]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallWest" unique_id=1312027209]
 shape = SubResource("BoxShape3D_o3avc")
 
-[node name="HallEast" type="StaticBody3D" parent="VaultGeometry" unique_id=1230785779]
+[node name="HallEast" type="StaticBody3D" parent="VaultGeometry" unique_id=1376073364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.75, -16)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallEast" unique_id=576370183]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallEast" unique_id=1182834179]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_t064e")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallEast" unique_id=977330363]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallEast" unique_id=1894552773]
 shape = SubResource("BoxShape3D_aw0vw")
 
-[node name="HallPillar_-4_-12" type="StaticBody3D" parent="VaultGeometry" unique_id=697710737]
+[node name="HallPillar_-4_-12" type="StaticBody3D" parent="VaultGeometry" unique_id=1777489658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.4, -12)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_-4_-12" unique_id=1236036649]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_-4_-12" unique_id=1404195290]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_xx7mo")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_-4_-12" unique_id=33331572]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_-4_-12" unique_id=1467613125]
 shape = SubResource("BoxShape3D_j7gmt")
 
-[node name="Crystal_-4_-12" type="MeshInstance3D" parent="VaultGeometry" unique_id=2071344279]
+[node name="Crystal_-4_-12" type="MeshInstance3D" parent="VaultGeometry" unique_id=556351454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 5.1, -12)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_gfvb6")
 
-[node name="HallPillar_4_-12" type="StaticBody3D" parent="VaultGeometry" unique_id=577918898]
+[node name="HallPillar_4_-12" type="StaticBody3D" parent="VaultGeometry" unique_id=361494860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.4, -12)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_4_-12" unique_id=1176739845]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_4_-12" unique_id=902877605]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_ici4r")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_4_-12" unique_id=830129806]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_4_-12" unique_id=1750955731]
 shape = SubResource("BoxShape3D_2po5b")
 
-[node name="Crystal_4_-12" type="MeshInstance3D" parent="VaultGeometry" unique_id=1936955956]
+[node name="Crystal_4_-12" type="MeshInstance3D" parent="VaultGeometry" unique_id=1623993762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 5.1, -12)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_als5p")
 
-[node name="HallPillar_-4_-20" type="StaticBody3D" parent="VaultGeometry" unique_id=2105345929]
+[node name="HallPillar_-4_-20" type="StaticBody3D" parent="VaultGeometry" unique_id=2038529568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.4, -20)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_-4_-20" unique_id=2112399880]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_-4_-20" unique_id=581227029]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_l4xik")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_-4_-20" unique_id=1298382299]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_-4_-20" unique_id=1340182965]
 shape = SubResource("BoxShape3D_ylfqs")
 
-[node name="Crystal_-4_-20" type="MeshInstance3D" parent="VaultGeometry" unique_id=702528570]
+[node name="Crystal_-4_-20" type="MeshInstance3D" parent="VaultGeometry" unique_id=1779720070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 5.1, -20)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_xvawn")
 
-[node name="HallPillar_4_-20" type="StaticBody3D" parent="VaultGeometry" unique_id=51376282]
+[node name="HallPillar_4_-20" type="StaticBody3D" parent="VaultGeometry" unique_id=674242427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.4, -20)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_4_-20" unique_id=1487307011]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/HallPillar_4_-20" unique_id=1049614021]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_lvouk")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_4_-20" unique_id=1590686948]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/HallPillar_4_-20" unique_id=2001347089]
 shape = SubResource("BoxShape3D_igpxy")
 
-[node name="Crystal_4_-20" type="MeshInstance3D" parent="VaultGeometry" unique_id=1935491458]
+[node name="Crystal_4_-20" type="MeshInstance3D" parent="VaultGeometry" unique_id=933888073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 5.1, -20)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_c4u6e")
 
-[node name="ChokeW" type="StaticBody3D" parent="VaultGeometry" unique_id=1018553088]
+[node name="ChokeW" type="StaticBody3D" parent="VaultGeometry" unique_id=1400558135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 2.75, -27.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/ChokeW" unique_id=1596724470]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/ChokeW" unique_id=1831794401]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_smgsc")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/ChokeW" unique_id=777706177]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/ChokeW" unique_id=1393765206]
 shape = SubResource("BoxShape3D_r07sw")
 
-[node name="ChokeE" type="StaticBody3D" parent="VaultGeometry" unique_id=2050311732]
+[node name="ChokeE" type="StaticBody3D" parent="VaultGeometry" unique_id=556111982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 2.75, -27.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/ChokeE" unique_id=39012541]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/ChokeE" unique_id=2081155603]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_ygr6d")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/ChokeE" unique_id=1406350782]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/ChokeE" unique_id=499656231]
 shape = SubResource("BoxShape3D_s7igb")
 
-[node name="PassWest" type="StaticBody3D" parent="VaultGeometry" unique_id=504959879]
+[node name="PassWest" type="StaticBody3D" parent="VaultGeometry" unique_id=1176654488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.75, -34)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/PassWest" unique_id=1848745096]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/PassWest" unique_id=1418623548]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_xupfe")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/PassWest" unique_id=1214600600]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/PassWest" unique_id=1367369726]
 shape = SubResource("BoxShape3D_nkxxx")
 
-[node name="PassEast" type="StaticBody3D" parent="VaultGeometry" unique_id=536445578]
+[node name="PassEast" type="StaticBody3D" parent="VaultGeometry" unique_id=465856252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.75, -34)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/PassEast" unique_id=963874420]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/PassEast" unique_id=761725391]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_i3fp2")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/PassEast" unique_id=1674522800]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/PassEast" unique_id=530782229]
 shape = SubResource("BoxShape3D_cm52r")
 
-[node name="SanctumEntryW" type="StaticBody3D" parent="VaultGeometry" unique_id=1120228714]
+[node name="SanctumEntryW" type="StaticBody3D" parent="VaultGeometry" unique_id=616476760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3, -40.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumEntryW" unique_id=1789704768]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumEntryW" unique_id=2144215240]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_rf2dy")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumEntryW" unique_id=190957267]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumEntryW" unique_id=453999302]
 shape = SubResource("BoxShape3D_pfsr2")
 
-[node name="SanctumEntryE" type="StaticBody3D" parent="VaultGeometry" unique_id=1189833084]
+[node name="SanctumEntryE" type="StaticBody3D" parent="VaultGeometry" unique_id=957993506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3, -40.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumEntryE" unique_id=1770139151]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumEntryE" unique_id=1190977878]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_u40ue")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumEntryE" unique_id=567578625]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumEntryE" unique_id=2004415573]
 shape = SubResource("BoxShape3D_sgbeb")
 
-[node name="SanctumWest" type="StaticBody3D" parent="VaultGeometry" unique_id=536878229]
+[node name="SanctumWest" type="StaticBody3D" parent="VaultGeometry" unique_id=1821407513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 3, -54.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumWest" unique_id=189812513]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumWest" unique_id=686743542]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_oaorb")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumWest" unique_id=194678108]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumWest" unique_id=487594823]
 shape = SubResource("BoxShape3D_mbs3u")
 
-[node name="SanctumEast" type="StaticBody3D" parent="VaultGeometry" unique_id=926083674]
+[node name="SanctumEast" type="StaticBody3D" parent="VaultGeometry" unique_id=819971237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3, -54.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumEast" unique_id=906120562]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumEast" unique_id=734343673]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_ih6yn")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumEast" unique_id=73066154]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumEast" unique_id=516171501]
 shape = SubResource("BoxShape3D_b3bxl")
 
-[node name="SanctumNorth" type="StaticBody3D" parent="VaultGeometry" unique_id=708068359]
+[node name="SanctumNorth" type="StaticBody3D" parent="VaultGeometry" unique_id=144783107]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -68.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumNorth" unique_id=83350979]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/SanctumNorth" unique_id=1804186692]
 material_override = SubResource("StandardMaterial3D_ljans")
 mesh = SubResource("BoxMesh_vdvyo")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumNorth" unique_id=1260700475]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/SanctumNorth" unique_id=1627855155]
 shape = SubResource("BoxShape3D_xu7ey")
 
-[node name="Monolith_-9_-46" type="StaticBody3D" parent="VaultGeometry" unique_id=1627098045]
+[node name="Monolith_-9_-46" type="StaticBody3D" parent="VaultGeometry" unique_id=195103694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.8, -46.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_-9_-46" unique_id=1280211785]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_-9_-46" unique_id=1307799517]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_yhn7l")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_-9_-46" unique_id=1470686202]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_-9_-46" unique_id=1165890395]
 shape = SubResource("BoxShape3D_huypu")
 
-[node name="MonolithCrystal_-9_-46" type="MeshInstance3D" parent="VaultGeometry" unique_id=1404491783]
+[node name="MonolithCrystal_-9_-46" type="MeshInstance3D" parent="VaultGeometry" unique_id=101711844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 6.2, -46.5)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_mev1w")
 
-[node name="Monolith_9_-46" type="StaticBody3D" parent="VaultGeometry" unique_id=746642394]
+[node name="Monolith_9_-46" type="StaticBody3D" parent="VaultGeometry" unique_id=1750981698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.8, -46.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_9_-46" unique_id=1814057316]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_9_-46" unique_id=1971135902]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_4m1m3")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_9_-46" unique_id=973265626]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_9_-46" unique_id=700473293]
 shape = SubResource("BoxShape3D_4e0aj")
 
-[node name="MonolithCrystal_9_-46" type="MeshInstance3D" parent="VaultGeometry" unique_id=13346178]
+[node name="MonolithCrystal_9_-46" type="MeshInstance3D" parent="VaultGeometry" unique_id=1134521140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 6.2, -46.5)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_f566d")
 
-[node name="Monolith_-9_-62" type="StaticBody3D" parent="VaultGeometry" unique_id=637296038]
+[node name="Monolith_-9_-62" type="StaticBody3D" parent="VaultGeometry" unique_id=533183324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.8, -62)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_-9_-62" unique_id=462592699]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_-9_-62" unique_id=1847869959]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_p1pfo")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_-9_-62" unique_id=975534930]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_-9_-62" unique_id=73276960]
 shape = SubResource("BoxShape3D_msfu0")
 
-[node name="MonolithCrystal_-9_-62" type="MeshInstance3D" parent="VaultGeometry" unique_id=1604205803]
+[node name="MonolithCrystal_-9_-62" type="MeshInstance3D" parent="VaultGeometry" unique_id=1904489803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 6.2, -62)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_t7qww")
 
-[node name="Monolith_9_-62" type="StaticBody3D" parent="VaultGeometry" unique_id=1270743262]
+[node name="Monolith_9_-62" type="StaticBody3D" parent="VaultGeometry" unique_id=931066204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.8, -62)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_9_-62" unique_id=578294787]
+[node name="Mesh" type="MeshInstance3D" parent="VaultGeometry/Monolith_9_-62" unique_id=695254100]
 material_override = SubResource("StandardMaterial3D_hoyjo")
 mesh = SubResource("BoxMesh_4jvmp")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_9_-62" unique_id=157254579]
+[node name="Collision" type="CollisionShape3D" parent="VaultGeometry/Monolith_9_-62" unique_id=1414172452]
 shape = SubResource("BoxShape3D_0nthy")
 
-[node name="MonolithCrystal_9_-62" type="MeshInstance3D" parent="VaultGeometry" unique_id=112422089]
+[node name="MonolithCrystal_9_-62" type="MeshInstance3D" parent="VaultGeometry" unique_id=542643713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 6.2, -62)
 material_override = SubResource("StandardMaterial3D_wypj7")
 mesh = SubResource("BoxMesh_03c8n")
 
-[node name="Spawn_default" type="Marker3D" parent="." unique_id=217951519 groups=["player_spawn"]]
+[node name="Spawn_default" type="Marker3D" parent="." unique_id=481399724 groups=["player_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 5.5)
 
-[node name="VaultBeast_1" type="Marker3D" parent="." unique_id=378651715 groups=["enemy_spawn"]]
+[node name="VaultBeast_1" type="Marker3D" parent="." unique_id=1627646628 groups=["enemy_spawn"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3, 0.05, -15.5)
 
-[node name="VaultBeast_2" type="Marker3D" parent="." unique_id=402936161 groups=["enemy_spawn"]]
+[node name="VaultBeast_2" type="Marker3D" parent="." unique_id=1564024068 groups=["enemy_spawn"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0.05, -21.5)
 
-[node name="FracturedWarden" type="CharacterBody3D" parent="." unique_id=642001193 instance=ExtResource("1_qdx8o")]
+[node name="FracturedWarden" type="CharacterBody3D" parent="." unique_id=1699279527 instance=ExtResource("1_qdx8o")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.05, -56)
 script = ExtResource("2_yj6pe")
 definition = ExtResource("3_eef04")
 
-[node name="VaultExitPortal" type="Area3D" parent="." unique_id=72858840 instance=ExtResource("4_huu3p")]
+[node name="VaultExitPortal" type="Area3D" parent="." unique_id=554343303 instance=ExtResource("4_huu3p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.2)
 script = ExtResource("5_3u0sk")
 target_zone_id = &"eldoria"
 target_spawn_name = &"from_vault"
 prompt_text = "Exit to Whispering Woods"
 
-[node name="SanctumReturnPortal" type="Area3D" parent="." unique_id=1308630799 instance=ExtResource("4_huu3p")]
+[node name="SanctumReturnPortal" type="Area3D" parent="." unique_id=1218053951 instance=ExtResource("4_huu3p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -64.5)
 script = ExtResource("5_3u0sk")
 target_zone_id = &"eldoria"
@@ -605,18 +605,18 @@ required_flag = "boss_warden_defeated"
 locked_message = "Defeat The Fractured Warden to unseal the return portal."
 prompt_text = "Return to Eldoria Village"
 
-[node name="VaultBarricade" type="Area3D" parent="." unique_id=1560963238 instance=ExtResource("6_w0dmr")]
+[node name="VaultBarricade" type="Area3D" parent="." unique_id=1464506917 instance=ExtResource("6_w0dmr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27.5)
 script = ExtResource("7_cbtqa")
 world_flag = "barrier_vault_passage"
 
-[node name="SanctumWaystone" type="Area3D" parent="." unique_id=6028437 instance=ExtResource("8_ernxw")]
+[node name="SanctumWaystone" type="Area3D" parent="." unique_id=2008593577 instance=ExtResource("8_ernxw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -35)
 script = ExtResource("9_vp1f1")
 waystone_id = &"vault_sanctum"
 prompt_text = "Rest & Save at Waystone"
 
-[node name="VaultHallChest" type="Area3D" parent="." unique_id=707965096 instance=ExtResource("10_0rxol")]
+[node name="VaultHallChest" type="Area3D" parent="." unique_id=1379753569 instance=ExtResource("10_0rxol")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.6, 0, -17.5)
 script = ExtResource("11_7ob5v")
 world_flag = "chest_vault_hall"
@@ -627,7 +627,7 @@ contents = {
 prompt_text = "Open Chest"
 message = "Opened Vault Supply Chest: +1 Health Potion, +1 Mana Potion"
 
-[node name="SanctumRelicChest" type="Area3D" parent="." unique_id=1776674564 instance=ExtResource("10_0rxol")]
+[node name="SanctumRelicChest" type="Area3D" parent="." unique_id=535867756 instance=ExtResource("10_0rxol")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -65.5)
 script = ExtResource("11_7ob5v")
 world_flag = "chest_vault_sanctum"
@@ -636,8 +636,10 @@ contents = {
 "mana_potion": 1,
 "origin_shard_eldoria": 1
 }
+required_flag = "boss_warden_defeated"
+locked_message = "Defeat The Fractured Warden to unseal the Relic Chest."
 prompt_text = "Open Chest"
 message = "Claimed Eldoria Origin Shard + potions!"
 
-[node name="NavigationRegion" type="NavigationRegion3D" parent="." unique_id=591210505]
+[node name="NavigationRegion" type="NavigationRegion3D" parent="." unique_id=1859239793]
 navigation_mesh = SubResource("NavigationMesh_3sjcu")

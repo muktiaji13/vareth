@@ -67,8 +67,9 @@ func _init() -> void:
 	vbox.add_child(_status_label)
 
 
-func open(has_save_file: bool) -> void:
+func open(has_save_file: bool, can_save: bool = true) -> void:
 	visible = true
+	_save_btn.disabled = not can_save
 	_load_btn.disabled = not has_save_file
 	_status_label.text = ""
 	_resume_btn.grab_focus()
@@ -78,6 +79,6 @@ func close() -> void:
 	visible = false
 
 
-func set_status(text: String) -> void:
+func set_status(text: String, has_save_file: bool) -> void:
 	_status_label.text = text
-	_load_btn.disabled = false
+	_load_btn.disabled = not has_save_file
