@@ -15,7 +15,8 @@ signal dialogue_requested(npc: NpcInteractable)
 
 func _ready() -> void:
 	super._ready()
-	prompt_text = "Talk to " + display_name
+	if prompt_text.is_empty() or prompt_text == "Interact" or prompt_text == "Talk":
+		prompt_text = "Talk to " + display_name
 	if _cloak != null and _cloak.material_override is StandardMaterial3D:
 		var mat := (_cloak.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
 		mat.albedo_color = cloak_color

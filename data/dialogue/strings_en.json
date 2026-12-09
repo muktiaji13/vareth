@@ -41,5 +41,26 @@
   "VEYRA_AFTER": "With the Quarry surveyed, the path north to the Crystal Mine stands watched. Use the Field Forge anytime to shape Ashen gear.",
   "OPT_ACCEPT_QUARRY": "I'll mine the Ashen Iron and thin the Stone Constructs.",
   "OPT_ASK_CONSTRUCTS": "How do I fight the Stone Constructs?",
-  "OPT_TURNIN_QUARRY": "Here are the 3 Ashen Iron Ore — the Constructs are cleared."
+  "OPT_TURNIN_QUARRY": "Here are the 3 Ashen Iron Ore — the Constructs are cleared.",
+
+  "LYRA_INTRO": "Hold, wanderer. I am Lyra of The Veilbound. Beyond this threshold lies the Crystal Mine — and The Hollow Guardian, twisted by the same Rift anomalies tearing Vareth apart. Will you descend into the Heart of the Fracture?",
+  "LYRA_LORE_VEILBOUND": "The Restoration Order wants to rebuild the old cages; the Free Arcanists gamble with wild fire; and The Hollow feeds on the cracks. We Veilbound believe no single throne should ever bind The Origin again — yet legends speak of an ancient Codex sealed by Aether inside the Mine.",
+  "LYRA_ACCEPTED": "Enter the Crystal Mine, cross the Resonant Gallery, and defeat The Hollow Guardian. Claim the Ashen Core Origin Shard and step before The Origin Nexus — the future of Vareth will be yours to decide.",
+  "LYRA_ACTIVE": "The Crystal Mine stands open behind me. Watch for elemental conduits in the Resonant Gallery, and rest at the Sanctum Waystone before challenging The Hollow Guardian.",
+  "LYRA_HINT_CODEX": "In the Resonant Gallery's eastern alcove stands a golden Aether Pylon. Resonate it with Aether Shield to unseal the Codex of the First Fracture — combined with resolving Eldoria's Shard and calming the Quarry Rift, it unlocks a fourth path at the Nexus.",
+  "LYRA_READY_NEXUS": "The Hollow Guardian has fallen and the Ashen Shard answers your call. Step up to The Origin Nexus inside the Mine to shape Vareth's fate.",
+  "LYRA_POST_ENDING": "The convergence has spoken, and Vareth turns toward a new dawn. Whatever comes next, we walk into it with open eyes.",
+  "OPT_LYRA_ASK_VEILBOUND": "Who are The Veilbound — and what lies in the Mine?",
+  "OPT_LYRA_ACCEPT": "I will enter the Crystal Mine and confront The Hollow Guardian.",
+  "OPT_LYRA_ASK_CODEX": "Tell me about the hidden Codex.",
+
+  "NEXUS_SEALED": "Violent void currents lock The Origin Nexus. Defeat The Hollow Guardian before attempting to commune with the core.",
+  "NEXUS_CONVERGE": "The Origin Nexus hums in harmony with the fragment bound to you. Restoration, Liberation, Severance — or a deeper synthesis if you uncovered Vareth's full truth. How will you reshape the Fractured Realm?",
+  "NEXUS_DECIDED": "The Origin Nexus rests in quiet resonance, bearing the shape of your decree.",
+  "OPT_END_SYNTHESIS": "[Hidden Ending — Harmonic Synthesis] Use the Origin Codex to balance The Origin in living harmony.",
+  "OPT_END_RESTORATION": "[Restoration] Rebind The Origin and restore the warded order of old Vareth.",
+  "OPT_END_LIBERATION": "[Liberation] Release the shards so free, unbounded magic reshapes the world.",
+  "OPT_END_SEVERANCE": "[Severance] Cut Vareth's tether to The Origin forever to end all Fractures.",
+  "OPT_VIEW_EPILOGUE": "Reflect upon your ending epilogue.",
+  "NEXUS_NEED_SHARD": "The Hollow Guardian has fallen, yet the Ashen Core Shard still rests inside the Relic Chest beside this altar. Claim the Origin Shard before converging Vareth's fate."
 }

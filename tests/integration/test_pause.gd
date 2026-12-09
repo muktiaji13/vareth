@@ -20,7 +20,9 @@ func _press_pause() -> void:
 
 
 func test_pause_freezes_the_game_and_resume_restores_it() -> void:
-	var main := MAIN_SCENE.instantiate()
+	var main := MAIN_SCENE.instantiate() as MainGame
+	main.load_settings_on_ready = false
+	main.autosave_enabled = false
 	(main.get_node("Player/CameraRig") as CameraRig).capture_mouse_on_ready = false
 	var player_input := main.get_node("Player/PlayerInput") as PlayerInput
 	player_input.scripted = true

@@ -1,0 +1,623 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/zone_portal.tscn" id="1_dqokn"]
+[ext_resource type="Script" path="res://scripts/world/zone_portal.gd" id="2_fe07q"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/waystone.tscn" id="3_0ty35"]
+[ext_resource type="Script" path="res://scripts/world/waystone.gd" id="4_2yuon"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/burnable_barrier.tscn" id="5_h3ucc"]
+[ext_resource type="Script" path="res://scripts/world/burnable_barrier.gd" id="6_lc6s4"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/elemental_pylon.tscn" id="7_clcie"]
+[ext_resource type="Script" path="res://scripts/world/elemental_pylon.gd" id="8_7flyt"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/loot_chest.tscn" id="9_4un0w"]
+[ext_resource type="Script" path="res://scripts/world/loot_chest.gd" id="10_chsby"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/resource_node.tscn" id="11_7td6f"]
+[ext_resource type="Script" path="res://scripts/world/resource_node.gd" id="12_hcb6m"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/lore_plaque.tscn" id="13_dub1i"]
+[ext_resource type="Script" path="res://scripts/world/lore_plaque.gd" id="14_si1nl"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/hollow_guardian.tscn" id="15_o4l48"]
+[ext_resource type="Script" path="res://scripts/ai/boss_controller.gd" id="16_0qlm4"]
+[ext_resource type="Resource" path="res://data/enemies/hollow_guardian.tres" id="17_v1sk4"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="18_2xsdn"]
+[ext_resource type="Script" path="res://scripts/world/npc_interactable.gd" id="19_lyupc"]
+
+[sub_resource type="Environment" id="Environment_pud6o"]
+background_mode = 1
+background_color = Color(0.06, 0.06, 0.11, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.48, 0.56, 0.72, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.14, 0.14, 0.24, 1)
+fog_density = 0.008
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nw7m8"]
+albedo_color = Color(0.16, 0.16, 0.21, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_0f6bu"]
+size = Vector3(38, 1, 88)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1waxy"]
+size = Vector3(38, 1, 88)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w8iwm"]
+albedo_color = Color(0.24, 0.34, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_gnmq8"]
+size = Vector3(2.4, 0.04, 76)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n8pfm"]
+albedo_color = Color(0.19, 0.18, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_nol2e"]
+size = Vector3(24, 7, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kfohy"]
+size = Vector3(24, 7, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3lwbf"]
+size = Vector3(1.5, 7, 25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ub1m1"]
+size = Vector3(1.5, 7, 25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_746aj"]
+size = Vector3(1.5, 7, 25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7jdge"]
+size = Vector3(1.5, 7, 25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uhufm"]
+size = Vector3(12.6, 7, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ae68n"]
+size = Vector3(12.6, 7, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xc1mt"]
+size = Vector3(12.6, 7, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hp8yi"]
+size = Vector3(12.6, 7, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_krw02"]
+size = Vector3(1.5, 7, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pjtre"]
+size = Vector3(1.5, 7, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sj6um"]
+size = Vector3(1.5, 7, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_33ptx"]
+size = Vector3(1.5, 7, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5gs3c"]
+size = Vector3(16.6, 7, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nsvwe"]
+size = Vector3(16.6, 7, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0pwtu"]
+size = Vector3(16.6, 7, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u1k8j"]
+size = Vector3(16.6, 7, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wl18x"]
+size = Vector3(6, 2.2, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uvim8"]
+size = Vector3(6, 2.2, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_moljf"]
+size = Vector3(1.5, 8.5, 34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mra50"]
+size = Vector3(1.5, 8.5, 34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vha03"]
+size = Vector3(1.5, 8.5, 34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w42x7"]
+size = Vector3(1.5, 8.5, 34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ewqmh"]
+size = Vector3(36, 8.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_swj82"]
+size = Vector3(36, 8.5, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n5kaf"]
+albedo_color = Color(0.26, 0.25, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_uwg6h"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ir6vv"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5q0yh"]
+albedo_color = Color(0.28, 0.88, 0.98, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.28, 0.88, 0.98, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_7lj2v"]
+size = Vector3(0.7, 2.8, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7w30l"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0facx"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5d0fj"]
+albedo_color = Color(0.7, 0.35, 1, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.7, 0.35, 1, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_edl5h"]
+size = Vector3(0.7, 2.8, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fhw71"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gmags"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8iwqi"]
+size = Vector3(0.7, 2.8, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mxehq"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5b1pb"]
+size = Vector3(2.2, 6.5, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dcoeh"]
+size = Vector3(0.7, 2.8, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o4u68"]
+size = Vector3(6.5, 0.35, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3efw2"]
+size = Vector3(6.5, 0.35, 5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qo767"]
+albedo_color = Color(0.98, 0.86, 0.42, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.98, 0.86, 0.42, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_n8g5w"]
+size = Vector3(0.9, 5.4, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ckhgc"]
+size = Vector3(0.9, 5.4, 0.9)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_iq08o"]
+vertices = PackedVector3Array(-15.1, 0.40000004, -62, -12.1, 0.40000004, -62, -12.1, 0.40000004, -63.5, -11.2, 0.40000004, -64.4, -8.2, 0.40000004, -71, -15.1, 0.40000004, -71, -8.2, 0.40000004, -64.4, -1.5999985, 0.59999996, -70.4, -1, 0.59999996, -71, -1.5999985, 0.59999996, -68.6, -7, 0.40000004, -63.2, -0.39999962, 0.59999996, -67.7, -6.4299994, 0.8, -68.63, -4.587984, 0.40000004, -68.61681, -6.4059706, 0.40000004, -66.80363, 8.300001, 0.40000004, -71, 1.1000004, 0.59999996, -71, 1.7000008, 0.59999996, -70.4, 1.7000008, 0.59999996, -68.6, 0.5, 0.59999996, -67.7, 7.1000004, 0.40000004, -63.2, 8.300001, 0.40000004, -64.4, 11.900002, 0.40000004, -63.5, 11.900002, 0.40000004, -62, 15.200001, 0.40000004, -62, 11.000002, 0.40000004, -64.4, 15.200001, 0.40000004, -71, -7.8999996, 0.40000004, -59.6, -10, 0.40000004, -59.6, -10, 0.40000004, -51.5, -7.8999996, 0.40000004, -51.5, -7, 0.40000004, -50.6, -7, 0.40000004, -48.5, 7.1000004, 0.40000004, -48.5, 7.1000004, 0.40000004, -50.6, 8.000002, 0.40000004, -51.5, 10.1, 0.40000004, -51.5, 10.1, 0.40000004, -59.6, 8.000002, 0.40000004, -59.6, -7, 0.40000004, -60.5, 7.1000004, 0.40000004, -60.5, -15.1, 0.40000004, -49.1, -12.1, 0.40000004, -49.1, -12.1, 0.40000004, -50.6, -12.1, 0.40000004, -60.5, -11.2, 0.40000004, -51.5, -11.2, 0.40000004, -59.6, 11.900002, 0.40000004, -50.6, 11.900002, 0.40000004, -49.1, 15.200001, 0.40000004, -49.1, 11.900002, 0.40000004, -60.5, 11.000002, 0.40000004, -59.6, 11.000002, 0.40000004, -51.5, -12.1, 0.40000004, -47.6, -11.2, 0.40000004, -46.699997, -15.1, 0.40000004, -41, -7.299999, 0.40000004, -41, -7.299999, 0.40000004, -47.3, -7.8999996, 0.40000004, -46.699997, 11.900002, 0.40000004, -47.6, 11.000002, 0.40000004, -46.699997, 7.4000015, 0.40000004, -41, 15.200001, 0.40000004, -41, 8.000002, 0.40000004, -46.699997, 7.4000015, 0.40000004, -47.3, -0.69999886, 0.40000004, -40.1, -0.69999886, 0.40000004, -38.899998, 0.80000114, 0.40000004, -38.899998, 0.80000114, 0.40000004, -40.1, 1.7000008, 0.40000004, -41, -1.5999985, 0.40000004, -41, 0.80000114, 0.40000004, -37.699997, -0.69999886, 0.40000004, -37.699997, 10.1, 0.40000004, -28.399998, 12.200001, 0.40000004, -28.099998, 12.200001, 0.40000004, -36.8, 1.7000008, 0.40000004, -36.8, -1.5999985, 0.40000004, -36.8, -9.4, 0.40000004, -26.899998, -9.4, 0.40000004, -25.399998, -7.299999, 0.40000004, -24.499996, -5.499999, 0.40000004, -25.099998, -3.999999, 0.40000004, -23.899998, 4.1000004, 0.40000004, -23.899998, 5.6000004, 0.40000004, -25.099998, 7.4000015, 0.40000004, -24.499996, 9.200001, 0.40000004, -26, 9.200001, 0.40000004, -27.5, -3.999999, 0.40000004, -22.999996, 4.1000004, 0.40000004, -22.999996, -6.0999994, 0.40000004, -32.6, -12.1, 0.40000004, -36.8, -8.5, 0.40000004, -35.3, -7.5999994, 0.40000004, -36.199997, -8.5, 0.40000004, -33.5, -10.299999, 0.40000004, -27.8, -7.5999994, 0.40000004, -32.6, -6.0999994, 0.40000004, -36.199997, -5.2, 0.40000004, -35.3, -5.2, 0.40000004, -33.5, -12.1, 0.40000004, -27.199997, -17.8, 0.40000004, -11.899998, -16.9, 0.40000004, -11.899998, -16.9, 0.40000004, -13.099998, -17.8, 0.40000004, -36.8, -16.3, 0.40000004, -13.399998, -16.3, 0.40000004, -36.8, 17, 0.40000004, -13.099998, 17, 0.40000004, -11.899998, 17.900002, 0.40000004, -11.899998, 17.900002, 0.40000004, -36.8, 16.400002, 0.40000004, -36.8, 16.400002, 0.40000004, -13.399998, 8.000002, 0.40000004, -23.899998, 10.400002, 0.40000004, -24.499996, 8.000002, 0.40000004, -22.099998, 12.200001, 0.40000004, -25.099998, 6.500002, 0.40000004, -20.899998, 5, 0.40000004, -13.999996, 12.200001, 0.40000004, -13.999996, 5, 0.40000004, -21.199997, -7.8999996, 0.40000004, -23.899998, -10.299999, 0.40000004, -24.199997, -7.8999996, 0.40000004, -22.099998, -4.8999996, 0.40000004, -13.999996, -4.8999996, 0.40000004, -21.199997, -6.3999996, 0.40000004, -20.899998, -12.1, 0.40000004, -24.8, -12.1, 0.40000004, -13.999996, -1.5999985, 0.40000004, -13.099998, -1.5999985, 0.40000004, -11.899998, 1.7000008, 0.40000004, -11.899998, 1.7000008, 0.40000004, -13.099998, 4.1000004, 0.40000004, -22.099998, -3.999999, 0.40000004, -22.099998, -2.5, 0.40000004, -13.999996, 2.6000004, 0.40000004, -13.999996, -16.9, 0.40000004, -10.699997, -17.8, 0.40000004, 12.700005, -13.6, 0.40000004, 12.700005, -13.6, 0.40000004, -9.799995, -16, 0.40000004, -9.799995, -1.5999985, 0.40000004, -10.699997, 1.7000008, 0.40000004, -10.699997, -2.5, 0.40000004, -9.799995, -9.4, 0.40000004, -9.799995, -6.7, 0.40000004, 1.6000061, -5.499999, 0.40000004, 2.800003, 2.6000004, 0.40000004, -9.799995, -5.499999, 0.40000004, 3.7000046, -8.2, 0.40000004, 5.5, -9.4, 0.40000004, 4.300003, -9.4, 0.40000004, 10, -7.299999, 0.40000004, 5.5, 9.500002, 0.40000004, 10, 9.500002, 0.40000004, -9.799995, -9.4, 0.40000004, 3.100006, -7.8999996, 0.40000004, 1.6000061, 17, 0.40000004, -10.699997, 17.900002, 0.40000004, 12.700005, 16.100002, 0.40000004, -9.799995, 13.700001, 0.40000004, -9.799995, 13.700001, 0.40000004, 12.700005)
+polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(2, 0, 3), PackedInt32Array(3, 0, 5), PackedInt32Array(3, 5, 4), PackedInt32Array(4, 6, 3), PackedInt32Array(4, 8, 7), PackedInt32Array(4, 7, 9), PackedInt32Array(4, 12, 6), PackedInt32Array(6, 14, 10), PackedInt32Array(10, 14, 11), PackedInt32Array(11, 13, 9), PackedInt32Array(9, 13, 4), PackedInt32Array(12, 14, 6), PackedInt32Array(4, 13, 12), PackedInt32Array(14, 13, 11), PackedInt32Array(12, 13, 14), PackedInt32Array(17, 16, 15), PackedInt32Array(18, 17, 15), PackedInt32Array(21, 20, 15), PackedInt32Array(15, 20, 18), PackedInt32Array(18, 20, 19), PackedInt32Array(24, 23, 22), PackedInt32Array(22, 25, 24), PackedInt32Array(24, 25, 26), PackedInt32Array(26, 25, 15), PackedInt32Array(25, 21, 15), PackedInt32Array(30, 29, 27), PackedInt32Array(27, 29, 28), PackedInt32Array(34, 33, 31), PackedInt32Array(31, 33, 32), PackedInt32Array(38, 37, 35), PackedInt32Array(35, 37, 36), PackedInt32Array(30, 39, 31), PackedInt32Array(31, 39, 11), PackedInt32Array(31, 11, 40), PackedInt32Array(31, 40, 34), PackedInt32Array(19, 20, 11), PackedInt32Array(11, 20, 40), PackedInt32Array(30, 27, 39), PackedInt32Array(38, 35, 40), PackedInt32Array(40, 35, 34), PackedInt32Array(39, 10, 11), PackedInt32Array(43, 42, 41), PackedInt32Array(0, 1, 44), PackedInt32Array(44, 46, 0), PackedInt32Array(0, 46, 45), PackedInt32Array(0, 45, 43), PackedInt32Array(0, 43, 41), PackedInt32Array(46, 28, 45), PackedInt32Array(45, 28, 29), PackedInt32Array(49, 48, 47), PackedInt32Array(50, 23, 24), PackedInt32Array(50, 24, 51), PackedInt32Array(51, 24, 52), PackedInt32Array(52, 24, 47), PackedInt32Array(47, 24, 49), PackedInt32Array(51, 52, 37), PackedInt32Array(37, 52, 36), PackedInt32Array(41, 42, 53), PackedInt32Array(53, 54, 41), PackedInt32Array(41, 54, 55), PackedInt32Array(58, 57, 56), PackedInt32Array(58, 56, 54), PackedInt32Array(54, 56, 55), PackedInt32Array(59, 48, 49), PackedInt32Array(59, 49, 60), PackedInt32Array(60, 49, 62), PackedInt32Array(60, 62, 61), PackedInt32Array(63, 61, 64), PackedInt32Array(61, 63, 60), PackedInt32Array(68, 67, 65), PackedInt32Array(65, 67, 66), PackedInt32Array(64, 61, 33), PackedInt32Array(33, 61, 69), PackedInt32Array(65, 70, 68), PackedInt32Array(68, 70, 69), PackedInt32Array(69, 70, 33), PackedInt32Array(33, 70, 32), PackedInt32Array(57, 32, 56), PackedInt32Array(56, 32, 70), PackedInt32Array(72, 66, 71), PackedInt32Array(71, 66, 67), PackedInt32Array(75, 74, 73), PackedInt32Array(71, 76, 72), PackedInt32Array(72, 76, 77), PackedInt32Array(79, 78, 80), PackedInt32Array(80, 78, 81), PackedInt32Array(84, 83, 82), PackedInt32Array(86, 85, 87), PackedInt32Array(87, 85, 84), PackedInt32Array(83, 89, 82), PackedInt32Array(82, 89, 88), PackedInt32Array(82, 81, 90), PackedInt32Array(93, 92, 91), PackedInt32Array(91, 92, 94), PackedInt32Array(78, 95, 81), PackedInt32Array(81, 95, 96), PackedInt32Array(81, 96, 90), PackedInt32Array(84, 73, 87), PackedInt32Array(93, 91, 97), PackedInt32Array(97, 91, 77), PackedInt32Array(73, 84, 75), PackedInt32Array(75, 84, 76), PackedInt32Array(76, 84, 90), PackedInt32Array(90, 84, 82), PackedInt32Array(98, 97, 77), PackedInt32Array(99, 98, 77), PackedInt32Array(99, 77, 90), PackedInt32Array(90, 77, 76), PackedInt32Array(94, 96, 91), PackedInt32Array(91, 96, 95), PackedInt32Array(91, 95, 100), PackedInt32Array(102, 101, 103), PackedInt32Array(103, 101, 104), PackedInt32Array(105, 103, 106), PackedInt32Array(106, 103, 104), PackedInt32Array(108, 107, 109), PackedInt32Array(109, 107, 110), PackedInt32Array(112, 111, 107), PackedInt32Array(107, 111, 110), PackedInt32Array(113, 85, 86), PackedInt32Array(86, 114, 113), PackedInt32Array(113, 114, 115), PackedInt32Array(115, 116, 117), PackedInt32Array(117, 116, 119), PackedInt32Array(117, 119, 118), PackedInt32Array(115, 114, 116), PackedInt32Array(118, 120, 117), PackedInt32Array(79, 80, 121), PackedInt32Array(79, 121, 122), PackedInt32Array(122, 121, 123), PackedInt32Array(126, 125, 124), PackedInt32Array(127, 122, 123), PackedInt32Array(123, 126, 127), PackedInt32Array(127, 126, 128), PackedInt32Array(128, 126, 124), PackedInt32Array(132, 131, 129), PackedInt32Array(129, 131, 130), PackedInt32Array(134, 88, 133), PackedInt32Array(133, 88, 89), PackedInt32Array(132, 129, 136), PackedInt32Array(136, 129, 135), PackedInt32Array(120, 136, 133), PackedInt32Array(133, 136, 135), PackedInt32Array(133, 135, 134), PackedInt32Array(134, 135, 125), PackedInt32Array(135, 124, 125), PackedInt32Array(120, 118, 136), PackedInt32Array(102, 137, 101), PackedInt32Array(101, 137, 138), PackedInt32Array(140, 139, 141), PackedInt32Array(141, 139, 138), PackedInt32Array(137, 141, 138), PackedInt32Array(143, 142, 131), PackedInt32Array(131, 142, 130), PackedInt32Array(146, 145, 147), PackedInt32Array(147, 145, 144), PackedInt32Array(143, 148, 142), PackedInt32Array(142, 148, 144), PackedInt32Array(144, 148, 147), PackedInt32Array(147, 148, 149), PackedInt32Array(152, 151, 150), PackedInt32Array(153, 152, 150), PackedInt32Array(148, 155, 149), PackedInt32Array(149, 155, 154), PackedInt32Array(153, 149, 152), PackedInt32Array(152, 149, 154), PackedInt32Array(157, 156, 145), PackedInt32Array(146, 157, 145), PackedInt32Array(108, 109, 158), PackedInt32Array(158, 109, 159), PackedInt32Array(161, 160, 162), PackedInt32Array(162, 160, 159), PackedInt32Array(158, 159, 160)]
+cell_size = 0.3
+cell_height = 0.2
+agent_height = 3.1
+agent_radius = 0.95
+agent_max_climb = 0.4
+
+[node name="CrystalMine" type="Node3D" unique_id=923591395]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1821512837]
+environment = SubResource("Environment_pud6o")
+
+[node name="MineLight" type="DirectionalLight3D" parent="." unique_id=793132393]
+transform = Transform3D(0.92718387, -0.3176844, 0.19851126, 0, 0.52991927, 0.8480481, -0.3746066, -0.7862965, 0.4913326, 0, 0, 0)
+light_color = Color(0.76, 0.86, 1, 1)
+light_energy = 0.55
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 55.0
+
+[node name="Architecture" type="Node3D" parent="." unique_id=1179138952]
+
+[node name="MainFloor" type="StaticBody3D" parent="Architecture" unique_id=1704986414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -30)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/MainFloor" unique_id=640632880]
+material_override = SubResource("StandardMaterial3D_nw7m8")
+mesh = SubResource("BoxMesh_0f6bu")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/MainFloor" unique_id=1295003585]
+shape = SubResource("BoxShape3D_1waxy")
+
+[node name="CenterVein" type="MeshInstance3D" parent="Architecture" unique_id=1676594603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+material_override = SubResource("StandardMaterial3D_w8iwm")
+mesh = SubResource("BoxMesh_gnmq8")
+
+[node name="DriftSouthWall" type="StaticBody3D" parent="Architecture" unique_id=649356320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 12.2)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/DriftSouthWall" unique_id=1001773928]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_nol2e")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/DriftSouthWall" unique_id=306823602]
+shape = SubResource("BoxShape3D_kfohy")
+
+[node name="DriftWestWall" type="StaticBody3D" parent="Architecture" unique_id=1356588545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 3.5, 0)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/DriftWestWall" unique_id=1346689280]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_3lwbf")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/DriftWestWall" unique_id=399694411]
+shape = SubResource("BoxShape3D_ub1m1")
+
+[node name="DriftEastWall" type="StaticBody3D" parent="Architecture" unique_id=2119819492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 3.5, 0)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/DriftEastWall" unique_id=983488984]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_746aj")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/DriftEastWall" unique_id=2078997107]
+shape = SubResource("BoxShape3D_7jdge")
+
+[node name="DriftNorthL" type="StaticBody3D" parent="Architecture" unique_id=87060553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 3.5, -12)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/DriftNorthL" unique_id=1545136836]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_uhufm")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/DriftNorthL" unique_id=1322191580]
+shape = SubResource("BoxShape3D_ae68n")
+
+[node name="DriftNorthR" type="StaticBody3D" parent="Architecture" unique_id=1396837761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 3.5, -12)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/DriftNorthR" unique_id=695226890]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_xc1mt")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/DriftNorthR" unique_id=166664347]
+shape = SubResource("BoxShape3D_hp8yi")
+
+[node name="GalleryWestWall" type="StaticBody3D" parent="Architecture" unique_id=1499659741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 3.5, -25.5)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/GalleryWestWall" unique_id=1064108970]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_krw02")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/GalleryWestWall" unique_id=844646252]
+shape = SubResource("BoxShape3D_pjtre")
+
+[node name="GalleryEastWall" type="StaticBody3D" parent="Architecture" unique_id=618126386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3.5, -25.5)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/GalleryEastWall" unique_id=157260395]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_sj6um")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/GalleryEastWall" unique_id=1214073638]
+shape = SubResource("BoxShape3D_33ptx")
+
+[node name="SanctumGateL" type="StaticBody3D" parent="Architecture" unique_id=1534354818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3, 3.5, -39)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/SanctumGateL" unique_id=363090461]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_5gs3c")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/SanctumGateL" unique_id=1081856173]
+shape = SubResource("BoxShape3D_nsvwe")
+
+[node name="SanctumGateR" type="StaticBody3D" parent="Architecture" unique_id=1760476207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 3.5, -39)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/SanctumGateR" unique_id=393149215]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_0pwtu")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/SanctumGateR" unique_id=658457741]
+shape = SubResource("BoxShape3D_u1k8j")
+
+[node name="SanctumGateTop" type="StaticBody3D" parent="Architecture" unique_id=1530635775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, -39)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/SanctumGateTop" unique_id=2064706380]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_wl18x")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/SanctumGateTop" unique_id=993660044]
+shape = SubResource("BoxShape3D_uvim8")
+
+[node name="BossWestWall" type="StaticBody3D" parent="Architecture" unique_id=62124365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 4.25, -56)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/BossWestWall" unique_id=947012215]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_moljf")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/BossWestWall" unique_id=215595371]
+shape = SubResource("BoxShape3D_mra50")
+
+[node name="BossEastWall" type="StaticBody3D" parent="Architecture" unique_id=1566102671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 4.25, -56)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/BossEastWall" unique_id=668489293]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_vha03")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/BossEastWall" unique_id=234539306]
+shape = SubResource("BoxShape3D_w42x7")
+
+[node name="BossNorthWall" type="StaticBody3D" parent="Architecture" unique_id=144413417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -73)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/BossNorthWall" unique_id=1898053826]
+material_override = SubResource("StandardMaterial3D_n8pfm")
+mesh = SubResource("BoxMesh_ewqmh")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/BossNorthWall" unique_id=307698717]
+shape = SubResource("BoxShape3D_swj82")
+
+[node name="ArenaPillar_0" type="StaticBody3D" parent="Architecture" unique_id=808275543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 3.25, -49)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/ArenaPillar_0" unique_id=1977919470]
+material_override = SubResource("StandardMaterial3D_n5kaf")
+mesh = SubResource("BoxMesh_uwg6h")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/ArenaPillar_0" unique_id=1011253488]
+shape = SubResource("BoxShape3D_ir6vv")
+
+[node name="PillarCrystal_0" type="MeshInstance3D" parent="Architecture" unique_id=1669463713]
+transform = Transform3D(0.99026805, 0.1391731, 0, -0.13781868, 0.9806308, -0.1391731, -0.019369153, 0.13781868, 0.99026805, -9.5, 7.4, -49)
+material_override = SubResource("StandardMaterial3D_5q0yh")
+mesh = SubResource("BoxMesh_7lj2v")
+
+[node name="ArenaPillar_1" type="StaticBody3D" parent="Architecture" unique_id=2107687586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3.25, -49)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/ArenaPillar_1" unique_id=1629993488]
+material_override = SubResource("StandardMaterial3D_n5kaf")
+mesh = SubResource("BoxMesh_7w30l")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/ArenaPillar_1" unique_id=1722937106]
+shape = SubResource("BoxShape3D_0facx")
+
+[node name="PillarCrystal_1" type="MeshInstance3D" parent="Architecture" unique_id=207976616]
+transform = Transform3D(0.8893019, 0.18437836, 0.41850537, -0.13781868, 0.9806308, -0.1391731, -0.43605977, 0.06608904, 0.89748764, 9.5, 7.4, -49)
+material_override = SubResource("StandardMaterial3D_5d0fj")
+mesh = SubResource("BoxMesh_edl5h")
+
+[node name="ArenaPillar_2" type="StaticBody3D" parent="Architecture" unique_id=1087509482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 3.25, -62)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/ArenaPillar_2" unique_id=455537765]
+material_override = SubResource("StandardMaterial3D_n5kaf")
+mesh = SubResource("BoxMesh_fhw71")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/ArenaPillar_2" unique_id=2035689581]
+shape = SubResource("BoxShape3D_gmags")
+
+[node name="PillarCrystal_2" type="MeshInstance3D" parent="Architecture" unique_id=443250158]
+transform = Transform3D(0.62169445, 0.19503398, 0.7585893, -0.13781868, 0.9806308, -0.1391731, -0.7710396, -0.018024646, 0.63653207, -9.5, 7.4, -62)
+material_override = SubResource("StandardMaterial3D_5q0yh")
+mesh = SubResource("BoxMesh_8iwqi")
+
+[node name="ArenaPillar_3" type="StaticBody3D" parent="Architecture" unique_id=1156618249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3.25, -62)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/ArenaPillar_3" unique_id=1548877482]
+material_override = SubResource("StandardMaterial3D_n5kaf")
+mesh = SubResource("BoxMesh_mxehq")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/ArenaPillar_3" unique_id=469609584]
+shape = SubResource("BoxShape3D_5b1pb")
+
+[node name="PillarCrystal_3" type="MeshInstance3D" parent="Architecture" unique_id=432790454]
+transform = Transform3D(0.2375911, 0.16914327, 0.95652544, -0.13781868, 0.9806308, -0.1391731, -0.96153855, -0.0987608, 0.25630027, 9.5, 7.4, -62)
+material_override = SubResource("StandardMaterial3D_5d0fj")
+mesh = SubResource("BoxMesh_dcoeh")
+
+[node name="NexusDais" type="StaticBody3D" parent="Architecture" unique_id=934671315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, -69.5)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Architecture/NexusDais" unique_id=1131423859]
+material_override = SubResource("StandardMaterial3D_n5kaf")
+mesh = SubResource("BoxMesh_o4u68")
+
+[node name="Shape" type="CollisionShape3D" parent="Architecture/NexusDais" unique_id=698575628]
+shape = SubResource("BoxShape3D_3efw2")
+
+[node name="NexusSpireL" type="MeshInstance3D" parent="Architecture" unique_id=626850245]
+transform = Transform3D(0.9512512, -0.16773126, 0.25881904, 0.17364818, 0.9848077, 0, -0.25488698, 0.044943456, 0.9659258, -3.4, 2.7, -70.5)
+material_override = SubResource("StandardMaterial3D_qo767")
+mesh = SubResource("BoxMesh_n8g5w")
+
+[node name="NexusSpireR" type="MeshInstance3D" parent="Architecture" unique_id=16826835]
+transform = Transform3D(0.9512512, 0.16773126, -0.25881904, -0.17364818, 0.9848077, 0, 0.25488698, 0.044943456, 0.9659258, 3.4, 2.7, -70.5)
+material_override = SubResource("StandardMaterial3D_qo767")
+mesh = SubResource("BoxMesh_ckhgc")
+
+[node name="Spawn_default" type="Marker3D" parent="." unique_id=795060237 groups=["player_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)
+
+[node name="Construct_Drift" type="Marker3D" parent="." unique_id=214668306 groups=["enemy_spawn"]]
+transform = Transform3D(-0.9659258, 0, 0.25881913, 0, 1, 0, -0.25881913, 0, -0.9659258, -3.5, 0.05, -4)
+metadata/enemy_scene_path = "res://scenes/enemies/stone_construct.tscn"
+
+[node name="Construct_Gallery" type="Marker3D" parent="." unique_id=1821317825 groups=["enemy_spawn"]]
+transform = Transform3D(-0.9659258, 0, -0.25881907, 0, 1, 0, 0.25881907, 0, -0.9659258, 4.5, 0.05, -29)
+metadata/enemy_scene_path = "res://scenes/enemies/stone_construct.tscn"
+
+[node name="MineExitPortal" type="Area3D" parent="." unique_id=220807754 instance=ExtResource("1_dqokn")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 10.6)
+script = ExtResource("2_fe07q")
+target_zone_id = &"ashen_valley"
+target_spawn_name = &"from_mine"
+prompt_text = "Exit to Ashen Valley"
+
+[node name="MineReturnPortal" type="Area3D" parent="." unique_id=2037287506 instance=ExtResource("1_dqokn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -68)
+script = ExtResource("2_fe07q")
+target_zone_id = &"eldoria"
+target_spawn_name = &"village_return"
+required_flag = "boss_hollow_guardian_defeated"
+locked_message = "Sealed until The Hollow Guardian is defeated."
+prompt_text = "Return to Eldoria Village"
+
+[node name="MineSanctumWaystone" type="Area3D" parent="." unique_id=1801917610 instance=ExtResource("3_0ty35")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -34.5)
+script = ExtResource("4_2yuon")
+waystone_id = &"crystal_mine_sanctum"
+prompt_text = "Rest & Save at Waystone"
+
+[node name="MineSealedPassage" type="Area3D" parent="." unique_id=1473074259 instance=ExtResource("5_h3ucc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -39)
+script = ExtResource("6_lc6s4")
+world_flag = "barrier_mine_sanctum"
+
+[node name="MineFrostPylon" type="Area3D" parent="." unique_id=803253557 instance=ExtResource("7_clcie")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -23)
+script = ExtResource("8_7flyt")
+required_element = &"frost"
+display_name = "Frost Conduit Pylon"
+world_flag = "pylon_mine_frost"
+element_color = Color(0.45, 0.85, 1, 1)
+group_flags = PackedStringArray("pylon_mine_frost", "pylon_mine_flame")
+completion_flag = "puzzle_mine_gallery_solved"
+
+[node name="MineFlamePylon" type="Area3D" parent="." unique_id=487749309 instance=ExtResource("7_clcie")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -23)
+script = ExtResource("8_7flyt")
+required_element = &"flame"
+display_name = "Flame Conduit Pylon"
+world_flag = "pylon_mine_flame"
+element_color = Color(1, 0.52, 0.16, 1)
+group_flags = PackedStringArray("pylon_mine_frost", "pylon_mine_flame")
+completion_flag = "puzzle_mine_gallery_solved"
+
+[node name="MineCodexPylon" type="Area3D" parent="." unique_id=49109716 instance=ExtResource("7_clcie")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -26.5)
+script = ExtResource("8_7flyt")
+required_element = &"aether"
+display_name = "Ancient Codex Pylon"
+world_flag = "pylon_mine_codex"
+element_color = Color(0.98, 0.86, 0.42, 1)
+group_flags = PackedStringArray("pylon_mine_codex")
+completion_flag = "puzzle_mine_codex_solved"
+completion_xp = 80
+
+[node name="MineGalleryChest" type="Area3D" parent="." unique_id=1612592915 instance=ExtResource("9_4un0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.5)
+script = ExtResource("10_chsby")
+world_flag = "chest_mine_gallery"
+contents = {
+"health_potion": 2,
+"mana_potion": 2,
+"origin_crystal": 2
+}
+required_flag = "puzzle_mine_gallery_solved"
+locked_message = "Sealed — strike both the Frost (blue) and Flame (orange) Pylons nearby!"
+prompt_text = "Open Chest"
+message = "Opened Gallery Supply Chest: +2 Health Potions, +2 Mana Potions, +2 Origin Crystals"
+
+[node name="MineCodexChest" type="Area3D" parent="." unique_id=916818154 instance=ExtResource("9_4un0w")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11, 0, -22)
+script = ExtResource("10_chsby")
+world_flag = "chest_mine_codex"
+contents = {
+"mana_potion": 1,
+"origin_codex": 1
+}
+required_flag = "puzzle_mine_codex_solved"
+locked_message = "Sealed by ancient Aether — resonate the golden Codex Pylon nearby with Aether Shield!"
+prompt_text = "Open Chest"
+message = "Claimed Codex of the First Fracture! Its pages reveal Harmonic Synthesis."
+
+[node name="MineCoreRelicChest" type="Area3D" parent="." unique_id=2112539855 instance=ExtResource("9_4un0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -68)
+script = ExtResource("10_chsby")
+world_flag = "chest_mine_core"
+contents = {
+"origin_crystal": 3,
+"origin_shard_ashen": 1
+}
+required_flag = "boss_hollow_guardian_defeated"
+locked_message = "Sealed while The Hollow Guardian stands."
+prompt_text = "Open Chest"
+message = "Claimed Origin Shard (Ashen Core)! Approach The Origin Nexus to decide Vareth's fate."
+
+[node name="MineCrystalVein_1" type="Area3D" parent="." unique_id=965899327 instance=ExtResource("11_7td6f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -2.5)
+script = ExtResource("12_hcb6m")
+resource_name = "Origin Crystal Outcrop"
+item_id = &"origin_crystal"
+xp_reward = 15
+world_flag = "ore_mine_crystal_1"
+accent_color = Color(0.28, 0.88, 0.98, 1)
+prompt_text = "Mine Origin Crystal Outcrop"
+
+[node name="LorePlaque_FractureDecree" type="Area3D" parent="." unique_id=1076777297 instance=ExtResource("13_dub1i")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -7.5, 0, 3.5)
+script = ExtResource("14_si1nl")
+title = "Decree of the Arch-Mages"
+lore_text = "Three centuries ago the Council tried to shackle The Origin for endless power. The Fracture was no accident — it was hubris breaking the sky."
+prompt_text = "Read Inscribed Monolith"
+
+[node name="LorePlaque_HollowTruth" type="Area3D" parent="." unique_id=285980267 instance=ExtResource("13_dub1i")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11, 0, -26)
+script = ExtResource("14_si1nl")
+lore_id = &"hollow_truth"
+title = "Chronicle of The Hollow"
+lore_text = "The Hollow Guardian was once the Mine's keeper, twisted by Rift anomalies. Only Harmonic Synthesis — balancing the shards without cages — can heal Vareth cleanly."
+prompt_text = "Read Inscribed Monolith"
+
+[node name="HollowGuardian" type="CharacterBody3D" parent="." unique_id=86743807 instance=ExtResource("15_o4l48")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.05, -56)
+script = ExtResource("16_0qlm4")
+definition = ExtResource("17_v1sk4")
+
+[node name="OriginNexus" type="Area3D" parent="." unique_id=1683087509 instance=ExtResource("18_2xsdn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -69.5)
+script = ExtResource("19_lyupc")
+npc_id = &"origin_nexus"
+display_name = "The Origin Nexus"
+dialogue_path = "res://data/dialogue/origin_nexus.json"
+cloak_color = Color(0.98, 0.86, 0.42, 1)
+prompt_text = "Commune with The Origin Nexus"
+
+[node name="NavigationRegion" type="NavigationRegion3D" parent="." unique_id=752256200]
+navigation_mesh = SubResource("NavigationMesh_iq08o")

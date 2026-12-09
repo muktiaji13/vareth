@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"origin_codex"
+display_name = "Codex of the First Fracture"
+description = "An ancient Aether-sealed treatise describing Harmonic Synthesis — a way to balance The Origin without tyranny or severance."
+category = 2
+equip_slot = 0
+max_stack = 1
+icon_color = Color(1, 0.9, 0.5, 1)

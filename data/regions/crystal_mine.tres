@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RegionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/region_definition.gd" id="1_reg"]
+
+[resource]
+script = ExtResource("1_reg")
+id = &"crystal_mine"
+display_name = "Crystal Mine"
+subtitle = "Heart of the Fracture"
+scene_path = "res://scenes/dungeon/crystal_mine.tscn"
+recommended_level = 5
+is_dungeon = true

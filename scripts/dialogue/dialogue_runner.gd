@@ -7,6 +7,8 @@ extends RefCounted
 
 const STRINGS_PATH := "res://data/dialogue/strings_en.json"
 
+signal ending_triggered(ending_id: String)
+
 var _graph: Dictionary = {}
 var _strings: Dictionary = {}
 var _current_id := ""
@@ -166,6 +168,10 @@ func apply_actions(actions: Variant) -> void:
 			var args: Array = act["set_flag"]
 			if args.size() >= 2:
 				_world_state.set_flag(String(args[0]), args[1])
+		if act.has("trigger_ending"):
+			var eid := String(act["trigger_ending"])
+			if not eid.is_empty():
+				ending_triggered.emit(eid)
 
 
 ## Validates a dialogue graph against its string table so broken links or dead ends fail tests.
@@ -234,7 +240,7 @@ static func _validate_actions(actions: Variant, owner_id: String, problems: Pack
 		var act := raw as Dictionary
 		for key in act.keys():
 			var k := String(key)
-			if k in ["start_quest", "complete_quest"]:
+			if k in ["start_quest", "complete_quest", "trigger_ending"]:
 				if not (act[key] is String) or String(act[key]).is_empty():
 					problems.append("node '%s' action '%s' expects non-empty String" % [owner_id, k])
 			elif k in ["complete_quest_branch", "give_item", "set_flag"]:

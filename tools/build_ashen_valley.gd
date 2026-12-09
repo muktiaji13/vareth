@@ -17,6 +17,7 @@ const RESOURCE_SCENE := "res://scenes/interactables/resource_node.tscn"
 const EVENT_SCENE := "res://scenes/world/world_event_zone.tscn"
 const CONSTRUCT_SCENE := "res://scenes/enemies/stone_construct.tscn"
 const PYLON_SCENE := "res://scenes/interactables/elemental_pylon.tscn"
+const LORE_SCENE := "res://scenes/interactables/lore_plaque.tscn"
 
 const ASH_LOW := Color(0.28, 0.26, 0.29)
 const ASH_MID := Color(0.42, 0.33, 0.28)
@@ -238,6 +239,12 @@ func _add_spawns_and_enemies() -> void:
 	default_spawn.add_to_group(&"player_spawn", true)
 	_root.add_child(default_spawn)
 
+	var from_mine := Marker3D.new()
+	from_mine.name = "Spawn_from_mine"
+	from_mine.position = Vector3(0.0, _h(0.0, -67.5) + 0.05, -67.5)
+	from_mine.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	_root.add_child(from_mine)
+
 	var construct_spawns: Array[Dictionary] = [
 		{"name": "Construct_PassRoad", "x": 11.0, "z": -19.0, "yaw": 160.0},
 		{"name": "Construct_MineApproach", "x": 3.5, "z": -56.0, "yaw": 180.0},
@@ -269,11 +276,10 @@ func _add_interactables_and_events() -> void:
 	var mine_portal: Node3D = portal_scene.instantiate()
 	mine_portal.name = "CrystalMineGate"
 	mine_portal.position = Vector3(0.0, _h(0.0, -72.0), -72.0)
-	mine_portal.set("prompt_text", "Inspect Crystal Mine Gate")
-	mine_portal.set("target_zone_id", &"ashen_valley")
+	mine_portal.set("prompt_text", "Enter Crystal Mine")
+	mine_portal.set("target_zone_id", &"crystal_mine")
 	mine_portal.set("target_spawn_name", &"default")
-	mine_portal.set("required_flag", "crystal_mine_unsealed")
-	mine_portal.set("locked_message", "The Crystal Mine seal pulses with Origin energy — a deeper chapter awaits.")
+	mine_portal.set("required_flag", "")
 	_root.add_child(mine_portal)
 
 	# Waystones (South Pass + Crystal Mine Overlook)
@@ -301,6 +307,27 @@ func _add_interactables_and_events() -> void:
 	veyra.set("dialogue_path", "res://data/dialogue/scout_veyra.json")
 	veyra.set("cloak_color", Color(0.68, 0.34, 0.2, 1.0))
 	_root.add_child(veyra)
+
+	# Veilbound Envoy Lyra near the Crystal Mine Approach (Main Story Chapter 2 & Veilbound lore)
+	var lyra: Node3D = npc_scene.instantiate()
+	lyra.name = "EnvoyLyra"
+	lyra.position = Vector3(6.2, _h(6.2, -61.5), -61.5)
+	lyra.rotation_degrees = Vector3(0.0, 210.0, 0.0)
+	lyra.set("npc_id", &"envoy_lyra")
+	lyra.set("display_name", "Veilbound Envoy Lyra")
+	lyra.set("dialogue_path", "res://data/dialogue/envoy_lyra.json")
+	lyra.set("cloak_color", Color(0.52, 0.26, 0.72, 1.0))
+	_root.add_child(lyra)
+
+	var lore_scene: PackedScene = load(LORE_SCENE)
+	var ashen_lore: Node3D = lore_scene.instantiate()
+	ashen_lore.name = "LorePlaque_AshenOath"
+	ashen_lore.position = Vector3(18.5, _h(18.5, -13.0), -13.0)
+	ashen_lore.rotation_degrees = Vector3(0.0, -35.0, 0.0)
+	ashen_lore.set("lore_id", &"ashen_oath")
+	ashen_lore.set("title", "Oath of the Quarry Wardens")
+	ashen_lore.set("lore_text", "When the Broken Mountains cracked, we sealed the deep crystal shafts against The Hollow. Beware whoever claims the Origin Shard without understanding its cost.")
+	_root.add_child(ashen_lore)
 
 	var craft_scene: PackedScene = load(CRAFT_SCENE)
 	var forge: Node3D = craft_scene.instantiate()

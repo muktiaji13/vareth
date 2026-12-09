@@ -23,6 +23,7 @@ func _boot_main() -> MainGame:
 	main.save_path = MAGIC_SAVE
 	main.autosave_path = MAGIC_AUTO
 	main.autosave_enabled = false
+	main.load_settings_on_ready = false
 	(main.get_node("Player/CameraRig") as CameraRig).capture_mouse_on_ready = false
 	(main.get_node("Player/PlayerInput") as PlayerInput).scripted = true
 	tree.root.add_child(main)

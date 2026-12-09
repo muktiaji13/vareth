@@ -290,17 +290,19 @@ func _on_boss_health_changed(current: float, maximum: float) -> void:
 
 
 func _on_boss_phase_changed(new_phase: int) -> void:
+	var boss_name := _boss.display_name if is_instance_valid(_boss) else "The Boss"
 	if is_instance_valid(_boss):
 		_on_boss_health_changed(_boss.health.current, _boss.health.max_health)
 	if new_phase == 3:
-		show_message("The Fractured Warden enters Phase 3!")
+		show_message("%s enters Phase 3!" % boss_name)
 
 
 func _on_boss_shield_changed(active: bool) -> void:
 	_boss_status_label.visible = active
 	if active:
+		var boss_name := _boss.display_name if is_instance_valid(_boss) else "the boss"
 		_boss_status_label.text = "CRYSTAL BARRIER — Break with Magic!"
-		show_message("Crystal Barrier raised! Hit the Warden with a spell to shatter it.")
+		show_message("Crystal Barrier raised! Hit %s with a spell to shatter it." % boss_name)
 
 
 func _on_boss_defeated(_boss_node: BossController) -> void:

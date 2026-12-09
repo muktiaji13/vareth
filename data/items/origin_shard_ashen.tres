@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"origin_shard_ashen"
+display_name = "Origin Shard (Ashen Core)"
+description = "A blazing fragment of The Origin claimed from the Hollow Guardian inside the Crystal Mine. Resonates with the Origin Nexus."
+category = 2
+equip_slot = 0
+max_stack = 1
+icon_color = Color(0.45, 0.92, 1, 1)

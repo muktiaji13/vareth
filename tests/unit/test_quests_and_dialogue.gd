@@ -82,6 +82,8 @@ func test_shipped_dialogue_graphs_validate_cleanly_and_invalid_graphs_fail() -> 
 		"res://data/dialogue/elder_rowan.json",
 		"res://data/dialogue/kael_apothecary.json",
 		"res://data/dialogue/scout_veyra.json",
+		"res://data/dialogue/envoy_lyra.json",
+		"res://data/dialogue/origin_nexus.json",
 	]:
 		var graph := DialogueRunner.load_json(path)
 		var problems := DialogueRunner.validate_graph(graph, strings)

@@ -1,5 +1,6 @@
 .godot/
 .superpowers/
+build/
 shots/
 *.log
 *.tmp

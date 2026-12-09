@@ -64,7 +64,9 @@ func test_pedestals_do_not_share_glow_state() -> void:
 
 
 func test_main_scene_boots_and_player_settles_at_spawn() -> void:
-	var main := MAIN_SCENE.instantiate()
+	var main := MAIN_SCENE.instantiate() as MainGame
+	main.load_settings_on_ready = false
+	main.autosave_enabled = false
 	(main.get_node("Player/CameraRig") as CameraRig).capture_mouse_on_ready = false
 	(main.get_node("Player/PlayerInput") as PlayerInput).scripted = true
 	tree.root.add_child(main)

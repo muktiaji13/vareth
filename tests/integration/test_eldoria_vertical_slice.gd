@@ -117,6 +117,7 @@ func _boot_main() -> MainGame:
 	var main := MAIN_SCENE.instantiate() as MainGame
 	main.save_path = SLICE_SAVE
 	main.autosave_path = SLICE_AUTO
+	main.load_settings_on_ready = false
 	(main.get_node("Player/CameraRig") as CameraRig).capture_mouse_on_ready = false
 	(main.get_node("Player/PlayerInput") as PlayerInput).scripted = true
 	tree.root.add_child(main)

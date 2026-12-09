@@ -1,0 +1,63 @@
+{
+  "start": "intro",
+  "entry": [
+    { "if": { "flag": ["ending_reached", true] }, "to": "post_ending" },
+    { "if": { "quest_state": ["heart_of_the_fracture", "active"] }, "to": "active" },
+    { "if": { "quest_state": ["heart_of_the_fracture", "ready_to_turn_in"] }, "to": "ready_nexus" },
+    { "if": { "quest_state": ["heart_of_the_fracture", "completed"] }, "to": "post_ending" },
+    { "to": "intro" }
+  ],
+  "nodes": {
+    "intro": {
+      "speaker": "Veilbound Envoy Lyra",
+      "line": "LYRA_INTRO",
+      "choices": [
+        { "text": "OPT_LYRA_ASK_VEILBOUND", "to": "lore_veilbound" },
+        { "text": "OPT_LYRA_ACCEPT", "to": "accepted", "actions": [{ "start_quest": "heart_of_the_fracture" }] },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "lore_veilbound": {
+      "speaker": "Veilbound Envoy Lyra",
+      "line": "LYRA_LORE_VEILBOUND",
+      "choices": [
+        { "text": "OPT_LYRA_ACCEPT", "to": "accepted", "actions": [{ "start_quest": "heart_of_the_fracture" }] },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "accepted": {
+      "speaker": "Veilbound Envoy Lyra",
+      "line": "LYRA_ACCEPTED",
+      "next": "end"
+    },
+    "active": {
+      "speaker": "Veilbound Envoy Lyra",
+      "line": "LYRA_ACTIVE",
+      "choices": [
+        { "text": "OPT_LYRA_ASK_CODEX", "to": "hint_codex" },
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "hint_codex": {
+      "speaker": "Veilbound Envoy Lyra",
+      "line": "LYRA_HINT_CODEX",
+      "next": "end"
+    },
+    "ready_nexus": {
+      "speaker": "Veilbound Envoy Lyra",
+      "line": "LYRA_READY_NEXUS",
+      "choices": [
+        { "text": "OPT_LYRA_ASK_CODEX", "to": "hint_codex" },
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "post_ending": {
+      "speaker": "Veilbound Envoy Lyra",
+      "line": "LYRA_POST_ENDING",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "end": { "end": true }
+  }
+}

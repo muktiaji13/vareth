@@ -10,6 +10,7 @@ extends Resource
 @export_range(1.0, 30.0, 0.5) var acceleration := 14.0
 @export_range(1.0, 20.0, 0.5) var turn_rate := 6.0
 @export_range(4.0, 30.0, 0.5) var engage_range := 14.0
+@export_range(12.0, 40.0, 0.5) var leash_range := 19.0
 @export_range(1.5, 6.0, 0.1) var slam_range := 3.2
 @export_range(2.0, 8.0, 0.1) var shockwave_radius := 4.8
 @export_range(0.1, 1.0, 0.05) var phase2_threshold := 0.65

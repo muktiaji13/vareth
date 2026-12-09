@@ -23,6 +23,7 @@ func _boot_main() -> MainGame:
 	main.save_path = WORLD_SAVE
 	main.autosave_path = WORLD_AUTO
 	main.autosave_enabled = false
+	main.load_settings_on_ready = false
 	(main.get_node("Player/CameraRig") as CameraRig).capture_mouse_on_ready = false
 	(main.get_node("Player/PlayerInput") as PlayerInput).scripted = true
 	tree.root.add_child(main)
@@ -66,12 +67,19 @@ func test_eldoria_to_ashen_valley_portal_roundtrip_resource_persistence_and_terr
 	check(not vein_full.is_depleted() and full_msg.contains("Pack full"),
 			"full-pack guard refuses mining without depleting vein")
 
-	# Locked CrystalMineGate displays teaser message and does not change zone.
+	# Unsealed CrystalMineGate (Phase 8) enters the Crystal Mine dungeon and exits back cleanly.
 	var mine_gate := ashen_root.get_node_or_null(^"CrystalMineGate") as ZonePortal
 	check(mine_gate != null, "CrystalMineGate present at northern landmark")
-	var lock_msg := mine_gate.interact(main.player)
-	check(not lock_msg.is_empty() and main.current_zone_id == &"ashen_valley",
-			"locked CrystalMineGate stays in Ashen Valley with lore message")
+	mine_gate.interact(main.player)
+	await ticks(10)
+	check_eq(main.current_zone_id, &"crystal_mine", "CrystalMineGate transitions into Crystal Mine")
+	var mine_root := main.zone_container.get_child(0)
+	var mine_exit := mine_root.get_node_or_null(^"MineExitPortal") as ZonePortal
+	check(mine_exit != null, "MineExitPortal present inside Crystal Mine")
+	mine_exit.interact(main.player)
+	await ticks(10)
+	check_eq(main.current_zone_id, &"ashen_valley", "MineExitPortal returns cleanly to Ashen Valley")
+	ashen_root = main.zone_container.get_child(0)
 
 	# 3. Return to Eldoria via EldoriaReturnPortal and verify Spawn_from_ashen placement.
 	var ret_portal := ashen_root.get_node_or_null(^"EldoriaReturnPortal") as ZonePortal

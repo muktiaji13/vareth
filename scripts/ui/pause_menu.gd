@@ -5,11 +5,13 @@ extends PanelContainer
 signal resume_requested
 signal save_requested
 signal load_requested
+signal settings_requested
 signal quit_requested
 
 var _resume_btn := Button.new()
 var _save_btn := Button.new()
 var _load_btn := Button.new()
+var _settings_btn := Button.new()
 var _quit_btn := Button.new()
 var _status_label := Label.new()
 
@@ -56,6 +58,10 @@ func _init() -> void:
 	_load_btn.text = "Load Game"
 	_load_btn.pressed.connect(func() -> void: load_requested.emit())
 	vbox.add_child(_load_btn)
+
+	_settings_btn.text = "Settings"
+	_settings_btn.pressed.connect(func() -> void: settings_requested.emit())
+	vbox.add_child(_settings_btn)
 
 	_quit_btn.text = "Quit"
 	_quit_btn.pressed.connect(func() -> void: quit_requested.emit())

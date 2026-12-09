@@ -97,7 +97,9 @@ func test_retry_key_only_works_while_dead() -> void:
 
 
 func test_arena_scene_spawns_the_expected_enemies_and_navigation() -> void:
-	var main := preload("res://scenes/boot/main.tscn").instantiate()
+	var main := preload("res://scenes/boot/main.tscn").instantiate() as MainGame
+	main.load_settings_on_ready = false
+	main.autosave_enabled = false
 	(main.get_node("Player/CameraRig") as CameraRig).capture_mouse_on_ready = false
 	(main.get_node("Player/PlayerInput") as PlayerInput).scripted = true
 	tree.root.add_child(main)

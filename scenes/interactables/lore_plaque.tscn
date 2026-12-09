@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/lore_plaque.gd" id="1_lore"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_inter"]
+radius = 2.1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.1, 2.2, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slab"]
+size = Vector3(1.05, 2.1, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.26, 0.27, 0.34, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_rune"]
+size = Vector3(0.75, 0.35, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rune"]
+albedo_color = Color(0.65, 0.85, 1, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.6, 0.84, 1, 1)
+emission_energy_multiplier = 1.8
+
+[node name="LorePlaque" type="Area3D"]
+script = ExtResource("1_lore")
+prompt_text = "Read Inscribed Monolith"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("SphereShape3D_inter")
+
+[node name="SolidBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="SolidBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Slab" type="MeshInstance3D" parent="SolidBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("BoxMesh_slab")
+material_override = SubResource("StandardMaterial3D_stone")
+
+[node name="RuneBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("BoxMesh_rune")
+material_override = SubResource("StandardMaterial3D_rune")

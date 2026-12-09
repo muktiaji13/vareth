@@ -10,6 +10,7 @@ const DEFAULT_REGION_PATHS: Array[String] = [
 	"res://data/regions/eldoria.tres",
 	"res://data/regions/eldoria_vault.tres",
 	"res://data/regions/ashen_valley.tres",
+	"res://data/regions/crystal_mine.tres",
 ]
 const LOOT_PICKUP_PATH := "res://scenes/interactables/loot_pickup.tscn"
 const SFX_PICKUP := "res://assets/audio/sfx/pickup.wav"
@@ -20,11 +21,14 @@ const XP_PER_ENEMY := 35
 const XP_PER_BOSS := 150
 const XP_PER_CHEST := 20
 
-## Configurable paths so headless tests never touch the player's real user:// saves.
+## Configurable paths so headless tests never touch the player's real user:// saves/settings.
 var save_path := SaveSystem.MANUAL_SLOT_PATH
 var autosave_path := SaveSystem.AUTOSAVE_PATH
+var settings_path := SettingsManager.SETTINGS_PATH
+var load_settings_on_ready := true
 var autosave_enabled := true
 
+var settings := SettingsManager.new()
 var regions: Dictionary = {} # StringName -> RegionDefinition
 var current_zone_id: StringName = &"eldoria"
 var checkpoint_zone_id: StringName = &"eldoria"
@@ -66,10 +70,17 @@ func _ready() -> void:
 
 	hud.bind_player(player)
 	hud.bind_session(inventory, quests, progression)
-	menus.setup(hud, inventory, quests, player, _has_any_save, progression, crafting)
+	settings.settings_path = settings_path
+	if load_settings_on_ready:
+		settings.load_from_disk(settings_path)
+	settings.changed.connect(_apply_settings)
+	menus.setup(hud, inventory, quests, player, _has_any_save, progression, crafting, settings)
 	menus.save_requested.connect(_on_manual_save_requested)
 	menus.load_requested.connect(_on_manual_load_requested)
 	menus.quit_requested.connect(func() -> void: get_tree().quit())
+	menus.return_eldoria_requested.connect(func() -> void:
+			load_zone(&"eldoria", &"village_return", true)
+			hud.show_message("Returned to Eldoria — The Living Frontier"))
 	menus.toast_requested.connect(hud.show_message)
 
 	inventory.changed.connect(_on_inventory_changed)
@@ -114,6 +125,7 @@ func retry_from_checkpoint() -> void:
 	player.spawn_transform = Transform3D(Basis.IDENTITY, checkpoint_position)
 	player.revive()
 	encounter.reset()
+	_apply_settings()
 
 
 func _load_regions() -> void:
@@ -178,6 +190,7 @@ func load_zone(zone_id: StringName, spawn_name: StringName = &"default", do_auto
 
 	encounter.zone_root = _current_zone
 	encounter.start()
+	_apply_settings()
 	quests.notify_zone_entered(zone_id)
 	_refresh_npc_markers()
 	zone_loaded.emit(zone_id)
@@ -299,6 +312,10 @@ func _wire_zone(zone: Node3D) -> void:
 			var res_node := node as ResourceNode
 			res_node.apply_world_state(world_state)
 			res_node.harvested.connect(_on_resource_harvested)
+		elif node is LorePlaque:
+			var plaque := node as LorePlaque
+			plaque.apply_world_state(world_state)
+			plaque.lore_read.connect(_on_lore_read)
 		elif node is WorldEventZone:
 			var evt := node as WorldEventZone
 			evt.apply_world_state(world_state)
@@ -312,6 +329,7 @@ func _wire_zone(zone: Node3D) -> void:
 			if not boss.is_queued_for_deletion():
 				_active_boss = boss
 				boss.engaged.connect(_on_boss_engaged)
+				boss.disengaged.connect(func(_b: BossController) -> void: hud.unbind_boss())
 				boss.defeated.connect(_on_boss_defeated)
 
 
@@ -426,6 +444,7 @@ func _on_resource_harvested(item_id: StringName, count: int, xp: int, flag: Stri
 
 
 func _on_world_event_started(evt: WorldEventZone) -> void:
+	_apply_settings()
 	_play_sfx(SFX_QUEST)
 	hud.show_message("World Event: %s!" % evt.display_name)
 
@@ -455,7 +474,37 @@ func _on_npc_dialogue_requested(npc: NpcInteractable) -> void:
 	if not runner.load_dialogue(npc.dialogue_path):
 		return
 	runner.bind_context(world_state, quests, inventory)
+	runner.ending_triggered.connect(_on_ending_triggered)
 	menus.open_dialogue(runner)
+
+
+func _on_lore_read(lore_id: StringName, _title: String, xp_reward: int, first_time: bool) -> void:
+	world_state.set_flag("lore_discovered_" + String(lore_id), true)
+	if first_time and xp_reward > 0:
+		progression.add_xp(xp_reward)
+		_play_sfx(SFX_QUEST)
+
+
+func _on_ending_triggered(ending_id: String) -> void:
+	var is_replay := (ending_id == "current")
+	var resolved := ending_id
+	if is_replay:
+		resolved = str(world_state.get_flag("ending_reached", "restoration"))
+	if not world_state.has_flag("ending_reached"):
+		world_state.set_flag("ending_reached", resolved)
+	_play_sfx(SFX_QUEST)
+	if autosave_enabled and not is_replay:
+		save_game(autosave_path)
+	# Defer so DialoguePanel finishes closing first, then EndingPanel opens cleanly.
+	call_deferred(&"_show_ending_deferred", resolved)
+
+
+func _show_ending_deferred(ending_id: String) -> void:
+	menus.open_ending(ending_id, world_state, quests, progression)
+
+
+func _apply_settings() -> void:
+	settings.apply_to_runtime(player, hud, get_tree())
 
 
 func _on_enemy_died(enemy: EnemyController) -> void:
@@ -486,6 +535,8 @@ func _on_encounter_cleared() -> void:
 		hud.show_message("Whispering Woods cleared of beasts.")
 	elif current_zone_id == &"ashen_valley":
 		hud.show_message("Ashen Valley patrols cleared.")
+	elif current_zone_id == &"crystal_mine":
+		hud.show_message("Crystal Mine guardians cleared.")
 
 
 func _on_boss_engaged(boss: BossController) -> void:
@@ -501,7 +552,7 @@ func _on_boss_defeated(boss: BossController) -> void:
 	_refresh_zone_locks()
 	_refresh_npc_markers()
 	_play_sfx(SFX_QUEST)
-	hud.show_message("The Fractured Warden defeated! Claim the Relic Chest or take the Return Portal.")
+	hud.show_message("%s defeated! Claim the Relic Chest or take the Return Portal." % boss.display_name)
 	if autosave_enabled:
 		save_game(autosave_path)
 

@@ -6,9 +6,10 @@ extends CanvasLayer
 signal save_requested
 signal load_requested
 signal quit_requested
+signal return_eldoria_requested
 signal toast_requested(text: String)
 
-enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL, CHARACTER, CRAFTING, SPELLBOOK }
+enum Screen { NONE, PAUSE, DIALOGUE, INVENTORY, JOURNAL, CHARACTER, CRAFTING, SPELLBOOK, SETTINGS, ENDING }
 
 var active_screen: Screen = Screen.NONE
 var _hud: Hud
@@ -22,6 +23,8 @@ var journal_panel := QuestJournalPanel.new()
 var character_panel := CharacterPanel.new()
 var crafting_panel := CraftingPanel.new()
 var spellbook_panel := SpellbookPanel.new()
+var settings_panel := SettingsPanel.new()
+var ending_panel := EndingPanel.new()
 
 
 func _ready() -> void:
@@ -34,10 +37,13 @@ func _ready() -> void:
 	add_child(character_panel)
 	add_child(crafting_panel)
 	add_child(spellbook_panel)
+	add_child(settings_panel)
+	add_child(ending_panel)
 
 	pause_menu.resume_requested.connect(close_all)
 	pause_menu.save_requested.connect(func() -> void: save_requested.emit())
 	pause_menu.load_requested.connect(func() -> void: load_requested.emit())
+	pause_menu.settings_requested.connect(open_settings)
 	pause_menu.quit_requested.connect(func() -> void: quit_requested.emit())
 	dialogue_panel.dialogue_finished.connect(close_all)
 	inventory_panel.closed.connect(close_all)
@@ -49,11 +55,17 @@ func _ready() -> void:
 	crafting_panel.crafted_feedback.connect(func(msg: String) -> void: toast_requested.emit(msg))
 	spellbook_panel.closed.connect(close_all)
 	spellbook_panel.feedback_requested.connect(func(msg: String) -> void: toast_requested.emit(msg))
+	settings_panel.closed.connect(open_pause)
+	settings_panel.feedback_requested.connect(func(msg: String) -> void: toast_requested.emit(msg))
+	ending_panel.continue_requested.connect(close_all)
+	ending_panel.return_eldoria_requested.connect(func() -> void:
+			close_all()
+			return_eldoria_requested.emit())
 
 
 func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: PlayerController,
 		has_save_fn: Callable, progression: ProgressionSystem = null,
-		crafting: CraftingSystem = null) -> void:
+		crafting: CraftingSystem = null, settings: SettingsManager = null) -> void:
 	_hud = hud
 	_player = player
 	_save_check_callable = has_save_fn
@@ -62,11 +74,14 @@ func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: Pl
 	character_panel.bind(progression, inventory)
 	crafting_panel.bind(crafting, inventory)
 	spellbook_panel.bind(player.spell_caster if player != null else null, progression)
+	settings_panel.bind(settings)
 
 
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
+	if active_screen == Screen.SETTINGS and settings_panel.is_capturing_key():
+		return # let SettingsPanel capture the new key (or Esc cancel) directly
 	if event.is_action_pressed(&"pause"):
 		if active_screen == Screen.NONE:
 			open_pause()
@@ -162,6 +177,21 @@ func open_spellbook() -> void:
 	_apply_pause_state(true)
 
 
+func open_settings() -> void:
+	_close_panels_only()
+	active_screen = Screen.SETTINGS
+	settings_panel.open()
+	_apply_pause_state(true)
+
+
+func open_ending(ending_id: String, world_state: WorldState, quests: QuestSystem,
+		progression: ProgressionSystem) -> void:
+	_close_panels_only()
+	active_screen = Screen.ENDING
+	ending_panel.open(ending_id, world_state, quests, progression)
+	_apply_pause_state(true)
+
+
 func close_all() -> void:
 	_close_panels_only()
 	active_screen = Screen.NONE
@@ -187,6 +217,8 @@ func _close_panels_only() -> void:
 	character_panel.close()
 	crafting_panel.close()
 	spellbook_panel.close()
+	settings_panel.close()
+	ending_panel.close()
 
 
 func _apply_pause_state(paused: bool) -> void:

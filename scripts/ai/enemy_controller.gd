@@ -319,6 +319,15 @@ func _update_visuals(delta: float) -> void:
 		color = Color(1, 1, 1)
 	elif _telegraph > 0.0:
 		energy = 0.5 + 3.0 * _telegraph
+	elif status.has(StatusEffects.ROOTED):
+		energy = 1.0
+		color = Color(0.28, 0.88, 0.42) # emerald glow while rooted
+	elif status.has(StatusEffects.SHOCKED):
+		energy = 1.0
+		color = Color(0.98, 0.88, 0.28) # gold electric glow while shocked
+	elif status.has(StatusEffects.VOID_MARKED):
+		energy = 0.95
+		color = Color(0.68, 0.34, 1.0) # violet glow while void-marked
 	elif status.has(StatusEffects.CHILL):
 		energy = 0.9
 		color = Color(0.35, 0.65, 1.0) # cold glow while chilled

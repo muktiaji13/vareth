@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="BossDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_definition.gd" id="1_boss"]
+[ext_resource type="Script" path="res://scripts/combat/attack_definition.gd" id="2_atk"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_slam.wav" id="3_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shield_break.wav" id="4_break"]
+
+[sub_resource type="Resource" id="Attack_hollow_slam"]
+script = ExtResource("2_atk")
+id = &"hollow_slam"
+base_damage = 28.0
+multiplier = 1.0
+damage_type = &"physical"
+windup = 0.68
+active = 0.16
+recovery = 0.68
+move_multiplier = 0.0
+lunge_speed = 0.0
+knockback_force = 12.0
+stagger_time = 0.45
+hit_stop = 0.06
+shake = 0.5
+hitbox_scale = 1.25
+
+[sub_resource type="Resource" id="Attack_hollow_nova"]
+script = ExtResource("2_atk")
+id = &"hollow_nova"
+base_damage = 24.0
+multiplier = 1.0
+damage_type = &"void"
+windup = 0.8
+active = 0.2
+recovery = 0.8
+move_multiplier = 0.0
+lunge_speed = 0.0
+knockback_force = 14.0
+stagger_time = 0.5
+hit_stop = 0.06
+shake = 0.55
+hitbox_scale = 1.0
+
+[resource]
+script = ExtResource("1_boss")
+boss_id = &"hollow_guardian"
+display_name = "The Hollow Guardian"
+world_flag = "boss_hollow_guardian_defeated"
+max_health = 340.0
+move_speed = 3.6
+acceleration = 15.0
+turn_rate = 6.5
+engage_range = 16.0
+leash_range = 25.0
+slam_range = 3.5
+shockwave_radius = 5.4
+phase2_threshold = 0.65
+phase3_threshold = 0.30
+shield_physical_resistance = 0.8
+shield_break_stagger = 1.7
+attack_cooldown = 1.3
+phase3_speed_multiplier = 1.32
+slam_attack = SubResource("Attack_hollow_slam")
+shockwave_attack = SubResource("Attack_hollow_nova")
+slam_sound = ExtResource("3_slam")
+shield_break_sound = ExtResource("4_break")

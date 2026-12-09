@@ -15,6 +15,7 @@ const DEFAULT_QUEST_PATHS: Array[String] = [
 	"res://data/quests/woods_herbs.tres",
 	"res://data/quests/fate_of_the_shard.tres",
 	"res://data/quests/ashen_quarry_survey.tres",
+	"res://data/quests/heart_of_the_fracture.tres",
 ]
 
 var _definitions: Dictionary = {}        # StringName -> QuestDefinition

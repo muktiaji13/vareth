@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_qd"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_qo"]
+
+[sub_resource type="Resource" id="Resource_obj_enter"]
+script = ExtResource("2_qo")
+id = &"enter_crystal_mine"
+description = "Enter the Crystal Mine at northern Ashen Valley"
+kind = 0
+target_id = &"crystal_mine"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_obj_boss"]
+script = ExtResource("2_qo")
+id = &"defeat_hollow_guardian"
+description = "Defeat The Hollow Guardian in the Hollow Heart"
+kind = 3
+target_id = &"hollow_guardian"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_obj_shard"]
+script = ExtResource("2_qo")
+id = &"claim_ashen_shard"
+description = "Claim the Origin Shard (Ashen Core) from the Relic Chest"
+kind = 2
+target_id = &"origin_shard_ashen"
+required_count = 1
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_obj_nexus"]
+script = ExtResource("2_qo")
+id = &"commune_nexus"
+description = "Commune with The Origin Nexus and decide Vareth's fate"
+kind = 4
+target_id = &"origin_nexus"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qd")
+id = &"heart_of_the_fracture"
+title = "Heart of the Fracture"
+description = "Veilbound Envoy Lyra warns that The Hollow Guardian holds a second Origin Shard inside the Crystal Mine. Defeat it and converge the shards at The Origin Nexus."
+is_main = true
+giver_npc_id = &"envoy_lyra"
+turn_in_npc_id = &"origin_nexus"
+objectives = Array[ExtResource("2_qo")]([SubResource("Resource_obj_enter"), SubResource("Resource_obj_boss"), SubResource("Resource_obj_shard"), SubResource("Resource_obj_nexus")])
+reward_items = {
+"origin_crystal": 3
+}
+xp_reward = 350

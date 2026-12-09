@@ -12,7 +12,9 @@ const SECONDS := 20
 
 
 func _initialize() -> void:
-	var main: Node = load("res://scenes/boot/main.tscn").instantiate()
+	var main := load("res://scenes/boot/main.tscn").instantiate() as MainGame
+	main.load_settings_on_ready = false
+	main.autosave_enabled = false
 	(main.get_node("Player/CameraRig") as CameraRig).capture_mouse_on_ready = false
 	root.add_child(main)
 	await _run(main.get_node("Player") as PlayerController)
@@ -61,18 +63,33 @@ func _run(player: PlayerController) -> void:
 		var ashen_nodes := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
 		var ashen_mem := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
 		var ashen_orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+		var t_mine := Time.get_ticks_usec()
+		main.load_zone(&"crystal_mine", &"default", false)
+		var load_mine_ms := (Time.get_ticks_usec() - t_mine) / 1000.0
+		await physics_frame
+		await physics_frame
+		var mine_nodes := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+		var mine_mem := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
+		var mine_orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 		var t1 := Time.get_ticks_usec()
 		main.load_zone(&"eldoria", &"from_ashen", false)
 		var load_eldoria_ms := (Time.get_ticks_usec() - t1) / 1000.0
 		await physics_frame
 		await physics_frame
+		var eldoria_return_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 		print("PERF region_ashen load_ms=%.1f nodes=%d static_mem_mib=%.1f orphan_nodes=%d" % [
 				load_ashen_ms, ashen_nodes, ashen_mem, ashen_orphans])
+		print("PERF region_crystal_mine load_ms=%.1f nodes=%d static_mem_mib=%.1f orphan_nodes=%d" % [
+				load_mine_ms, mine_nodes, mine_mem, mine_orphans])
 		print("PERF region_eldoria_return load_ms=%.1f nodes=%d static_mem_mib=%.1f orphan_nodes=%d" % [
 				load_eldoria_ms,
 				Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 				Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
-				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
+				eldoria_return_orphans])
+		if ashen_orphans > 0 or mine_orphans > 0 or eldoria_return_orphans > 0:
+			push_error("Orphan node leak detected across region transitions!")
+			quit(1)
+			return
 	quit(0)
 
 

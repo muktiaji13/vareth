@@ -16,7 +16,14 @@ func set_flag(key: String, value: Variant = true) -> void:
 
 
 func has_flag(key: String) -> bool:
-	return bool(_flags.get(key, false))
+	var val: Variant = _flags.get(key, false)
+	if val is bool:
+		return val
+	if val is String:
+		return not (val as String).is_empty()
+	if val is int or val is float:
+		return val != 0
+	return val != null
 
 
 func get_flag(key: String, default: Variant = null) -> Variant:

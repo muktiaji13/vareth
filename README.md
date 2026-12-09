@@ -2,7 +2,7 @@
 
 3D open-world fantasy action RPG prototype built with **Godot 4.7 (GDScript)**, Compatibility renderer, stylized low-poly look. Single-player, third-person.
 
-> **Status: Phases 0-7 (foundation, movement, combat, first magic, Eldoria vertical slice, RPG systems, World Expansion / Ashen Valley, Magic Expansion — all 6 elements & combinations).** Final Story Content (Phase 8) and Polish/Packaging (Phase 9) in [docs/GDD.md](docs/GDD.md) are **not implemented yet**.
+> **Status: Phases 0-9 Complete (foundation, movement, combat, first magic, Eldoria vertical slice, RPG systems, Ashen Valley World Expansion, 6-element Magic Expansion, Story Content with Crystal Mine / The Hollow Guardian / 4 playable endings, and Polish with Settings / Accessibility / Key Rebinding / Export Packaging).** Binary release builds require Godot 4.7 export templates installed locally; see [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) and [docs/TEST_PLAN.md](docs/TEST_PLAN.md) for what has been verified headlessly vs what requires manual hardware testing.
 
 ## Run it
 
@@ -39,7 +39,7 @@ godot --headless --path . --import   # first time on a fresh checkout: builds .g
 | Pause / resume (frees and recaptures the mouse) | Esc | Start |
 | Debug overlay (FPS, state, speed, nodes, draw calls) | F3 | - |
 
-Bindings live in the Input Map. `tools/generate_input_map.gd` is the single source of truth for the defaults; a rebinding UI is planned (Settings, later phase).
+Bindings live in the Input Map (`tools/generate_input_map.gd` holds the defaults) and can be rebound in-game via **Esc → Settings** (`user://vareth_settings.json`, conflict-safe with reserved-key protection).
 
 ### Eldoria vertical slice (boot scene: `scenes/boot/main.tscn`)
 
@@ -49,14 +49,17 @@ Bindings live in the Input Map. `tools/generate_input_map.gd` is the single sour
 - **RPG Progression (`K`):** Gain XP from enemies, chests, quests, and the boss to level up (+3 Attribute Points, +1 Skill Point per level). Spend points on Vitality, Intelligence, Agility, Strength and unlock skills across 4 branches (Magic Mastery, Combat Mastery, Exploration, Survival).
 - **Ashen Valley — The Broken Mountains (Region 2, west of Whispering Woods):** Follow the western trail through **Ashen Pass** into a deterministic low-poly mountain valley with 5 interconnected landmarks (**Eldoria Pass**, **Warden's Overlook**, **Shattered Quarry**, **Western Ridge**, **Crystal Mine Entrance**). Meet **Scout Veyra** (reacts to your Eldoria faction choice and offers *Echoes of the Quarry*), mine **Ashen Iron Veins** and **Origin Crystal Outcrops** to craft Tier-2 gear at the **Ashen Field Forge**, fight **Stone Constructs** (resistant to physical/Frost, vulnerable to Flame Burst), and clear the **Rift Surge** World Event in the Shattered Quarry.
 - **Magic Expansion (`G` — 6 Elements & Elemental Combinations):** Equip and upgrade all 6 elements (**Frost Bolt**, **Flame Burst**, **Root Snare**, **Chain Lightning**, **Void Blink**, **Aether Shield**) from Rank 1 to Rank 3 using Skill Points, customize slots `Q/R/F/C`, trigger all 6 data-driven **Elemental Combinations** (*Shatter Storm*, *Wildfire Bloom*, *Rift Strike*, *Permafrost Snare*, *Aether Nova*, *Spatial Freeze*), solve the **Storm + Aether Resonance Pylon Puzzle** in Ashen Valley, and break *The Fractured Warden* with Elemental Combo Break & Phase 3 Shockwave disruption.
+- **Crystal Mine, Lore & 4 Playable Endings (Phase 8):** Meet **Veilbound Envoy Lyra** near Ashen Valley's northern **Crystal Mine** to begin *Heart of the Fracture*, read inscribed **Lore Monoliths** (`+25 XP` once each) uncovering the truth behind *The Fracture*, solve the **Frost + Flame Gallery Pylon** puzzle and the hidden **Aether Codex** alcove (to claim the *Codex of the First Fracture*), burn the Sanctum Passage, and battle **The Hollow Guardian** (340 HP, 3 phases, Crystal Barrier + Void Nova). Claim the **Origin Shard (Ashen Core)** and commune with **The Origin Nexus** to choose among **Restoration**, **Liberation**, **Severance**, or the artifact+quest+event-gated **Hidden Ending: Harmonic Synthesis** (`EndingPanel` epilogue + Journey Summary + Return to Eldoria).
+- **Settings, Accessibility & Release Packaging (Phase 9):** Press `Esc` → **Settings** for Master/SFX audio volume (dB + mute), mouse sensitivity, Invert Camera Y, Camera Shake strength (`0–100%`), **Reduce Enemy Hit Flashing** (enemies + bosses), and live conflict-safe key rebinding persisted atomically to `user://vareth_settings.json`. Desktop export presets live in `export_presets.cfg` (Linux/X11 & Windows Desktop); run `tools/verify_release.sh` for full test + 900-tick boot smoke + 4-region performance verification.
 - **Over-the-shoulder camera:** Camera sits over the character's right shoulder so the player stands left of the center `+` crosshair with unobstructed forward sightlines and automatic lateral wall collision.
-- **Save & Load (Schema v2):** Press `Esc` for the Pause Menu (**Resume / Save Game / Load Game / Quit**). Waystones, chests, quests, world events, zone transitions, and boss defeats also autosave, and Phase 4 (v1) saves automatically migrate to v2.
+- **Save & Load (Schema v2):** Press `Esc` for the Pause Menu (**Resume / Save Game / Load Game / Settings / Quit**). Waystones, chests, quests, world events, zone transitions, boss defeats, and endings also autosave, and Phase 4 (v1) saves automatically migrate to v2.
 - The original movement/combat/magic greybox test arena remains available at `scenes/world/test_arena.tscn`.
 
-## Test
+## Test & Release Verification
 
 ```bash
-tools/run_tests.sh          # all tests; optional filter: tools/run_tests.sh jump
+tools/run_tests.sh          # all 235 automated tests (optional filter: tools/run_tests.sh jump)
+tools/verify_release.sh     # full gate: tests + 900-tick boot smoke + 4-region perf probe
 ```
 
 The script fails on test failures and on any `SCRIPT ERROR` (Godot itself exits 0 after script errors). See [docs/TEST_PLAN.md](docs/TEST_PLAN.md).

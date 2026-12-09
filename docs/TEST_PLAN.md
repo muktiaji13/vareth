@@ -81,3 +81,23 @@ Feel and visuals need a person at the keyboard. Checklist for each milestone:
 ## Performance measurements
 
 Each milestone must record (see the GDD): FPS, frame time, CPU, memory, draw calls, node count, navigation cost, load time, save/load time. Phase 1 has no navigation or save system. Only headless CPU numbers were taken; GPU/FPS/draw-call figures require running on real hardware with F3.
+
+
+## Phase 8 & 9 Automated Verification (`tools/verify_release.sh`)
+
+Run the full release gate:
+
+```bash
+tools/verify_release.sh
+```
+
+What it verifies:
+1. **Automated Test Suite (`tools/run_tests.sh`):** 235 unit & integration tests (2,839 checks) including `test_settings_and_story.gd`, `test_story_and_endings.gd`, and `test_settings_and_polish.gd`. Fails on any assertion failure, `SCRIPT ERROR`, `Parse Error`, `ERROR:`, or RID leak.
+2. **Headless 900-Tick Boot Smoke Test:** Boots `scenes/boot/main.tscn` for 15 simulated seconds at 60 Hz and checks logs for script/engine errors.
+3. **4-Region Performance Probe (`tools/perf_probe.gd`):** Measures Eldoria → Ashen Valley → Crystal Mine → Eldoria transitions (node count, static RAM, synchronous load time, and enforces `orphan_nodes == 0`).
+
+### Manual Hardware Checklist (Not Verifiable Headlessly)
+- Real-GPU FPS, draw calls, and frame-time pacing across Eldoria, Ashen Valley, and Crystal Mine (`F3` overlay at 1280×720).
+- Audio loudness, bus balance (`Master` / `SFX`), and mute responsiveness in **Esc → Settings**.
+- Full playthrough feel from Eldoria Village through Sunken Vault, Ashen Valley, Crystal Mine, *The Hollow Guardian*, and an Ending epilogue.
+- Desktop binary export (`godot --headless --export-release "Linux/X11"` / `"Windows Desktop"`) once Godot 4.7 export templates are installed locally.

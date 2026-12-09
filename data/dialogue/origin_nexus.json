@@ -1,0 +1,88 @@
+{
+  "start": "sealed",
+  "entry": [
+    { "if": { "flag": ["boss_hollow_guardian_defeated", false] }, "to": "sealed" },
+    { "if": { "flag": ["ending_reached", true] }, "to": "already_decided" },
+    { "if": { "flag": ["chest_mine_core", false] }, "to": "need_shard" },
+    { "to": "converge" }
+  ],
+  "nodes": {
+    "sealed": {
+      "speaker": "The Origin Nexus",
+      "line": "NEXUS_SEALED",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "need_shard": {
+      "speaker": "The Origin Nexus",
+      "line": "NEXUS_NEED_SHARD",
+      "choices": [
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "converge": {
+      "speaker": "The Origin Nexus",
+      "line": "NEXUS_CONVERGE",
+      "choices": [
+        {
+          "text": "OPT_END_SYNTHESIS",
+          "to": "end",
+          "if": {
+            "all": [
+              { "has_item": ["origin_codex", 1] },
+              { "quest_state": ["fate_of_the_shard", "completed"] },
+              { "flag": ["event_ashen_quarry_cleared", true] }
+            ]
+          },
+          "actions": [
+            { "start_quest": "heart_of_the_fracture" },
+            { "complete_quest_branch": ["heart_of_the_fracture", "hidden_synthesis"] },
+            { "set_flag": ["ending_reached", "hidden_synthesis"] },
+            { "trigger_ending": "hidden_synthesis" }
+          ]
+        },
+        {
+          "text": "OPT_END_RESTORATION",
+          "to": "end",
+          "actions": [
+            { "start_quest": "heart_of_the_fracture" },
+            { "complete_quest_branch": ["heart_of_the_fracture", "restoration"] },
+            { "set_flag": ["ending_reached", "restoration"] },
+            { "trigger_ending": "restoration" }
+          ]
+        },
+        {
+          "text": "OPT_END_LIBERATION",
+          "to": "end",
+          "actions": [
+            { "start_quest": "heart_of_the_fracture" },
+            { "complete_quest_branch": ["heart_of_the_fracture", "liberation"] },
+            { "set_flag": ["ending_reached", "liberation"] },
+            { "trigger_ending": "liberation" }
+          ]
+        },
+        {
+          "text": "OPT_END_SEVERANCE",
+          "to": "end",
+          "actions": [
+            { "start_quest": "heart_of_the_fracture" },
+            { "complete_quest_branch": ["heart_of_the_fracture", "severance"] },
+            { "set_flag": ["ending_reached", "severance"] },
+            { "trigger_ending": "severance" }
+          ]
+        },
+        { "text": "OPT_LATER", "to": "end" }
+      ]
+    },
+    "already_decided": {
+      "speaker": "The Origin Nexus",
+      "line": "NEXUS_DECIDED",
+      "choices": [
+        { "text": "OPT_VIEW_EPILOGUE", "to": "end", "actions": [{ "trigger_ending": "current" }] },
+        { "text": "OPT_FAREWELL", "to": "end" }
+      ]
+    },
+    "end": { "end": true }
+  }
+}

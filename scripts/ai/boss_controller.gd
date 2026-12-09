@@ -9,6 +9,7 @@ extends CharacterBody3D
 ## Never toggles StandardMaterial3D feature flags at runtime (avoids shader-recompile hitches).
 
 signal engaged(boss: BossController)
+signal disengaged(boss: BossController)
 signal phase_changed(phase: int)
 signal shield_changed(active: bool)
 signal defeated(boss: BossController)
@@ -17,6 +18,7 @@ enum ActionState { IDLE, CHASE, WINDUP, ACTIVE, RECOVERY, STAGGER, DEAD }
 
 @export var definition: BossDefinition
 @export var ai_enabled := true
+@export var flash_enabled := true
 
 var display_name := "The Fractured Warden"
 var home_position := Vector3.ZERO
@@ -111,6 +113,7 @@ func get_move_speed() -> float:
 
 
 func reset_boss() -> void:
+	var was_engaged := is_engaged
 	global_position = home_position
 	rotation = _home_rotation
 	velocity = Vector3.ZERO
@@ -138,6 +141,8 @@ func reset_boss() -> void:
 	health.reset()
 	visible = true
 	set_physics_process(true)
+	if was_engaged:
+		disengaged.emit(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -167,11 +172,12 @@ func _tick_ai(delta: float) -> void:
 		return
 
 	var dist := _flat_distance_to(target.global_position)
-	# Leash to the Sanctum arena so the boss cannot be dragged into the Waystone room.
+	# Leash to the boss arena so the boss cannot be dragged into the Waystone room.
 	if is_engaged:
+		var leash := definition.leash_range if definition != null else 19.0
 		var target_from_home := Vector2(target.global_position.x - home_position.x,
 				target.global_position.z - home_position.z).length()
-		if _flat_distance_to(home_position) > 19.0 or target_from_home > 19.5:
+		if _flat_distance_to(home_position) > leash or target_from_home > leash + 0.5:
 			reset_boss()
 			return
 	match action_state:
@@ -409,7 +415,7 @@ func _update_visuals(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	var energy := 0.0
 	var color := Color(0.75, 0.35, 1.0)
-	if _flash_left > 0.0:
+	if _flash_left > 0.0 and flash_enabled:
 		energy = 2.6
 		color = Color(1, 1, 1)
 	elif _telegraph > 0.0:

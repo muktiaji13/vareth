@@ -27,6 +27,8 @@ const DEFAULT_ITEM_PATHS: Array[String] = [
 	"res://data/items/crystal_plate.tres",
 	"res://data/items/rift_band.tres",
 	"res://data/items/void_catalyst.tres",
+	"res://data/items/origin_shard_ashen.tres",
+	"res://data/items/origin_codex.tres",
 ]
 
 var _registry: Dictionary = {} # StringName -> ItemDefinition
