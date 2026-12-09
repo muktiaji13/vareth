@@ -29,27 +29,13 @@
 [ext_resource type="PackedScene" path="res://scenes/magic/spell_impact_vfx.tscn" id="27_impact"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/fizzle.wav" id="28_fizzle"]
 [ext_resource type="Script" path="res://scripts/combat/status_effects.gd" id="29_status"]
+[ext_resource type="PackedScene" path="res://assets/models/player/saber_lowpoly.glb" id="30_saber"]
+[ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="31_anim"]
+[ext_resource type="PackedScene" path="res://assets/models/player/excalibur_lowpoly.glb" id="32_sword"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
 height = 1.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.4
-height = 1.8
-radial_segments = 12
-rings = 4
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
-albedo_color = Color(0.2, 0.6, 0.75, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_nose"]
-size = Vector3(0.22, 0.22, 0.4)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nose"]
-albedo_color = Color(1, 0.65, 0.2, 1)
-roughness = 0.8
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_sensor"]
 radius = 1.3
@@ -145,15 +131,12 @@ script = ExtResource("17_fb")
 
 [node name="Model" type="Node3D" parent="."]
 
-[node name="Body" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_body")
-surface_material_override/0 = SubResource("StandardMaterial3D_body")
+[node name="SaberRig" parent="Model" instance=ExtResource("30_saber")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
 
-[node name="Nose" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.4)
-mesh = SubResource("BoxMesh_nose")
-surface_material_override/0 = SubResource("StandardMaterial3D_nose")
+[node name="PlayerAnimator" type="Node" parent="Model"]
+script = ExtResource("31_anim")
+sword_scene = ExtResource("32_sword")
 
 [node name="Hitbox" type="Area3D" parent="Model"]
 script = ExtResource("16_hit")

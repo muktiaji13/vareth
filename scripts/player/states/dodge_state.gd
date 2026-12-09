@@ -14,14 +14,12 @@ func enter(_previous: StringName, _payload: Dictionary) -> void:
 	player.snap_facing(_direction)
 	player.facing_locked = true
 	player.hitbox.deactivate()
-	player.model.scale.y = 0.65 # placeholder squash until real animation exists
 
 
 func exit() -> void:
 	player.health.set_invulnerable(SOURCE, false)
 	player.dodge_cooldown_left = player.combat.dodge_cooldown * player.get_dodge_cooldown_multiplier()
 	player.facing_locked = false
-	player.model.scale.y = 1.0
 
 
 func physics_update(delta: float) -> void:
