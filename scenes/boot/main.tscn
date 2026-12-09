@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/test_arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/combat/encounter.gd" id="5_enc"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/corrupted_beast.tscn" id="6_beast"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -14,3 +16,7 @@ script = ExtResource("1_main")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
 [node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="Encounter" type="Node" parent="."]
+script = ExtResource("5_enc")
+enemy_scene = ExtResource("6_beast")

@@ -6,6 +6,7 @@ const REQUIRED_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"look_left", &"look_right", &"look_up", &"look_down",
 	&"sprint", &"jump", &"walk_toggle", &"interact", &"pause", &"toggle_debug_overlay",
+	&"attack_light", &"attack_heavy", &"dodge", &"retry",
 ]
 const KEYBOARD_ONLY: Array[StringName] = [&"walk_toggle", &"toggle_debug_overlay"]
 
@@ -20,8 +21,9 @@ func test_actions_have_keyboard_and_gamepad_bindings() -> void:
 		if not InputMap.has_action(action):
 			continue
 		var events := InputMap.action_get_events(action)
-		check(events.any(func(e: InputEvent) -> bool: return e is InputEventKey),
-				"'%s' has a keyboard binding" % action)
+		check(events.any(func(e: InputEvent) -> bool:
+				return e is InputEventKey or e is InputEventMouseButton),
+				"'%s' has a keyboard or mouse binding" % action)
 		if action not in KEYBOARD_ONLY:
 			check(events.any(func(e: InputEvent) -> bool:
 					return e is InputEventJoypadButton or e is InputEventJoypadMotion),
@@ -40,7 +42,8 @@ func test_keyboard_bindings_use_physical_keys() -> void:
 func test_gamepad_bindings_apply_to_all_devices() -> void:
 	for action in REQUIRED_ACTIONS:
 		for event in InputMap.action_get_events(action):
-			if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			if event is InputEventJoypadButton or event is InputEventJoypadMotion \
+					or event is InputEventMouseButton:
 				check_eq(event.device, -1, "'%s' pad binding is not tied to pad 0" % action)
 
 

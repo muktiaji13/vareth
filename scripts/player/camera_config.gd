@@ -23,6 +23,13 @@ extends Resource
 @export_range(1.0, 60.0, 0.5) var follow_rate_horizontal := 20.0
 @export_range(1.0, 60.0, 0.5) var follow_rate_vertical := 9.0
 
+@export_group("Shake")
+## Player accessibility setting: 0 disables shake entirely.
+@export_range(0.0, 1.0, 0.05) var shake_strength := 1.0
+@export_range(0.1, 6.0, 0.1) var trauma_decay := 1.8
+## Camera offset (metres) at full trauma.
+@export_range(0.0, 1.0, 0.01) var shake_max_offset := 0.22
+
 @export_group("Collision")
 @export_range(0.05, 1.0, 0.01) var probe_radius := 0.25
 @export_range(0.0, 0.5, 0.01) var collision_margin := 0.05

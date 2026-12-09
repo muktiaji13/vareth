@@ -25,6 +25,10 @@ Godot exits 0 after script errors, and a runtime error aborts a test function si
 | `integration/test_player_jump.gd` | Jump apex, state sequence, variable height, 1.0 m block cleared / 2.0 m not, coyote accept/reject, no air jump, jump buffer, 80 m drop (no tunnelling, speed cap, hard landing), hard-landing lockout. |
 | `integration/test_player_world.gd` | Wall blocks sprint, 25° ramp climb and follow, downhill stays grounded, 55° blocked, 0.1 m steps, respawn. |
 | `integration/test_player_teleport.gd` | `teleport_to`/`respawn`: airborne teleport enters Fall at once, no free mid-air coyote jump, coyote and buffers cleared, camera snaps, settles to Idle. |
+| `unit/test_damage_system.gd`, `unit/test_health.gd`, `unit/test_combat_data.gd` | Damage formula (floor, resistance cap, armor), Health (death once, invulnerability sources, heal/reset), shipped combat data valid and fairly tuned (heavy vs light, telegraph vs i-frames). |
+| `integration/test_player_combat.gd` | Attacks hit once per swing, windup, reach and facing, 3-hit combo, buffering, heavy, facing lock, no air attacks, swing visual; dodge i-frame window/cooldown/distance/cancel; flinch, grace, interruption, death and revive. |
+| `integration/test_enemy_ai.gd` | Sight range, reaction delay, no seeing through walls, rear awareness, chase -> telegraph -> hit, dodge avoids the attack, stagger and immunity, death and cleanup, give-up and return home, dormancy (no raycasts), pathing around a wall via the navmesh (mutation-checked: fails without navigation). |
+| `integration/test_encounter_hud_feel.gd` | Encounter spawn/clear/retry (no leftovers), retry key only while dead, arena spawns 3 enemies and has navigation, HUD health/target/death, hit feedback (trauma, hit-stop, restore, no damage change), overlapping hit-stops, shake off. |
 | `integration/test_camera.gd` | Full distance in the open, push-in against a wall with margin, recovery, faces the player, look directions and pitch limits, follow lag, independence from body rotation. |
 | `integration/test_interaction_and_boot.gd` | Focus/perform/release, nearest wins, no shared pedestal state, the real boot scene settles at the spawn. |
 
@@ -43,12 +47,14 @@ Integration tests use a small deterministic world built in `tests/integration/pl
 
 Feel and visuals need a person at the keyboard. Checklist for each milestone:
 
-1. Walk, run, sprint feel responsive; stopping is crisp, not slidey.
+1. Walk, run, sprint feel responsive; stopping is crisp, not slidey. Hold Space to hop continuously; release to stop.
 2. Jump height feels right (can clear the 1.4 m block, not the 2.0 m block); landing feels weighted after a drop from the tower.
 3. Camera never shows the inside of a wall (back wall, corridor, pillars); no jitter while sprinting at high and low FPS (try `--max-fps 30`, then `--disable-vsync`).
 4. Mouse look and gamepad right stick feel right; Esc releases the mouse, click recaptures.
 5. F3 overlay readable; interaction prompt appears near the pedestal and sign and shows the right key.
-6. Gamepad: plug in a pad, check move/look/jump/sprint/interact.
+6. Gamepad: plug in a pad, check move/look/jump/sprint/interact/attacks/dodge (right trigger = heavy).
+7. Combat feel: does the 3-hit combo flow, is the hit-stop/shake punchy but not nauseating, is the dodge window forgiving, is the beast's windup readable, is the fight too easy or too hard? Does anything feel unfair (hits through walls, stun-locks)?
+8. Try to break it: retry mid-fight, die during a dodge, fight two beasts at once, kite a beast across the arena.
 
 ## Performance measurements
 

@@ -7,7 +7,8 @@ extends SceneTree
 
 const DEADZONE := 0.2
 
-# Each entry: action, keys (physical keycodes), buttons (joypad), axes ([axis, sign]).
+# Each entry: action, keys (physical keycodes), buttons (joypad), axes ([axis, sign]),
+# optional mouse (mouse button indices).
 const BINDINGS: Array[Dictionary] = [
 	{"action": "move_forward", "keys": [KEY_W], "buttons": [], "axes": [[JOY_AXIS_LEFT_Y, -1.0]]},
 	{"action": "move_back", "keys": [KEY_S], "buttons": [], "axes": [[JOY_AXIS_LEFT_Y, 1.0]]},
@@ -22,7 +23,12 @@ const BINDINGS: Array[Dictionary] = [
 	{"action": "jump", "keys": [KEY_SPACE], "buttons": [JOY_BUTTON_A], "axes": []},
 	# Toggles walk speed on keyboard. Gamepad walks by tilting the stick lightly.
 	{"action": "walk_toggle", "keys": [KEY_X], "buttons": [], "axes": []},
-	{"action": "interact", "keys": [KEY_E], "buttons": [JOY_BUTTON_X], "axes": []},
+	{"action": "interact", "keys": [KEY_E], "buttons": [JOY_BUTTON_Y], "axes": []},
+	{"action": "attack_light", "keys": [], "buttons": [JOY_BUTTON_X], "axes": [], "mouse": [MOUSE_BUTTON_LEFT]},
+	{"action": "attack_heavy", "keys": [], "buttons": [], "axes": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], "mouse": [MOUSE_BUTTON_RIGHT]},
+	{"action": "dodge", "keys": [KEY_CTRL], "buttons": [JOY_BUTTON_B], "axes": []},
+	# Retry after dying. Enter/Back so it does not collide with future spell keys (Q/E/R/F).
+	{"action": "retry", "keys": [KEY_ENTER], "buttons": [JOY_BUTTON_BACK], "axes": []},
 	{"action": "pause", "keys": [KEY_ESCAPE], "buttons": [JOY_BUTTON_START], "axes": []},
 	{"action": "toggle_debug_overlay", "keys": [KEY_F3], "buttons": [], "axes": []},
 ]
@@ -36,6 +42,11 @@ func _initialize() -> void:
 			key_event.device = -1
 			key_event.physical_keycode = keycode as Key
 			events.append(key_event)
+		for mouse_button: int in entry.get("mouse", []):
+			var mouse_event := InputEventMouseButton.new()
+			mouse_event.device = -1
+			mouse_event.button_index = mouse_button as MouseButton
+			events.append(mouse_event)
 		for button: int in entry["buttons"]:
 			var button_event := InputEventJoypadButton.new()
 			button_event.device = -1 # all pads, not just pad 0

@@ -10,6 +10,8 @@ extends SceneTree
 ##   Back wall    z = +14                      camera push-in against a wall
 ##   Pillars      x = -3, 0, 3 ; z = -15, -20  weaving and camera occlusion
 ##   Tower        centre (0, -43.4), 6 m high  reached by a 30 degree ramp; jump off = hard landing
+##   Combat zone  around (-32, 28)             pillar ring + low wall; two enemies. A third waits at (-14, 22).
+##   Navigation   baked from all static meshes (cell 0.3, agent radius 0.5, max slope 45, max climb 0.4)
 ## Jump height is 1.5 m (data/player/default_movement.tres); keep course heights in sync.
 
 const OUTPUT := "res://scenes/world/test_arena.tscn"
@@ -42,7 +44,9 @@ func _initialize() -> void:
 	_add_pillars()
 	_add_tower()
 	_add_landmarks()
+	_add_combat_zone()
 	_add_interactables()
+	_add_navigation()
 
 	_set_owner_recursive(_root, _root)
 	var packed := PackedScene.new()
@@ -170,6 +174,60 @@ func _add_landmarks() -> void:
 				corners[corner_name][1])
 
 
+func _add_combat_zone() -> void:
+	var group := _group("CombatZone")
+	var center := Vector3(-32, 0, 28)
+	for i in 6:
+		var angle := TAU * i / 6.0
+		_add_cylinder(group, "Pillar%d" % i, 0.6, 3.5,
+				center + Vector3(cos(angle) * 7.0, 1.75, sin(angle) * 7.0), STONE)
+	_add_box(group, "LowWall", Vector3(8, 1.2, 0.8), center + Vector3(-1, 0.6, -3), Vector3.ZERO, STONE)
+	# Enemies spawn at these markers (group "enemy_spawn"); the Encounter reads them.
+	_add_enemy_spawn("EnemySpawnLone", Vector3(-14, 0.05, 22), 0.0)
+	_add_enemy_spawn("EnemySpawnA", center + Vector3(0, 0.05, 2), 0.0)
+	_add_enemy_spawn("EnemySpawnB", center + Vector3(-4, 0.05, 6), 0.0)
+
+
+func _add_enemy_spawn(marker_name: String, position: Vector3, yaw_degrees: float) -> void:
+	var marker := Marker3D.new()
+	marker.name = marker_name
+	marker.position = position
+	marker.rotation_degrees.y = yaw_degrees
+	marker.add_to_group(&"enemy_spawn", true)
+	_root.add_child(marker)
+
+
+func _add_navigation() -> void:
+	var source := NavigationMeshSourceGeometryData3D.new()
+	_collect_static_meshes(_root, Transform3D.IDENTITY, source)
+	var navmesh := NavigationMesh.new()
+	navmesh.cell_size = 0.3
+	navmesh.cell_height = 0.2
+	navmesh.agent_radius = 0.5
+	navmesh.agent_height = 1.8
+	navmesh.agent_max_climb = 0.4
+	navmesh.agent_max_slope = 45.0
+	NavigationServer3D.bake_from_source_geometry_data(navmesh, source)
+	print("Navigation: ", navmesh.get_polygon_count(), " polygons, ", navmesh.get_vertices().size(), " vertices")
+	var region := NavigationRegion3D.new()
+	region.name = "NavigationRegion"
+	region.navigation_mesh = navmesh
+	_root.add_child(region)
+
+
+## Gathers the meshes of every StaticBody3D (walkable and blocking geometry) with world transforms.
+func _collect_static_meshes(node: Node, parent_transform: Transform3D, source: NavigationMeshSourceGeometryData3D) -> void:
+	for child in node.get_children():
+		var node_3d := child as Node3D
+		if node_3d == null or not child.scene_file_path.is_empty():
+			continue # skip instanced scenes (pedestals are tiny obstacles)
+		var world_transform := parent_transform * node_3d.transform
+		var mesh_instance := child as MeshInstance3D
+		if mesh_instance != null and mesh_instance.mesh != null and node is StaticBody3D:
+			source.add_faces(mesh_instance.mesh.get_faces(), world_transform)
+		_collect_static_meshes(child, world_transform, source)
+
+
 func _add_interactables() -> void:
 	var pedestal: PackedScene = load(PEDESTAL_SCENE)
 	var crystal: Node = pedestal.instantiate()
@@ -183,7 +241,7 @@ func _add_interactables() -> void:
 	sign_post.name = "ArenaSign"
 	sign_post.position = Vector3(3, 0, -4)
 	sign_post.set("prompt_text", "Read the sign")
-	sign_post.set("message", "Ramps to the left, jump course right, stairs and corridor further right, tower ahead.")
+	sign_post.set("message", "Ramps left, jump course right, stairs and corridor further right, tower ahead. Enemies lurk to the south-west: LMB light combo, RMB heavy, Ctrl dodge.")
 	sign_post.set("toggle_glow", false)
 	_root.add_child(sign_post)
 

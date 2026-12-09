@@ -1,0 +1,38 @@
+class_name Hurtbox
+extends Area3D
+## Where an actor can be hurt. Child of the actor, which must have a sibling Health node.
+## Resolves incoming attacks through DamageSystem using this actor's resistances and armor.
+
+signal hit_received(info: DamageInfo)
+
+## Damage-type -> resistance fraction, e.g. {&"fire": 0.5}. Set by the owning actor.
+var resistances: Dictionary = {}
+var armor := 0.0
+var actor: Node
+var target_health: Health
+
+
+func _ready() -> void:
+	monitoring = false
+	monitorable = true
+	actor = get_parent()
+	target_health = actor.get_node_or_null(^"Health") as Health
+	if target_health == null:
+		push_error("Hurtbox on '%s' needs a sibling Health node" % actor.name)
+
+
+## Returns the resolved DamageInfo if the hit landed, otherwise null (invulnerable or dead).
+func receive_hit(attack: AttackDefinition, attacker: Node, direction: Vector3) -> DamageInfo:
+	if target_health == null or target_health.is_dead() or target_health.is_invulnerable():
+		return null
+	var resistance: float = resistances.get(attack.damage_type, 0.0)
+	var info := DamageSystem.create_info(attack, attacker, direction, resistance, armor)
+	if target_health.apply_damage(info.amount) <= 0.0:
+		return null
+	hit_received.emit(info)
+	return info
+
+
+func get_actor_name() -> String:
+	var display = actor.get(&"display_name")
+	return str(display) if display != null else String(actor.name)

@@ -36,6 +36,7 @@ func spawn_player(position: Vector3, scripted: bool = true) -> PlayerController:
 	var player := PLAYER_SCENE.instantiate() as PlayerController
 	(player.get_node("CameraRig") as CameraRig).capture_mouse_on_ready = false
 	(player.get_node("PlayerInput") as PlayerInput).scripted = scripted
+	(player.get_node("CombatFeedback") as CombatFeedback).enabled = false # keeps tests deterministic
 	player.position = position
 	world.add_child(player)
 	return player

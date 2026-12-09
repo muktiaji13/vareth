@@ -5,24 +5,39 @@ extends CanvasLayer
 
 const MESSAGE_SECONDS := 3.5
 const DEBUG_REFRESH_SECONDS := 0.25
+const TARGET_BAR_SECONDS := 4.0
 
 var _player: PlayerController
 var _message_time_left := 0.0
 var _debug_accumulator := 0.0
+var _target_health: Health
+var _target_time_left := 0.0
 
 @onready var _prompt_label: Label = $PromptLabel
 @onready var _message_label: Label = $MessageLabel
 @onready var _debug_label: Label = $DebugLabel
+@onready var _health_bar: ProgressBar = $PlayerHealthBar
+@onready var _health_label: Label = $PlayerHealthBar/HealthLabel
+@onready var _target_bar: ProgressBar = $TargetBar
+@onready var _target_label: Label = $TargetBar/TargetLabel
+@onready var _death_label: Label = $DeathLabel
 
 
 func _ready() -> void:
 	_prompt_label.visible = false
 	_message_label.visible = false
 	_debug_label.visible = false
+	_target_bar.visible = false
+	_death_label.visible = false
 
 
 func bind_player(player: PlayerController) -> void:
 	_player = player
+	player.health.changed.connect(_on_player_health_changed)
+	player.died.connect(_on_player_died)
+	player.revived.connect(func() -> void: _death_label.visible = false)
+	player.hit_landed.connect(_on_player_hit_landed)
+	_on_player_health_changed(player.health.current, player.health.max_health)
 	player.interaction_sensor.focus_changed.connect(_on_focus_changed)
 	player.interaction_sensor.interaction_performed.connect(_on_interaction_performed)
 
@@ -34,6 +49,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _target_time_left > 0.0:
+		_target_time_left -= delta
+		if _target_time_left <= 0.0:
+			_hide_target()
 	if _message_time_left > 0.0:
 		_message_time_left -= delta
 		if _message_time_left <= 0.0:
@@ -51,6 +70,42 @@ func show_message(text: String) -> void:
 	_message_label.text = text
 	_message_label.visible = true
 	_message_time_left = MESSAGE_SECONDS
+
+
+func _on_player_health_changed(current: float, maximum: float) -> void:
+	_health_bar.max_value = maximum
+	_health_bar.value = current
+	_health_label.text = "%d / %d" % [ceili(current), int(maximum)]
+
+
+func _on_player_died() -> void:
+	_death_label.text = "YOU DIED\nPress %s to retry" % get_action_label(&"retry")
+	_death_label.visible = true
+
+
+func _on_player_hit_landed(hurtbox: Hurtbox, _info: DamageInfo) -> void:
+	_hide_target()
+	_target_health = hurtbox.target_health
+	_target_health.changed.connect(_on_target_health_changed)
+	_target_label.text = hurtbox.get_actor_name()
+	_on_target_health_changed(_target_health.current, _target_health.max_health)
+	_target_bar.visible = true
+	_target_time_left = TARGET_BAR_SECONDS
+
+
+func _on_target_health_changed(current: float, maximum: float) -> void:
+	_target_bar.max_value = maximum
+	_target_bar.value = current
+	if current <= 0.0:
+		_target_time_left = minf(_target_time_left, 1.0) # linger briefly after the kill
+
+
+func _hide_target() -> void:
+	if _target_health != null and is_instance_valid(_target_health) \
+			and _target_health.changed.is_connected(_on_target_health_changed):
+		_target_health.changed.disconnect(_on_target_health_changed)
+	_target_health = null
+	_target_bar.visible = false
 
 
 func _on_focus_changed(interactable: Interactable) -> void:

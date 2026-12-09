@@ -1,4 +1,4 @@
-# Technical Architecture (Phase 0 + 1)
+# Technical Architecture (Phases 0-2)
 
 Godot 4.7, GDScript, Compatibility renderer (`gl_compatibility`), physics interpolation on, 1280x720 baseline. Jolt is the default 3D physics engine in 4.7 and is what the tests ran on.
 
@@ -34,10 +34,10 @@ Main (scripts/core/main.gd)             scenes/boot/main.tscn
 ## Player
 
 - **`PlayerController`** (`CharacterBody3D`) owns the shared physics helpers (`accelerate_ground/air`, `apply_gravity`, camera-relative `wish_direction`, coyote timer, teleport/respawn). Runs `input.poll`, then the active state, then one `move_and_slide()` per physics tick.
-- **State machine** (`PlayerStateMachine` + `PlayerState`): each state is a small script that owns its transition rules.
-  - `Idle`, `Move` (walk/run/sprint are *gaits* of Move, chosen by `PlayerInput.get_gait`), `Jump`, `Fall`, `Land`.
+- **State machine** (generic `StateMachine` + `State` in `scripts/core/`, shared by player and enemies; `PlayerState` / `EnemyState` add a typed actor reference): each state is a small script that owns its transition rules.
+  - `Idle`, `Move` (walk/run/sprint are *gaits* of Move, chosen by `PlayerInput.get_gait`), `Jump`, `Fall`, `Land`, and the combat states `Attack`, `Dodge`, `Hit`, `Dead` (below).
   - Hand-offs run the new state in the same tick (bounded by `MAX_HOPS_PER_TICK`) so no input tick is lost.
-  - Combat states (Attack, Cast, Dodge, Block, Hit, Stagger, Dead) will be added as more state nodes in Phase 2+.
+  - Cast and Block arrive in later phases as more state nodes.
 - **`PlayerInput`** is the only place that reads `Input`. Tests set `scripted = true` and drive its fields. Jump presses go through an `ActionBuffer` measured in physics-tick game time.
 - **Data:** `PlayerMovementConfig` (`data/player/default_movement.tres`) holds every speed, acceleration, gravity, jump, coyote/buffer and landing value. It has `validate()`; an invalid config logs an error and falls back to defaults.
 
@@ -50,6 +50,7 @@ Main (scripts/core/main.gd)             scenes/boot/main.tscn
 | Jump | 1.5 m apex (velocity derived from gravity 24 and height), fall gravity ×1.35, terminal 40 m/s |
 | Variable jump | releasing early multiplies upward speed by 0.5 once |
 | Coyote / buffer | 0.1 s / 0.12 s |
+| Hold to hop | While jump is held the player jumps again whenever grounded (`auto_jump_when_held`); releasing stops it; blocked during hard-landing recovery |
 | Landing | falls shorter than 0.12 s skip `Land`; impact ≥ 14 m/s is "hard" (0.3 s recovery, speed ×0.25, jump blocked) |
 | Slopes | walkable up to 46°, floor snap 0.35 m |
 | Respawn | below y = -30 teleports back to the spawn point |
@@ -85,8 +86,31 @@ All actions are defined by `tools/generate_input_map.gd` and written to `project
 
 **Known GDD conflict, to resolve in Phase 2/3:** the GDD binds both Interact and spell slot 2 to `E`. Not yet an issue because spells do not exist. Proposed: spells on `1`-`4` plus `Q/R/F/C` and keep `E` for interact.
 
+## Combat (Phase 2)
+
+```
+Hitbox (Area3D, scans *_HURTBOX layer)  --hit-->  Hurtbox (Area3D, owner's Health)  --> DamageSystem.compute()
+        ^ activated by Attack states                    resistances/armor per actor           |
+                                                                                              v
+AttackDefinition (data)                         DamageInfo -> Health.apply_damage -> died / hit reactions
+```
+
+- **`AttackDefinition`** (Resource): damage, multiplier, damage type, windup/active/recovery, movement, knockback, stagger, hit-stop, shake, hitbox scale. Player combo (3 lights + heavy) lives in `data/combat/player_combat.tres`; the beast's claw in `data/enemies/corrupted_beast.tres`.
+- **`DamageSystem`**: `final = max(base * multiplier * (1 - resistance) - armor, 1)`, rounded. The single formula all hits go through; attribute scaling, crits and status modifiers plug in here later.
+- **`Health`**: named invulnerability sources (`dodge`, `hit`) so systems never clear each other's flag; `died` fires once.
+- **`Hitbox`**: inactive and not even processing until an attack activates it; hits each hurtbox at most once per activation. A swing that is blocked by i-frames does not get a second chance.
+- **Player states:** `Attack` (one state for every swing, driven by the AttackDefinition payload; recovery allows dodge cancel, combo chain, heavy), `Dodge` (roll with a configurable i-frame window and cooldown), `Hit` (knockback flinch, 0.5 s grace), `Dead` (until `revive()`). Presses are buffered for 0.2 s in `PlayerInput`.
+- **Enemy** (`EnemyController` + `EnemyDefinition`): layers *perceive* (every 0.2 s: distance -> view cone -> up to two rays; far-away enemies wake once per second) -> *decide* (states `Idle`, `Chase`, `Attack`, `Stagger`, `Return`, `Dead`) -> *path* (`NavigationAgent3D`, repathed every 0.35 s, stuck guard) -> *steer*. Fairness rules: reaction delay before the first chase, 0.55 s visible windup glow, stagger immunity after a flinch (no stun-lock), lose-target and leash hysteresis, return home and heal.
+- **`Encounter`**: spawns an enemy at each `enemy_spawn` marker, counts survivors, emits `cleared`, and `retry()` revives the player and replaces every enemy.
+- **Game feel** (`CombatFeedback`, `CameraRig.add_trauma`): trauma^2 camera-offset shake and short `Engine.time_scale` hit-stop with a last-caller-wins restore. Visual only; never changes damage or positions. `CameraConfig.shake_strength = 0` disables the shake.
+- **Layers added:** 5 player_hitbox, 6 enemy_hitbox, 7 player_hurtbox, 8 enemy_hurtbox. The player body now also collides with `enemy` bodies; the camera still scans only `world`.
+- **Navigation:** the arena builder bakes a `NavigationMesh` from every static mesh (agent radius 0.5, max slope 45 degrees, max climb 0.4). Enemies fall back to steering straight at the target (with a one-time warning) if no region exists.
+
+Not yet implemented in combat: lock-on, block/parry, status effects, critical hits, attribute scaling, air attacks, enemy ranged/caster types, multiple enemy archetypes, boss phases.
+
 ## Extension points for the next phases
 
 - New player states: add a script plus a child node of `StateMachine` named after the state.
-- Combat: hitboxes/hurtboxes use the `player`/`enemy` layers; damage goes through a central `DamageSystem` (not yet written).
+- Spells (Phase 3): a `Cast` state and projectile scene that build `AttackDefinition`-style data and deliver through `Hurtbox.receive_hit`; no new damage path.
+- New enemy: a new `EnemyDefinition` + scene reusing `EnemyController` and the shared states; add states only for genuinely new behaviour.
 - Tunables stay in `data/` resources; add new resource classes next to the system that owns them.

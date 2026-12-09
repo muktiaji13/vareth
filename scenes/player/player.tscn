@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://data/player/default_movement.tres" id="2_move"]
 [ext_resource type="Resource" path="res://data/player/default_camera.tres" id="3_cam"]
 [ext_resource type="Script" path="res://scripts/player/player_input.gd" id="4_input"]
-[ext_resource type="Script" path="res://scripts/player/player_state_machine.gd" id="5_sm"]
+[ext_resource type="Script" path="res://scripts/core/state_machine.gd" id="5_sm"]
 [ext_resource type="Script" path="res://scripts/player/states/idle_state.gd" id="6_idle"]
 [ext_resource type="Script" path="res://scripts/player/states/move_state.gd" id="7_move"]
 [ext_resource type="Script" path="res://scripts/player/states/jump_state.gd" id="8_jump"]
@@ -12,6 +12,15 @@
 [ext_resource type="Script" path="res://scripts/player/states/land_state.gd" id="10_land"]
 [ext_resource type="Script" path="res://scripts/world/interaction_sensor.gd" id="11_sensor"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="12_rig"]
+[ext_resource type="Resource" path="res://data/combat/player_combat.tres" id="13_combat"]
+[ext_resource type="Script" path="res://scripts/combat/health.gd" id="14_health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="15_hurt"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="16_hit"]
+[ext_resource type="Script" path="res://scripts/combat/combat_feedback.gd" id="17_fb"]
+[ext_resource type="Script" path="res://scripts/player/states/attack_state.gd" id="18_attack"]
+[ext_resource type="Script" path="res://scripts/player/states/dodge_state.gd" id="19_dodge"]
+[ext_resource type="Script" path="res://scripts/player/states/hit_state.gd" id="20_hitstate"]
+[ext_resource type="Script" path="res://scripts/player/states/dead_state.gd" id="21_dead"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -40,9 +49,25 @@ radius = 1.3
 [sub_resource type="SphereShape3D" id="SphereShape3D_camera"]
 radius = 0.25
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurt"]
+radius = 0.45
+height = 1.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(1.8, 1.6, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_swing"]
+size = Vector3(1.8, 1.6, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_swing"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.7, 0.25, 0.28)
+
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_player")
 movement = ExtResource("2_move")
+combat = ExtResource("13_combat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -69,6 +94,31 @@ script = ExtResource("9_fall")
 [node name="Land" type="Node" parent="StateMachine"]
 script = ExtResource("10_land")
 
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("18_attack")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("19_dodge")
+
+[node name="Hit" type="Node" parent="StateMachine"]
+script = ExtResource("20_hitstate")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("21_dead")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("14_health")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+script = ExtResource("15_hurt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("CapsuleShape3D_hurt")
+
+[node name="CombatFeedback" type="Node" parent="."]
+script = ExtResource("17_fb")
+
 [node name="Model" type="Node3D" parent="."]
 
 [node name="Body" type="MeshInstance3D" parent="Model"]
@@ -80,6 +130,19 @@ surface_material_override/0 = SubResource("StandardMaterial3D_body")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.4)
 mesh = SubResource("BoxMesh_nose")
 surface_material_override/0 = SubResource("StandardMaterial3D_nose")
+
+[node name="Hitbox" type="Area3D" parent="Model"]
+script = ExtResource("16_hit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.1)
+shape = SubResource("BoxShape3D_hit")
+
+[node name="SwingVisual" type="MeshInstance3D" parent="Model/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.1)
+visible = false
+mesh = SubResource("BoxMesh_swing")
+surface_material_override/0 = SubResource("StandardMaterial3D_swing")
 
 [node name="InteractionSensor" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

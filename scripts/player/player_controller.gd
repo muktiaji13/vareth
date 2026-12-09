@@ -7,8 +7,13 @@ extends CharacterBody3D
 signal jumped
 signal landed(impact_speed: float, is_hard: bool)
 signal respawned
+signal hit_landed(hurtbox: Hurtbox, info: DamageInfo)
+signal damaged(info: DamageInfo)
+signal died
+signal revived
 
 @export var movement: PlayerMovementConfig
+@export var combat: PlayerCombatConfig
 ## Falling below this world Y teleports the player back to the spawn point.
 @export var respawn_height := -30.0
 
@@ -21,15 +26,24 @@ var last_vertical_speed := 0.0
 ## Scales ground speed; hard landings lower it.
 var movement_multiplier := 1.0
 var spawn_transform := Transform3D.IDENTITY
+var dodge_cooldown_left := 0.0
+## States that must control facing themselves (attacks, dodge) set this.
+var facing_locked := false
+var _hit_invulnerability_left := 0.0
 
 ## True after a teleport until the next move_and_slide: is_on_floor() describes the old position.
 var _floor_state_stale := false
 
 @onready var input: PlayerInput = $PlayerInput
-@onready var state_machine: PlayerStateMachine = $StateMachine
+@onready var state_machine: StateMachine = $StateMachine
 @onready var model: Node3D = $Model
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var interaction_sensor: InteractionSensor = $InteractionSensor
+@onready var health: Health = $Health
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var hitbox: Hitbox = $Model/Hitbox
+@onready var swing_visual: Node3D = $Model/Hitbox/SwingVisual
+@onready var combat_feedback: CombatFeedback = $CombatFeedback
 
 
 func _ready() -> void:
@@ -42,8 +56,30 @@ func _ready() -> void:
 			push_error("PlayerMovementConfig: " + problem)
 		movement = PlayerMovementConfig.new()
 
+	if combat == null:
+		push_warning("PlayerController: no PlayerCombatConfig assigned, using empty defaults")
+		combat = PlayerCombatConfig.new()
+	var combat_problems := combat.validate()
+	if not combat_problems.is_empty():
+		for problem in combat_problems:
+			push_error("PlayerCombatConfig: " + problem)
+
+	add_to_group(&"player")
 	collision_layer = PhysicsLayers.PLAYER
-	collision_mask = PhysicsLayers.WORLD
+	collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY
+	hurtbox.collision_layer = PhysicsLayers.PLAYER_HURTBOX
+	hurtbox.collision_mask = 0
+	hitbox.collision_layer = 0
+	hitbox.collision_mask = PhysicsLayers.ENEMY_HURTBOX
+	health.max_health = combat.max_health
+	health.reset()
+	health.died.connect(_on_died)
+	hurtbox.hit_received.connect(_on_hit_received)
+	hitbox.hit_landed.connect(hit_landed.emit)
+	hitbox.activated.connect(func() -> void: swing_visual.visible = true)
+	hitbox.deactivated.connect(func() -> void: swing_visual.visible = false)
+	swing_visual.visible = false
+	combat_feedback.bind(self)
 	floor_snap_length = movement.floor_snap_length
 	floor_max_angle = deg_to_rad(movement.floor_max_angle_degrees)
 	floor_stop_on_slope = true
@@ -51,7 +87,7 @@ func _ready() -> void:
 	floor_block_on_wall = true
 
 	spawn_transform = global_transform
-	input.configure(movement.jump_buffer_time)
+	input.configure(movement.jump_buffer_time, combat.input_buffer_time)
 	input.interact_requested.connect(_on_interact_requested)
 	interaction_sensor.setup(self)
 	state_machine.setup(self)
@@ -62,6 +98,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < respawn_height:
 		respawn()
 	input.poll(delta)
+	_tick_combat_timers(delta)
 	_update_grounded(delta)
 	wish_direction = compute_wish_direction(input.move_vector, camera_rig.yaw)
 	state_machine.physics_update(delta)
@@ -119,6 +156,79 @@ func apply_gravity(delta: float) -> void:
 			-movement.terminal_speed)
 
 
+# --- Combat -------------------------------------------------------------------
+
+func is_dead() -> bool:
+	return health.is_dead()
+
+
+func can_dodge() -> bool:
+	return dodge_cooldown_left <= 0.0
+
+
+## Starts a buffered dodge, heavy or light attack if one is pending. Returns true if it did.
+## Called by states that allow combat actions (grounded, not recovering from a hard landing).
+func try_combat_action() -> bool:
+	if is_dead():
+		return false
+	if try_dodge():
+		return true
+	if input.consume_combat(&"attack_heavy"):
+		state_machine.transition_to(&"Attack", {"attack": combat.heavy_attack, "combo_index": 0, "kind": &"heavy"})
+		return true
+	if input.consume_combat(&"attack_light"):
+		start_light_attack(0)
+		return true
+	return false
+
+
+func try_dodge() -> bool:
+	if not can_dodge() or not input.consume_combat(&"dodge"):
+		return false
+	state_machine.transition_to(&"Dodge")
+	return true
+
+
+func start_light_attack(combo_index: int) -> void:
+	state_machine.transition_to(&"Attack", {"attack": combat.light_combo[combo_index],
+			"combo_index": combo_index, "kind": &"light"})
+
+
+## Brings the player back to full health at the spawn point (retry after death).
+func revive() -> void:
+	health.reset()
+	_hit_invulnerability_left = 0.0
+	hitbox.deactivate()
+	teleport_to(spawn_transform)
+	revived.emit()
+
+
+func _tick_combat_timers(delta: float) -> void:
+	dodge_cooldown_left = maxf(dodge_cooldown_left - delta, 0.0)
+	if _hit_invulnerability_left > 0.0:
+		_hit_invulnerability_left -= delta
+		if _hit_invulnerability_left <= 0.0:
+			health.set_invulnerable(&"hit", false)
+
+
+func _on_hit_received(info: DamageInfo) -> void:
+	damaged.emit(info)
+	if health.is_dead():
+		return # _on_died moves to Dead
+	if combat.hit_invulnerability > 0.0:
+		health.set_invulnerable(&"hit", true)
+		_hit_invulnerability_left = combat.hit_invulnerability
+	hitbox.deactivate()
+	state_machine.transition_to(&"Hit", {"knockback": info.knockback,
+			"time": maxf(info.stagger_time, combat.min_hit_stun)})
+
+
+func _on_died() -> void:
+	hitbox.deactivate()
+	state_machine.transition_to(&"Dead")
+	died.emit()
+
+
 # --- World interaction ------------------------------------------------------
 
 ## Sets the point respawns return to and moves the player there.
@@ -170,8 +280,21 @@ func _update_grounded(delta: float) -> void:
 		time_since_grounded += delta
 
 
+## Instantly turns the model toward `direction` (XZ). No-op for a zero vector.
+func snap_facing(direction: Vector3) -> void:
+	if Vector2(direction.x, direction.z).length_squared() > 0.0001:
+		model.rotation.y = atan2(-direction.x, -direction.z)
+
+
+## Unit vector the model is facing on the XZ plane.
+func get_facing_direction() -> Vector3:
+	var forward := -model.global_transform.basis.z
+	forward.y = 0.0
+	return forward.normalized()
+
+
 func _update_facing(delta: float) -> void:
-	if wish_direction == Vector3.ZERO:
+	if wish_direction == Vector3.ZERO or facing_locked:
 		return
 	var target_yaw := atan2(-wish_direction.x, -wish_direction.z)
 	var weight := 1.0 - exp(-movement.turn_rate * delta)
@@ -179,4 +302,5 @@ func _update_facing(delta: float) -> void:
 
 
 func _on_interact_requested() -> void:
-	interaction_sensor.try_interact()
+	if not is_dead():
+		interaction_sensor.try_interact()

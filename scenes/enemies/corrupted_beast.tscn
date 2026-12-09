@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_controller.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/corrupted_beast.tres" id="2_def"]
+[ext_resource type="Script" path="res://scripts/core/state_machine.gd" id="3_sm"]
+[ext_resource type="Script" path="res://scripts/ai/states/idle_state.gd" id="4_idle"]
+[ext_resource type="Script" path="res://scripts/ai/states/chase_state.gd" id="5_chase"]
+[ext_resource type="Script" path="res://scripts/ai/states/attack_state.gd" id="6_attack"]
+[ext_resource type="Script" path="res://scripts/ai/states/stagger_state.gd" id="7_stagger"]
+[ext_resource type="Script" path="res://scripts/ai/states/return_state.gd" id="8_return"]
+[ext_resource type="Script" path="res://scripts/ai/states/dead_state.gd" id="9_dead"]
+[ext_resource type="Script" path="res://scripts/combat/health.gd" id="10_health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="11_hurt"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="12_hit"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.5
+height = 1.6
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurt"]
+radius = 0.55
+height = 1.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(1.6, 1.4, 1.4)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.5
+height = 1.6
+radial_segments = 8
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.45, 0.14, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+size = Vector3(0.55, 0.4, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_head"]
+albedo_color = Color(0.25, 0.08, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_eye"]
+size = Vector3(0.14, 0.1, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
+albedo_color = Color(1, 0.8, 0.2, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_horn"]
+size = Vector3(0.1, 0.35, 0.1)
+
+[node name="CorruptedBeast" type="CharacterBody3D"]
+script = ExtResource("1_enemy")
+definition = ExtResource("2_def")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("10_health")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+script = ExtResource("11_hurt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("CapsuleShape3D_hurt")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+path_height_offset = 0.0
+radius = 0.5
+height = 1.6
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("3_sm")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("4_idle")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("5_chase")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("6_attack")
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("7_stagger")
+
+[node name="Return" type="Node" parent="StateMachine"]
+script = ExtResource("8_return")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("9_dead")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("CapsuleMesh_body")
+material_override = SubResource("StandardMaterial3D_body")
+
+[node name="Head" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.35)
+mesh = SubResource("BoxMesh_head")
+material_override = SubResource("StandardMaterial3D_head")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 1.5, -0.66)
+mesh = SubResource("BoxMesh_eye")
+material_override = SubResource("StandardMaterial3D_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 1.5, -0.66)
+mesh = SubResource("BoxMesh_eye")
+material_override = SubResource("StandardMaterial3D_eye")
+
+[node name="HornLeft" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.8, -0.3)
+mesh = SubResource("BoxMesh_horn")
+material_override = SubResource("StandardMaterial3D_head")
+
+[node name="HornRight" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.8, -0.3)
+mesh = SubResource("BoxMesh_horn")
+material_override = SubResource("StandardMaterial3D_head")
+
+[node name="Hitbox" type="Area3D" parent="Model"]
+script = ExtResource("12_hit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.0)
+shape = SubResource("BoxShape3D_hit")

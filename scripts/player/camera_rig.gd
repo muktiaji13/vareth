@@ -11,6 +11,9 @@ extends Node3D
 var yaw := 0.0
 var pitch := 0.0
 var target: Node3D
+## Shake energy 0..1; the visible shake is trauma squared (light hits barely move the view).
+var trauma := 0.0
+var _shake_time := 0.0
 
 @onready var _pitch_pivot: Node3D = $PitchPivot
 @onready var _spring_arm: SpringArm3D = $PitchPivot/SpringArm3D
@@ -63,6 +66,7 @@ func _process(delta: float) -> void:
 		add_look_input(stick * config.stick_sensitivity * delta)
 	_follow_target(delta)
 	_apply_rotation()
+	_apply_shake(delta)
 
 
 ## `radians.x`: turn right (+) / left (-). `radians.y`: look down (+) / up (-).
@@ -70,6 +74,11 @@ func add_look_input(radians: Vector2) -> void:
 	yaw -= radians.x
 	var vertical := radians.y if config.invert_y else -radians.y
 	pitch = clamp_pitch(pitch + vertical, config.pitch_min_degrees, config.pitch_max_degrees)
+
+
+## Adds shake. Hits add to existing trauma; they do not reset it.
+func add_trauma(amount: float) -> void:
+	trauma = clampf(trauma + amount, 0.0, 1.0)
 
 
 func snap_to_target() -> void:
@@ -97,6 +106,23 @@ func _follow_target(delta: float) -> void:
 	pos.z = lerpf(pos.z, goal.z, weight_xz)
 	pos.y = lerpf(pos.y, goal.y, weight_y)
 	global_position = pos
+
+
+## Shake moves only the camera's view offset (visual), never the rig or the body.
+## Decays with the (scaled) frame delta, so a hit-stop briefly freezes the pose and the
+## shake then resumes; hit-stops are short and always restore time scale.
+func _apply_shake(delta: float) -> void:
+	if trauma <= 0.0:
+		return
+	trauma = maxf(trauma - config.trauma_decay * delta, 0.0)
+	_shake_time += delta * 30.0
+	var amount := trauma * trauma * config.shake_strength * config.shake_max_offset
+	# Summed sines at unrelated rates: smooth motion, not per-frame random buzz.
+	camera.h_offset = amount * sin(_shake_time * 1.7)
+	camera.v_offset = amount * sin(_shake_time * 2.3)
+	if trauma == 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
 
 
 func _target_pivot_position() -> Vector3:

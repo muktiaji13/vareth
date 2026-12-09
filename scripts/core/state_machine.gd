@@ -1,26 +1,26 @@
-class_name PlayerStateMachine
+class_name StateMachine
 extends Node
-## Owns the active PlayerState. States are child nodes named after their key
-## (Idle, Move, Jump, Fall, Land). Transitions are requested by states.
+## Owns the active State of an actor. States are child nodes named after their key
+## (Idle, Move, ...). Transitions are requested by states via transition_to().
 
 signal state_changed(previous: StringName, current: StringName)
 
 ## A state may hand off to another within one tick; this bounds ping-pong.
 const MAX_HOPS_PER_TICK := 2
 
-var current: PlayerState
+var current: State
 var current_name: StringName = &""
 var _states: Dictionary = {}
 
 
-func setup(player: PlayerController) -> void:
+func setup(actor: Node) -> void:
 	_states.clear()
 	for child in get_children():
-		var state := child as PlayerState
+		var state := child as State
 		if state == null:
 			continue
-		state.player = player
 		state.machine = self
+		state.bind(actor)
 		_states[StringName(state.name)] = state
 
 
@@ -36,7 +36,7 @@ func start(state_name: StringName, payload: Dictionary = {}) -> void:
 
 func transition_to(state_name: StringName, payload: Dictionary = {}) -> void:
 	if not _states.has(state_name):
-		push_error("PlayerStateMachine: unknown state '%s'" % state_name)
+		push_error("StateMachine: unknown state '%s'" % state_name)
 		return
 	var previous := current_name
 	if current != null:

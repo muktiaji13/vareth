@@ -5,6 +5,8 @@ extends Node
 
 signal interact_requested
 
+const COMBAT_ACTIONS: Array[StringName] = [&"attack_light", &"attack_heavy", &"dodge"]
+
 ## x: right (+) / left (-), y: back (+) / forward (-). Radial deadzone applied by Input.get_vector.
 var move_vector := Vector2.ZERO
 var sprint_held := false
@@ -14,10 +16,13 @@ var scripted := false
 
 var _clock := 0.0
 var _buffer := ActionBuffer.new()
+## Light/heavy/dodge presses: remembered briefly so a press during recovery still fires.
+var _combat_buffer := ActionBuffer.new()
 
 
-func configure(jump_buffer_seconds: float) -> void:
+func configure(jump_buffer_seconds: float, combat_buffer_seconds: float) -> void:
 	_buffer.window = jump_buffer_seconds
+	_combat_buffer.window = combat_buffer_seconds
 
 
 ## Call once per physics tick before any state logic runs.
@@ -36,6 +41,9 @@ func poll(delta: float) -> void:
 		press_jump()
 	if Input.is_action_just_pressed(&"interact"):
 		request_interact()
+	for action: StringName in COMBAT_ACTIONS:
+		if Input.is_action_just_pressed(action):
+			press_combat(action)
 
 
 func press_jump() -> void:
@@ -50,6 +58,19 @@ func has_pending_jump() -> bool:
 	return _buffer.has_pending(&"jump", _clock)
 
 
+## `action` is one of COMBAT_ACTIONS.
+func press_combat(action: StringName) -> void:
+	_combat_buffer.press(action, _clock)
+
+
+func consume_combat(action: StringName) -> bool:
+	return _combat_buffer.consume(action, _clock)
+
+
+func has_pending_combat(action: StringName) -> bool:
+	return _combat_buffer.has_pending(action, _clock)
+
+
 func request_interact() -> void:
 	interact_requested.emit()
 
@@ -57,6 +78,7 @@ func request_interact() -> void:
 ## Drop buffered presses on death, pause, cutscene and scene change.
 func clear_buffers() -> void:
 	_buffer.clear()
+	_combat_buffer.clear()
 
 
 func get_gait(config: PlayerMovementConfig) -> PlayerMovementConfig.Gait:

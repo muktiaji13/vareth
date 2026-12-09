@@ -25,9 +25,12 @@ func physics_update(delta: float) -> void:
 		return
 	_remaining -= delta
 	# Soft landings stay responsive: a buffered jump fires immediately. Hard landings commit.
-	if not _hard and player.try_consume_jump():
-		machine.transition_to(&"Jump")
-		return
+	if not _hard:
+		if player.try_combat_action():
+			return
+		if player.try_consume_jump():
+			machine.transition_to(&"Jump")
+			return
 	if _remaining <= 0.0:
 		if player.has_move_input():
 			machine.transition_to(&"Move")

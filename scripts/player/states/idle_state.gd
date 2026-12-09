@@ -6,6 +6,8 @@ func physics_update(delta: float) -> void:
 	if not player.is_grounded():
 		machine.transition_to(&"Fall")
 		return
+	if player.try_combat_action():
+		return
 	if player.try_consume_jump():
 		machine.transition_to(&"Jump")
 		return

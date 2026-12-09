@@ -6,7 +6,7 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 |---|---|---|
 | 0 | Project foundation | **Done**: project runs headless with no script errors |
 | 1 | Movement prototype | **Implemented and tested headless**; manual feel check pending (see TEST_PLAN) |
-| 2 | Combat prototype (light/heavy attack, dodge, hitbox/hurtbox, health, one enemy AI, hit reaction) | Not started |
+| 2 | Combat prototype (light/heavy attack, dodge, hitbox/hurtbox, health, one enemy AI, hit reaction) | **Implemented and tested headless**; manual feel check pending |
 | 3 | First magic (mana, Frost Bolt, Flame Burst, cooldowns, slots, first utility) | Not started |
 | 4 | Vertical slice Eldoria (village, forest, NPC, quest, dungeon, boss, inventory, loot, save/load, HUD/menus) | Not started |
 | 5 | RPG systems | Not started |
@@ -25,13 +25,23 @@ Status tracks only what has been built **and** verified. Acceptance criteria are
 | Controls responsive | acceleration/stop tests (full speed in ≤ 0.2 s, stop within 0.3 s), real input action test |
 | "Responsive" as a *feel* | **Not verifiable headless.** Needs a manual play session. |
 
-## Next: Phase 2 plan (not started)
+## Phase 2 acceptance (GDD): "player can fight an enemy, take damage, defeat it, and repeat the encounter"
 
-1. Combat states (`Attack`, `HeavyAttack`, `Dodge`, `Hit`, `Dead`) as new `PlayerState` nodes.
-2. `Hitbox`/`Hurtbox` areas on `player`/`enemy` layers; central `DamageSystem` with a `DamageDefinition` resource.
-3. `Health` component, one `EnemyAI` with Idle/Chase/Attack/Stagger/Dead and telegraph, using `NavigationAgent3D` at a throttled repath rate.
-4. Retry loop and HUD health bar.
-5. Resolve the `E` key conflict (interact vs spell slot) before Phase 3.
+| Criterion | Evidence |
+|---|---|
+| Fight an enemy | `test_player_combat`, `test_enemy_ai` (real beast vs real player, scripted input) |
+| Take damage | enemy chase/telegraph/hit test, hit-reaction test, damage matches data |
+| Defeat it | death test (Dead state, no collision, removed after corpse time) |
+| Repeat the encounter | `test_retry_*` (player and enemies reset, no leftovers) |
+| Dodge i-frames configurable and tested | `test_dodge_*`, `test_hit_*_i_frame*`, config validation |
+| Combat *feel* (timing, hit-stop strength, enemy difficulty) | **Not verifiable headless.** Needs a play session. |
+
+## Next: Phase 3 plan (not started)
+
+1. `Mana` component and `SpellDefinition` resources (cost, cooldown, range, damage, category); spell slots on the HUD.
+2. A `Cast` player state and a projectile scene; Frost Bolt and Flame Burst as data-only definitions going through `DamageSystem` (damage type, resistances already supported).
+3. First magic utility (e.g. Frost Bolt freezes water or ignites a wooden barrier) in the arena.
+4. Spell keys: resolve the `E` conflict (Interact keeps `E`).
 
 ## Review follow-ups
 
