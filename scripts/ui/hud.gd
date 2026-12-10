@@ -17,6 +17,17 @@ var _debug_accumulator := 0.0
 var _target_health: Health
 var _target_time_left := 0.0
 var _modal_open := false
+var reduce_flashing := false
+
+var _flash_rect: ColorRect
+var _flash_time_left := 0.0
+var _flash_duration := 0.01
+var _flash_peak_alpha := 0.0
+var _saber_panel: PanelContainer
+var _saber_buff_label: Label
+var _saber_ult_bar: ProgressBar
+var _saber_ult_label: Label
+var _saber_skill_labels: Array[Label] = []
 
 @onready var _prompt_label: Label = $PromptLabel
 @onready var _message_label: Label = $MessageLabel
@@ -42,6 +53,7 @@ var _slot_widgets: Array[SpellSlotWidget] = []
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_prompt_label.visible = false
 	_message_label.visible = false
 	_debug_label.visible = false
@@ -51,6 +63,8 @@ func _ready() -> void:
 	_boss_bar.visible = false
 	_boss_status_label.visible = false
 	_quest_tracker.visible = false
+	_build_saber_hud()
+	_build_screen_flash()
 	_update_crosshair()
 
 
@@ -121,12 +135,23 @@ func bind_player(player: PlayerController) -> void:
 	_build_spell_bar()
 	player.interaction_sensor.focus_changed.connect(_on_focus_changed)
 	player.interaction_sensor.interaction_performed.connect(_on_interaction_performed)
+	player.saber_status_message.connect(show_message)
+	player.screen_flash_requested.connect(trigger_screen_flash)
+	if player.saber_kit != null:
+		player.saber_kit.changed.connect(_refresh_saber_hud)
+		_refresh_saber_hud()
 
 
 func _unbind_player() -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = null
 		return
+	if _player.saber_status_message.is_connected(show_message):
+		_player.saber_status_message.disconnect(show_message)
+	if _player.screen_flash_requested.is_connected(trigger_screen_flash):
+		_player.screen_flash_requested.disconnect(trigger_screen_flash)
+	if _player.saber_kit != null and _player.saber_kit.changed.is_connected(_refresh_saber_hud):
+		_player.saber_kit.changed.disconnect(_refresh_saber_hud)
 	if _player.health.changed.is_connected(_on_player_health_changed):
 		_player.health.changed.disconnect(_on_player_health_changed)
 	if _player.health.shield_changed.is_connected(_on_player_shield_changed):
@@ -158,6 +183,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_refresh_spell_bar()
+	_refresh_saber_hud()
+	if _flash_time_left > 0.0 and _flash_rect != null:
+		_flash_time_left = maxf(_flash_time_left - delta, 0.0)
+		var u := _flash_time_left / maxf(_flash_duration, 0.01)
+		_flash_rect.color.a = _flash_peak_alpha * u * u
+		if _flash_time_left <= 0.0:
+			_flash_rect.visible = false
 	if _target_time_left > 0.0:
 		_target_time_left -= delta
 		if _target_time_left <= 0.0:
@@ -199,6 +231,134 @@ func show_message(text: String) -> void:
 	_message_label.text = text
 	_message_label.visible = true
 	_message_time_left = MESSAGE_SECONDS
+
+
+func trigger_screen_flash(color: Color, duration: float) -> void:
+	if _flash_rect == null or duration <= 0.0:
+		return
+	var peak := color.a * (0.22 if reduce_flashing else 1.0)
+	_flash_peak_alpha = peak
+	_flash_duration = duration
+	_flash_time_left = duration
+	_flash_rect.color = Color(color.r, color.g, color.b, peak)
+	_flash_rect.visible = true
+
+
+func _build_screen_flash() -> void:
+	_flash_rect = ColorRect.new()
+	_flash_rect.name = &"ScreenFlash"
+	_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_rect.color = Color(1.0, 0.96, 0.78, 0.0)
+	_flash_rect.visible = false
+	add_child(_flash_rect)
+
+
+func _build_saber_hud() -> void:
+	_saber_panel = PanelContainer.new()
+	_saber_panel.name = &"SaberKitPanel"
+	_saber_panel.anchor_left = 1.0
+	_saber_panel.anchor_top = 1.0
+	_saber_panel.anchor_right = 1.0
+	_saber_panel.anchor_bottom = 1.0
+	_saber_panel.offset_left = -354.0
+	_saber_panel.offset_top = -106.0
+	_saber_panel.offset_right = -16.0
+	_saber_panel.offset_bottom = -14.0
+	_saber_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.14, 0.80)
+	style.border_color = Color(0.95, 0.80, 0.28, 0.85)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	style.set_content_margin_all(6)
+	_saber_panel.add_theme_stylebox_override(&"panel", style)
+	add_child(_saber_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override(&"separation", 4)
+	_saber_panel.add_child(vbox)
+
+	_saber_buff_label = Label.new()
+	_saber_buff_label.add_theme_font_size_override(&"font_size", 11)
+	_saber_buff_label.add_theme_color_override(&"font_color", Color(1.0, 0.86, 0.35))
+	_saber_buff_label.text = "Saber Artoria — Solo Combat Kit"
+	vbox.add_child(_saber_buff_label)
+
+	_saber_ult_bar = ProgressBar.new()
+	_saber_ult_bar.min_value = 0.0
+	_saber_ult_bar.max_value = 100.0
+	_saber_ult_bar.value = 100.0
+	_saber_ult_bar.show_percentage = false
+	_saber_ult_bar.custom_minimum_size = Vector2(0, 22)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.12, 0.13, 0.18, 0.92)
+	bg.set_corner_radius_all(3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.94, 0.72, 0.14, 0.96)
+	fill.set_corner_radius_all(3)
+	_saber_ult_bar.add_theme_stylebox_override(&"background", bg)
+	_saber_ult_bar.add_theme_stylebox_override(&"fill", fill)
+	vbox.add_child(_saber_ult_bar)
+
+	_saber_ult_label = Label.new()
+	_saber_ult_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_saber_ult_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_saber_ult_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_saber_ult_label.add_theme_font_size_override(&"font_size", 12)
+	_saber_ult_label.add_theme_color_override(&"font_color", Color(1.0, 0.98, 0.90))
+	_saber_ult_label.add_theme_color_override(&"font_outline_color", Color(0.06, 0.04, 0.02, 0.95))
+	_saber_ult_label.add_theme_constant_override(&"outline_size", 3)
+	_saber_ult_bar.add_child(_saber_ult_label)
+
+	var skills_row := HBoxContainer.new()
+	skills_row.add_theme_constant_override(&"separation", 6)
+	vbox.add_child(skills_row)
+	for i in 3:
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override(&"font_size", 11)
+		skills_row.add_child(lbl)
+		_saber_skill_labels.append(lbl)
+
+
+func _refresh_saber_hud() -> void:
+	if _saber_panel == null or not is_instance_valid(_player) or _player.saber_kit == null:
+		if _saber_panel != null:
+			_saber_panel.visible = false
+		return
+	var kit := _player.saber_kit
+	_saber_panel.visible = true
+	_saber_ult_bar.value = kit.energy
+	var ult_key := get_action_label(&"saber_ultimate")
+	if kit.is_ultimate_ready():
+		_saber_ult_label.text = "[%s] EXCALIBUR — 100%% READY!" % ult_key
+	else:
+		_saber_ult_label.text = "[%s] EXCALIBUR — %d%%" % [ult_key, floori(kit.energy)]
+
+	var badges: PackedStringArray = PackedStringArray()
+	if kit.is_attack_buff_active():
+		badges.append("▲ ATK +35%% (%.0fs)" % ceilf(kit.attack_buff_left))
+	if kit.dragons_core_active:
+		badges.append("★ CORE: ULT +60%")
+	if badges.is_empty():
+		_saber_buff_label.text = "Extra: Invisible Air Thrust (Auto)"
+		_saber_buff_label.add_theme_color_override(&"font_color", Color(0.68, 0.88, 1.0))
+	else:
+		_saber_buff_label.text = "  |  ".join(badges)
+		_saber_buff_label.add_theme_color_override(&"font_color", Color(1.0, 0.84, 0.28))
+
+	var names: Array[String] = ["King", "Core", "Path"]
+	for i in 3:
+		var cd := kit.get_skill_cooldown(i)
+		var k := get_action_label(PlayerInput.SABER_SKILL_ACTIONS[i])
+		if cd > 0.0:
+			_saber_skill_labels[i].text = "[%s] %s %.0fs" % [k, names[i], ceilf(cd)]
+			_saber_skill_labels[i].add_theme_color_override(&"font_color", Color(0.58, 0.62, 0.70))
+		else:
+			_saber_skill_labels[i].text = "[%s] %s" % [k, names[i]]
+			_saber_skill_labels[i].add_theme_color_override(&"font_color", Color(0.95, 0.96, 1.0))
 
 
 func _on_player_health_changed(current: float, maximum: float) -> void:

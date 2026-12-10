@@ -360,6 +360,147 @@ def combo_trigger():
     return out
 
 
+def saber_wind_charge():
+    length = 0.42
+    n = int(RATE * length)
+    wind = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.25, 0.78)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        freq = 320.0 + 780.0 * (t / length)
+        phase += 2 * math.pi * freq / RATE
+        swirl = wind[i] * (0.55 + 0.45 * math.sin(t * 42.0)) * (t / length)
+        out.append((swirl * 0.85 + math.sin(phase) * 0.25 * (t / length)) * env(t, length, 0.03, 1.2))
+    return out
+
+
+def saber_wind_thrust():
+    length = 0.48
+    n = int(RATE * length)
+    whoosh = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.18, 0.86)
+    crack = highpass([rng.uniform(-1, 1) for _ in range(n)], 0.82)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (950.0 - 720.0 * min(1.0, t / 0.25)) / RATE
+        out.append((whoosh[i] * 0.95 + crack[i] * 0.55 * math.exp(-t * 14.0) + math.sin(phase) * 0.45 * math.exp(-t * 9.0)) * env(t, length, 0.004, 1.8))
+    return out
+
+
+def saber_wind_burst():
+    length = 0.68
+    n = int(RATE * length)
+    rumble = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.16)
+    gale = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.30, 0.82)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (140.0 - 95.0 * min(1.0, t / 0.35)) / RATE
+        out.append((math.sin(phase) * 0.95 + rumble[i] * 0.85 + gale[i] * 0.75 * math.exp(-t * 3.5)) * env(t, length, 0.004, 1.7))
+    return out
+
+
+def saber_buff_king():
+    length = 0.72
+    n = int(RATE * length)
+    wind = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.22, 0.70)
+    out = []
+    notes = [(0.0, 440.0), (0.08, 554.37), (0.16, 659.25), (0.24, 880.0)]
+    for i in range(n):
+        t = i / RATE
+        s = wind[i] * 0.35 * math.exp(-t * 6.0)
+        for st, f in notes:
+            if t >= st:
+                dt = t - st
+                s += 0.32 * (math.sin(2 * math.pi * f * dt) + 0.3 * math.sin(4 * math.pi * f * dt)) * env(dt, length - st, 0.006, 1.6)
+        out.append(s)
+    return out
+
+
+def saber_mana_burst():
+    length = 0.85
+    n = int(RATE * length)
+    roar = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.24)
+    spark = highpass([rng.uniform(-1, 1) for _ in range(n)], 0.82)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (180.0 + 340.0 * math.exp(-t * 4.5)) / RATE
+        chime = math.sin(2 * math.pi * 587.33 * t) * 0.35 * math.exp(-t * 3.5)
+        out.append((math.sin(phase) * 0.85 + roar[i] * 0.9 + spark[i] * 0.45 * math.exp(-t * 5.0) + chime) * env(t, length, 0.008, 1.5))
+    return out
+
+
+def saber_shining_path():
+    length = 0.95
+    n = int(RATE * length)
+    air = highpass([rng.uniform(-1, 1) for _ in range(n)], 0.78)
+    out = []
+    notes = [(0.0, 523.25), (0.10, 659.25), (0.20, 783.99), (0.30, 1046.5), (0.42, 1318.5)]
+    for i in range(n):
+        t = i / RATE
+        s = air[i] * 0.3 * math.exp(-t * 3.0)
+        for st, f in notes:
+            if t >= st:
+                dt = t - st
+                s += 0.28 * (math.sin(2 * math.pi * f * dt) + 0.25 * math.sin(6 * math.pi * f * dt)) * env(dt, length - st, 0.01, 1.4)
+        out.append(s)
+    return out
+
+
+def saber_excalibur_charge():
+    length = 1.95
+    n = int(RATE * length)
+    hum_noise = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.15, 0.65)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        u = t / length
+        freq = 165.0 + 495.0 * (u * u)
+        phase += 2 * math.pi * freq / RATE
+        chord = (math.sin(phase) * 0.55 + math.sin(2 * math.pi * 440.0 * t) * 0.25 * u
+                 + math.sin(2 * math.pi * 659.25 * t) * 0.22 * u)
+        swell = (0.25 + 0.75 * u) * env(t, length, 0.08, 0.7)
+        out.append((chord + hum_noise[i] * 0.45 * u) * swell)
+    return out
+
+
+def saber_excalibur_slash():
+    length = 0.75
+    n = int(RATE * length)
+    slice_n = highpass([rng.uniform(-1, 1) for _ in range(n)], 0.72)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (1400.0 - 1100.0 * min(1.0, t / 0.3)) / RATE
+        ring = math.sin(2 * math.pi * 1174.66 * t) * 0.45 * math.exp(-t * 5.0)
+        out.append((math.sin(phase) * 0.75 + slice_n[i] * 0.85 * math.exp(-t * 7.0) + ring) * env(t, length, 0.003, 1.6))
+    return out
+
+
+def saber_excalibur_beam():
+    length = 2.25
+    n = int(RATE * length)
+    sub = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.14)
+    roar = bandpass([rng.uniform(-1, 1) for _ in range(n)], 0.22, 0.75)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (110.0 - 55.0 * min(1.0, t / 0.8)) / RATE
+        radiant = (math.sin(2 * math.pi * 293.66 * t) * 0.35 + math.sin(2 * math.pi * 587.33 * t) * 0.25
+                   + math.sin(2 * math.pi * 880.0 * t) * 0.18) * math.exp(-t * 0.85)
+        impact = math.sin(phase) * 0.95 * math.exp(-t * 2.2)
+        out.append((impact + sub[i] * 0.85 + roar[i] * 0.65 + radiant) * env(t, length, 0.005, 1.25))
+    return out
+
+
 for name, fn in [
     ("cast_frost.wav", cast_frost),
     ("cast_flame.wav", cast_flame),
@@ -381,6 +522,15 @@ for name, fn in [
     ("cast_aether.wav", cast_aether),
     ("impact_aether.wav", impact_aether),
     ("combo_trigger.wav", combo_trigger),
+    ("saber_wind_charge.wav", saber_wind_charge),
+    ("saber_wind_thrust.wav", saber_wind_thrust),
+    ("saber_wind_burst.wav", saber_wind_burst),
+    ("saber_buff_king.wav", saber_buff_king),
+    ("saber_mana_burst.wav", saber_mana_burst),
+    ("saber_shining_path.wav", saber_shining_path),
+    ("saber_excalibur_charge.wav", saber_excalibur_charge),
+    ("saber_excalibur_slash.wav", saber_excalibur_slash),
+    ("saber_excalibur_beam.wav", saber_excalibur_beam),
 ]:
     write(name, fn())
     print("wrote", name)

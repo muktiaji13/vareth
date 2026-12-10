@@ -17,6 +17,12 @@ var _shake_time := 0.0
 var _current_shoulder := 0.0
 var _allowed_shoulder := 0.0
 var _shoulder_probe := SphereShape3D.new()
+var _cinematic_active := false
+var _cinematic_pos := Vector3.ZERO
+var _cinematic_look := Vector3.ZERO
+var _cinematic_fov := 70.0
+var _cinematic_roll := 0.0
+var _cinematic_lerp := 8.0
 
 @onready var _pitch_pivot: Node3D = $PitchPivot
 @onready var _spring_arm: SpringArm3D = $PitchPivot/SpringArm3D
@@ -55,6 +61,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _cinematic_active:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative is unscaled by stretch settings, so sensitivity is window-independent.
 		var motion := (event as InputEventMouseMotion).screen_relative
@@ -62,10 +70,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _cinematic_active:
+		return
 	_allowed_shoulder = _measure_shoulder_clearance()
 
 
 func _process(delta: float) -> void:
+	if _cinematic_active:
+		_tick_cinematic(delta)
+		_apply_shake(delta)
+		return
 	var stick := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
 	if stick != Vector2.ZERO:
 		add_look_input(stick * config.stick_sensitivity * delta)
@@ -74,6 +88,82 @@ func _process(delta: float) -> void:
 	_allowed_shoulder = _measure_shoulder_clearance()
 	_update_shoulder_offset(delta)
 	_apply_shake(delta)
+
+
+func begin_cinematic(world_pos: Vector3, look_target: Vector3, fov_deg: float = 55.0,
+		roll_deg: float = 0.0) -> void:
+	_cinematic_active = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	camera.top_level = true
+	_cinematic_pos = world_pos
+	_cinematic_look = look_target
+	_cinematic_fov = fov_deg
+	_cinematic_roll = deg_to_rad(roll_deg)
+	_cinematic_lerp = 0.0
+	camera.global_position = world_pos
+	camera.fov = fov_deg
+	_orient_cinematic_camera(look_target, _cinematic_roll)
+
+
+func set_cinematic_pose(world_pos: Vector3, look_target: Vector3, fov_deg: float,
+		roll_deg: float = 0.0, lerp_rate: float = 6.0, cut: bool = false) -> void:
+	var safe_pos := _clamp_cinematic_against_world(look_target, world_pos)
+	_cinematic_pos = safe_pos
+	_cinematic_look = look_target
+	_cinematic_fov = fov_deg
+	_cinematic_roll = deg_to_rad(roll_deg)
+	_cinematic_lerp = lerp_rate
+	if cut and _cinematic_active:
+		camera.global_position = safe_pos
+		camera.fov = fov_deg
+		_orient_cinematic_camera(look_target, _cinematic_roll)
+
+
+func end_cinematic() -> void:
+	if not _cinematic_active:
+		return
+	_cinematic_active = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+	camera.top_level = false
+	camera.transform = Transform3D.IDENTITY
+	camera.fov = config.fov_degrees if config != null else 70.0
+	if is_inside_tree():
+		snap_to_target()
+
+
+func _clamp_cinematic_against_world(from_pos: Vector3, desired_pos: Vector3) -> Vector3:
+	if not is_inside_tree() or get_world_3d() == null:
+		return desired_pos
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return desired_pos
+	var query := PhysicsRayQueryParameters3D.create(from_pos, desired_pos, PhysicsLayers.WORLD)
+	query.collide_with_areas = false
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return desired_pos
+	var hit_pos: Vector3 = hit["position"]
+	var back_dir := (from_pos - desired_pos).normalized()
+	return hit_pos + back_dir * 0.35
+
+
+func is_cinematic() -> bool:
+	return _cinematic_active
+
+
+func _tick_cinematic(delta: float) -> void:
+	var w := 1.0 if _cinematic_lerp <= 0.0 else clampf(1.0 - exp(-_cinematic_lerp * delta), 0.0, 1.0)
+	camera.global_position = camera.global_position.lerp(_cinematic_pos, w)
+	camera.fov = lerpf(camera.fov, _cinematic_fov, w)
+	_orient_cinematic_camera(_cinematic_look, _cinematic_roll)
+
+
+func _orient_cinematic_camera(look_target: Vector3, roll_rad: float) -> void:
+	if camera.global_position.distance_squared_to(look_target) < 0.0001:
+		return
+	camera.look_at(look_target, Vector3.UP)
+	if absf(roll_rad) > 0.0001:
+		camera.rotate_object_local(Vector3.BACK, roll_rad)
 
 
 ## `radians.x`: turn right (+) / left (-). `radians.y`: look down (+) / up (-).

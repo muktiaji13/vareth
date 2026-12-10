@@ -11,6 +11,8 @@ signal hit_landed(hurtbox: Hurtbox, info: DamageInfo)
 signal damaged(info: DamageInfo)
 signal died
 signal revived
+signal saber_status_message(text: String)
+signal screen_flash_requested(color: Color, duration: float)
 
 @export var movement: PlayerMovementConfig
 @export var combat: PlayerCombatConfig
@@ -52,6 +54,10 @@ var _floor_state_stale := false
 @onready var mana: Mana = $Mana
 @onready var spell_caster: SpellCaster = $SpellCaster
 @onready var status: StatusEffects = get_node_or_null(^"StatusEffects") as StatusEffects
+@onready var saber_kit: SaberCombatKit = get_node_or_null(^"SaberCombatKit") as SaberCombatKit
+@onready var saber_voice: SaberVoicePlayer = get_node_or_null(^"SaberVoicePlayer") as SaberVoicePlayer
+@onready var saber_vfx: SaberVfx = get_node_or_null(^"SaberVfx") as SaberVfx
+@onready var sword_trail: SaberSwordTrail = get_node_or_null(^"SwordTrail") as SaberSwordTrail
 
 
 func _ready() -> void:
@@ -94,7 +100,7 @@ func _ready() -> void:
 	health.reset()
 	health.died.connect(_on_died)
 	hurtbox.hit_received.connect(_on_hit_received)
-	hitbox.hit_landed.connect(hit_landed.emit)
+	hitbox.hit_landed.connect(_on_melee_hit_landed)
 	hitbox.activated.connect(func() -> void: swing_visual.visible = true)
 	hitbox.deactivated.connect(func() -> void: swing_visual.visible = false)
 	swing_visual.visible = false
@@ -212,7 +218,10 @@ func get_melee_bonus_damage() -> float:
 
 
 func get_melee_damage_multiplier() -> float:
-	return float(_derived_stats.get("melee_mult", 1.0))
+	var base := float(_derived_stats.get("melee_mult", 1.0))
+	if saber_kit != null:
+		base *= saber_kit.get_attack_multiplier()
+	return base
 
 
 func get_spell_bonus_damage() -> float:
@@ -223,6 +232,8 @@ func get_spell_damage_multiplier() -> float:
 	var base := float(_derived_stats.get("spell_mult", 1.0))
 	if status != null and status.has(StatusEffects.AETHER_SURGE):
 		base *= (1.0 + status.get_magnitude(StatusEffects.AETHER_SURGE))
+	if saber_kit != null:
+		base *= saber_kit.get_attack_multiplier()
 	return base
 
 
@@ -254,8 +265,23 @@ func get_potion_multiplier() -> float:
 func try_combat_action() -> bool:
 	if is_dead():
 		return false
+	if saber_kit != null and saber_kit.ultimate_in_progress:
+		return false
 	if try_dodge():
 		return true
+	if input.consume_combat(&"saber_ultimate"):
+		if saber_kit != null and saber_kit.is_ultimate_ready():
+			state_machine.transition_to(&"Ultimate")
+			return true
+		elif saber_kit != null:
+			saber_status_message.emit("Excalibur charging (%d%% / 100%%)" % floori(saber_kit.energy))
+	for i in PlayerInput.SABER_SKILL_ACTIONS.size():
+		if input.consume_combat(PlayerInput.SABER_SKILL_ACTIONS[i]):
+			if saber_kit != null and saber_kit.is_skill_ready(i):
+				state_machine.transition_to(&"SaberSkill", {"skill_index": i + 1})
+				return true
+			elif saber_kit != null:
+				saber_status_message.emit("Skill %d on cooldown (%.1fs)" % [i + 1, saber_kit.get_skill_cooldown(i)])
 	for slot in PlayerInput.SPELL_ACTIONS.size():
 		if input.consume_combat(PlayerInput.SPELL_ACTIONS[slot]) and spell_caster.try_begin(slot):
 			return true
@@ -324,6 +350,11 @@ func restore_vitals(hp: float, mana_val: float) -> void:
 
 func _tick_combat_timers(delta: float) -> void:
 	dodge_cooldown_left = maxf(dodge_cooldown_left - delta, 0.0)
+	if saber_kit != null:
+		saber_kit.tick(delta, not is_dead())
+		if saber_vfx != null:
+			saber_vfx.set_attack_buff_aura(saber_kit.is_attack_buff_active())
+			saber_vfx.set_weapon_empower(saber_kit.dragons_core_active)
 	if _hit_invulnerability_left > 0.0:
 		_hit_invulnerability_left -= delta
 		if _hit_invulnerability_left <= 0.0:
@@ -332,6 +363,13 @@ func _tick_combat_timers(delta: float) -> void:
 		_blink_invulnerability_left -= delta
 		if _blink_invulnerability_left <= 0.0:
 			health.set_invulnerable(&"blink", false)
+
+
+func _on_melee_hit_landed(area: Hurtbox, info: DamageInfo) -> void:
+	if saber_kit != null and info != null and info.attack != null:
+		var gain := 8.0 if info.attack == combat.heavy_attack else 4.0
+		saber_kit.add_energy(gain)
+	hit_landed.emit(area, info)
 
 
 func _on_hit_received(info: DamageInfo) -> void:
@@ -343,6 +381,8 @@ func _on_hit_received(info: DamageInfo) -> void:
 		_hit_invulnerability_left = combat.hit_invulnerability
 	if info.amount <= 0.0:
 		return # fully absorbed by Aether Shield: keep grace i-frames without interrupting action
+	if saber_voice != null:
+		saber_voice.play_voice(&"damage", false)
 	hitbox.deactivate()
 	state_machine.transition_to(&"Hit", {"knockback": info.knockback,
 			"time": maxf(info.stagger_time, combat.min_hit_stun)})
@@ -353,6 +393,8 @@ func _on_died() -> void:
 	_blink_invulnerability_left = 0.0
 	if status != null:
 		status.clear()
+	if saber_voice != null:
+		saber_voice.play_voice(&"defeated")
 	hitbox.deactivate()
 	state_machine.transition_to(&"Dead")
 	died.emit()

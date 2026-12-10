@@ -21,11 +21,19 @@ func enter(_previous: StringName, payload: Dictionary) -> void:
 	_hit_live = false
 	player.facing_locked = true
 	player.snap_facing(player.wish_direction)
+	if player.sword_trail != null:
+		var pal := SaberSwordTrail.Palette.GOLDEN_EXCALIBUR if _kind == &"heavy" \
+				else SaberSwordTrail.Palette.CYAN_WIND
+		player.sword_trail.begin_trail(pal)
+	if player.saber_voice != null and (_kind == &"heavy" or _combo_index == 2 or randf() < 0.65):
+		player.saber_voice.play_voice(&"attack", false)
 
 
 func exit() -> void:
 	player.hitbox.deactivate()
 	player.facing_locked = false
+	if player.sword_trail != null:
+		player.sword_trail.end_trail()
 
 
 func physics_update(delta: float) -> void:
@@ -45,6 +53,10 @@ func physics_update(delta: float) -> void:
 	if _time >= active_end and _try_cancel_or_chain():
 		return
 	if _time >= _attack.get_total_time():
+		# Automatically trigger Extra Attack: Invisible Air Thrust right after a Basic Attack!
+		if _kind == &"light" and player.saber_kit != null and player.saber_kit.can_trigger_extra_attack():
+			machine.transition_to(&"ExtraAttack")
+			return
 		machine.transition_to(&"Move" if player.has_move_input() else &"Idle")
 		return
 

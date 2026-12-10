@@ -101,6 +101,8 @@ func _ready() -> void:
 	player.spell_caster.combo_triggered.connect(_on_combo_triggered)
 
 	load_zone(&"eldoria", &"default", false)
+	if player.saber_voice != null:
+		player.saber_voice.play_voice(&"start", false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -552,6 +554,8 @@ func _on_boss_defeated(boss: BossController) -> void:
 	_refresh_zone_locks()
 	_refresh_npc_markers()
 	_play_sfx(SFX_QUEST)
+	if player.saber_voice != null:
+		player.saber_voice.play_voice(&"finish")
 	hud.show_message("%s defeated! Claim the Relic Chest or take the Return Portal." % boss.display_name)
 	if autosave_enabled:
 		save_game(autosave_path)
@@ -609,6 +613,8 @@ func _on_leveled_up(new_level: int) -> void:
 		player.health.heal(player.health.max_health)
 		player.mana.refill()
 	_play_sfx(SFX_QUEST)
+	if player.saber_voice != null:
+		player.saber_voice.play_voice(&"level_up")
 	hud.show_message("Level Up! Level %d (+%d Attr, +%d Skill — press %s)" % [
 		new_level,
 		progression.config.attribute_points_per_level,

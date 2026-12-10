@@ -154,6 +154,8 @@ func test_hud_tracks_health_target_and_death() -> void:
 
 func test_hit_feedback_shakes_the_camera_and_restores_time() -> void:
 	var player := await spawn_settled_player(Vector3(0, 0.05, 0))
+	if player.saber_kit != null:
+		player.saber_kit.auto_extra_attack = false
 	player.combat_feedback.enabled = true
 	var dummy := spawn_dummy(Vector3(0, 0, -1.3))
 	check_near(player.camera_rig.trauma, 0.0, 0.0001, "calm before the hit")

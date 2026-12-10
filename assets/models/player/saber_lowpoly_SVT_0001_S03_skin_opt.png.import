@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://515gruch1bsk"
-path="res://.godot/imported/saber_lowpoly_SVT_0001_S03_skin_opt.png-f560669c18ef4d3de31b9f4d30f12e14.ctex"
+path.s3tc="res://.godot/imported/saber_lowpoly_SVT_0001_S03_skin_opt.png-f560669c18ef4d3de31b9f4d30f12e14.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "df5c35739aae9199a9d223a79f777234"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/player/saber_lowpoly_SVT_0001_S03_skin_opt.png"
-dest_files=["res://.godot/imported/saber_lowpoly_SVT_0001_S03_skin_opt.png-f560669c18ef4d3de31b9f4d30f12e14.ctex"]
+dest_files=["res://.godot/imported/saber_lowpoly_SVT_0001_S03_skin_opt.png-f560669c18ef4d3de31b9f4d30f12e14.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

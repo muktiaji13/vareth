@@ -16,6 +16,7 @@ const RESERVED_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_backward", &"move_left", &"move_right",
 	&"sprint", &"jump", &"walk_toggle", &"pause",
 	&"toggle_debug_overlay", &"retry", &"quick_heal", &"quick_mana",
+	&"saber_skill_1", &"saber_skill_2", &"saber_skill_3", &"saber_ultimate",
 	&"look_left", &"look_right", &"look_up", &"look_down",
 ]
 const RESERVED_KEYS: Array[int] = [
@@ -205,6 +206,7 @@ func apply_to_runtime(player: PlayerController, hud: Hud, tree: SceneTree) -> vo
 			if node is BossController:
 				(node as BossController).flash_enabled = not reduce_flashing
 	if is_instance_valid(hud):
+		hud.reduce_flashing = reduce_flashing
 		hud.refresh_key_labels()
 		hud._refresh_quick_bar()
 

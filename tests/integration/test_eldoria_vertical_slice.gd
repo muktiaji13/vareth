@@ -76,6 +76,8 @@ func test_boss_phases_crystal_barrier_magic_shatter_and_no_shader_flag_flip() ->
 
 func test_equipped_weapon_increases_melee_damage_and_potions_restore_only_when_needed() -> void:
 	var player := await spawn_settled_player(Vector3(0, 0.05, 0))
+	if player.saber_kit != null:
+		player.saber_kit.auto_extra_attack = false
 	var inv := InventorySystem.new()
 	inv.load_default_items()
 	world.add_child(inv)

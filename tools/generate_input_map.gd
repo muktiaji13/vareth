@@ -35,6 +35,11 @@ const BINDINGS: Array[Dictionary] = [
 	# Quick potions & menus (Phase 4).
 	{"action": "quick_heal", "keys": [KEY_1], "buttons": [JOY_BUTTON_DPAD_LEFT], "axes": []},
 	{"action": "quick_mana", "keys": [KEY_2], "buttons": [JOY_BUTTON_DPAD_RIGHT], "axes": []},
+	# Saber Combat Kit skills & Ultimate (Command of the King, Dragon's Core, Shining Path, Excalibur).
+	{"action": "saber_skill_1", "keys": [KEY_3], "buttons": [], "axes": []},
+	{"action": "saber_skill_2", "keys": [KEY_4], "buttons": [], "axes": []},
+	{"action": "saber_skill_3", "keys": [KEY_5], "buttons": [], "axes": []},
+	{"action": "saber_ultimate", "keys": [KEY_V], "buttons": [], "axes": []},
 	{"action": "inventory", "keys": [KEY_TAB], "buttons": [], "axes": []},
 	{"action": "journal", "keys": [KEY_J], "buttons": [], "axes": []},
 	{"action": "character_sheet", "keys": [KEY_K], "buttons": [], "axes": []},

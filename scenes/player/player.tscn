@@ -32,6 +32,13 @@
 [ext_resource type="PackedScene" path="res://assets/models/player/saber_lowpoly.glb" id="30_saber"]
 [ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="31_anim"]
 [ext_resource type="PackedScene" path="res://assets/models/player/excalibur_lowpoly.glb" id="32_sword"]
+[ext_resource type="Script" path="res://scripts/player/saber_combat_kit.gd" id="33_kit"]
+[ext_resource type="Script" path="res://scripts/player/saber_voice_player.gd" id="34_voice"]
+[ext_resource type="Script" path="res://scripts/vfx/saber_vfx.gd" id="35_vfx"]
+[ext_resource type="Script" path="res://scripts/vfx/saber_sword_trail.gd" id="36_trail"]
+[ext_resource type="Script" path="res://scripts/player/states/saber_skill_state.gd" id="37_skill_st"]
+[ext_resource type="Script" path="res://scripts/player/states/extra_attack_state.gd" id="38_extra_st"]
+[ext_resource type="Script" path="res://scripts/player/states/ultimate_state.gd" id="39_ult_st"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -103,6 +110,27 @@ script = ExtResource("21_dead")
 
 [node name="Cast" type="Node" parent="StateMachine"]
 script = ExtResource("25_cast")
+
+[node name="SaberSkill" type="Node" parent="StateMachine"]
+script = ExtResource("37_skill_st")
+
+[node name="ExtraAttack" type="Node" parent="StateMachine"]
+script = ExtResource("38_extra_st")
+
+[node name="Ultimate" type="Node" parent="StateMachine"]
+script = ExtResource("39_ult_st")
+
+[node name="SaberCombatKit" type="Node" parent="."]
+script = ExtResource("33_kit")
+
+[node name="SaberVoicePlayer" type="Node" parent="."]
+script = ExtResource("34_voice")
+
+[node name="SaberVfx" type="Node3D" parent="."]
+script = ExtResource("35_vfx")
+
+[node name="SwordTrail" type="MeshInstance3D" parent="."]
+script = ExtResource("36_trail")
 
 [node name="Mana" type="Node" parent="."]
 script = ExtResource("23_mana")

@@ -47,8 +47,8 @@ func test_settings_manager_roundtrip_clamping_and_malformed_json_fallback() -> v
 		"shake_strength": -2.0,
 		"key_bindings": {
 			"spell_1": KEY_ESCAPE,
-			"spell_2": KEY_V,
-			"spell_3": KEY_V,
+			"spell_2": KEY_B,
+			"spell_3": KEY_B,
 		},
 	})
 	check_near(loaded.master_volume, 1.0, 0.001, "master_volume clamped to 1.0")
@@ -56,8 +56,8 @@ func test_settings_manager_roundtrip_clamping_and_malformed_json_fallback() -> v
 	check_near(loaded.mouse_sensitivity, 0.01, 0.0001, "mouse_sensitivity clamped to max")
 	check_near(loaded.shake_strength, 0.0, 0.001, "shake_strength clamped to 0.0")
 	check_eq(int(loaded.key_bindings[&"spell_1"]), int(KEY_Q), "KEY_ESCAPE rejected; default Q kept")
-	check_eq(int(loaded.key_bindings[&"spell_2"]), int(KEY_V), "first V binding accepted")
-	check_eq(int(loaded.key_bindings[&"spell_3"]), int(KEY_F), "duplicate V binding rejected; default F kept")
+	check_eq(int(loaded.key_bindings[&"spell_2"]), int(KEY_B), "first B binding accepted")
+	check_eq(int(loaded.key_bindings[&"spell_3"]), int(KEY_F), "duplicate B binding rejected; default F kept")
 
 	# Malformed JSON returns false cleanly without crashing.
 	var f := FileAccess.open(TEST_SETTINGS, FileAccess.WRITE)

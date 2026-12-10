@@ -80,6 +80,8 @@ func setup(hud: Hud, inventory: InventorySystem, quests: QuestSystem, player: Pl
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
+	if is_instance_valid(_player) and _player.saber_kit != null and _player.saber_kit.ultimate_in_progress:
+		return # never allow modal menus to interrupt Excalibur Global Stasis
 	if active_screen == Screen.SETTINGS and settings_panel.is_capturing_key():
 		return # let SettingsPanel capture the new key (or Esc cancel) directly
 	if event.is_action_pressed(&"pause"):

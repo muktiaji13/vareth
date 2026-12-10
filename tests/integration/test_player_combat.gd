@@ -4,6 +4,8 @@ extends CombatTestCase
 
 func _ready_player(position: Vector3 = Vector3(0, 0.05, 0)) -> PlayerController:
 	var player := spawn_player(position)
+	if player.saber_kit != null:
+		player.saber_kit.auto_extra_attack = false # legacy Phase 2 raw-melee checks
 	await ticks(15)
 	return player
 

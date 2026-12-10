@@ -57,6 +57,19 @@ func _ready() -> void:
 			sword_node.position = sword_offset
 			sword_node.rotation_degrees = sword_rotation_degrees
 			_sword_attachment.add_child(sword_node)
+			var hilt := Marker3D.new()
+			hilt.name = &"TrailHilt"
+			hilt.position = Vector3(0.0, 0.0, 0.14)
+			sword_node.add_child(hilt)
+			var tip := Marker3D.new()
+			tip.name = &"TrailTip"
+			tip.position = Vector3(0.0, 0.0, 1.08)
+			sword_node.add_child(tip)
+			if _player != null:
+				if _player.sword_trail != null:
+					_player.sword_trail.bind_blade(hilt, tip)
+				if _player.saber_vfx != null:
+					_player.saber_vfx.attach_blade_effects(sword_node)
 	# Apply initial combat idle pose immediately so frame 0 is never T-pose.
 	_update_pose(0.0, true)
 
@@ -139,6 +152,15 @@ func _update_pose(delta: float, instant: bool) -> void:
 
 		&"Attack":
 			_pose_attack(targets)
+
+		&"SaberSkill":
+			_pose_saber_skill(targets)
+
+		&"ExtraAttack":
+			bob_y = _pose_extra_attack(targets)
+
+		&"Ultimate":
+			bob_y = _pose_ultimate(targets)
 
 		&"Cast":
 			var pulse := sin(_time * 14.0) * 0.06
@@ -263,6 +285,129 @@ func _pose_attack(targets: Dictionary) -> void:
 		targets[&"arm_l"] = _mrot(Vector3.BACK, -1.05) * _mrot(Vector3.RIGHT, 0.20)
 		targets[&"thigh_l"] = _mrot(Vector3.RIGHT, -0.28)
 		targets[&"thigh_r"] = _mrot(Vector3.RIGHT, 0.24)
+
+
+func _pose_saber_skill(targets: Dictionary) -> void:
+	var st := _player.state_machine.get_node_or_null(^"SaberSkill")
+	var s_idx := int(st.get("skill_index")) if st != null else 1
+	var p := float(st.call("get_progress")) if st != null else 0.5
+	match s_idx:
+		1:
+			# Skill 1 — Command of the King: royal upright posture, raises sword forward, snaps to side!
+			var snap := clampf((p - 0.35) / 0.30, 0.0, 1.0)
+			targets[&"waist"] = _mrot(Vector3.UP, lerpf(0.18, -0.24, snap)) * _mrot(Vector3.RIGHT, -0.06)
+			targets[&"chest"] = _mrot(Vector3.UP, lerpf(0.12, -0.18, snap))
+			targets[&"head"] = _mrot(Vector3.UP, lerpf(-0.10, 0.16, snap))
+			targets[&"arm_r"] = _mrot(Vector3.BACK, lerpf(0.12, 0.42, snap)) * _mrot(Vector3.UP, lerpf(1.25, 0.45, snap))
+			targets[&"forearm_r"] = _mrot(Vector3.UP, lerpf(0.35, 0.15, snap))
+			targets[&"wrist_r"] = _mrot(Vector3.RIGHT, -0.25)
+			targets[&"arm_l"] = _mrot(Vector3.BACK, -1.18) * _mrot(Vector3.RIGHT, 0.14)
+		2:
+			# Skill 2 — Dragon's Core: two-handed gather downward -> forceful skyward thrust!
+			var surge := clampf((p - 0.32) / 0.25, 0.0, 1.0)
+			var pitch := lerpf(0.75, -1.35, surge)
+			targets[&"waist"] = _mrot(Vector3.RIGHT, lerpf(0.24, -0.14, surge))
+			targets[&"chest"] = _mrot(Vector3.RIGHT, lerpf(0.15, -0.12, surge))
+			targets[&"arm_r"] = _mrot(Vector3.BACK, lerpf(0.85, 0.22, surge)) * _mrot(Vector3.RIGHT, pitch)
+			targets[&"forearm_r"] = _mrot(Vector3.UP, 0.45)
+			targets[&"arm_l"] = _mrot(Vector3.BACK, lerpf(-0.78, -0.26, surge)) * _mrot(Vector3.RIGHT, pitch * 0.9)
+			targets[&"forearm_l"] = _mrot(Vector3.UP, -0.55)
+			targets[&"thigh_l"] = _mrot(Vector3.RIGHT, lerpf(-0.32, -0.14, surge))
+			targets[&"leg_l"] = _mrot(Vector3.RIGHT, lerpf(0.50, 0.18, surge))
+			targets[&"thigh_r"] = _mrot(Vector3.RIGHT, lerpf(0.22, 0.12, surge))
+		_:
+			# Skill 3 — Shining Path: points Excalibur straight toward the sky, then lowers smoothly!
+			var lift := sin(clampf(p, 0.0, 1.0) * PI)
+			targets[&"waist"] = _mrot(Vector3.RIGHT, -0.10 * lift)
+			targets[&"head"] = _mrot(Vector3.RIGHT, -0.22 * lift)
+			targets[&"arm_r"] = _mrot(Vector3.BACK, lerpf(0.95, -0.85, lift)) * _mrot(Vector3.RIGHT, -0.35 * lift)
+			targets[&"forearm_r"] = _mrot(Vector3.UP, lerpf(0.28, 0.10, lift))
+			targets[&"wrist_r"] = _mrot(Vector3.UP, -0.85 * lift)
+			targets[&"arm_l"] = _mrot(Vector3.BACK, -1.12) * _mrot(Vector3.RIGHT, -0.20 * lift)
+
+
+func _pose_extra_attack(targets: Dictionary) -> float:
+	var st := _player.state_machine.get_node_or_null(^"ExtraAttack")
+	var ph: StringName = st.get("phase") if st != null else &"thrust"
+	if ph == &"windup":
+		# Hip-level coiled piercing stance pulling Excalibur back to right hip!
+		targets[&"waist"] = _mrot(Vector3.UP, -0.68) * _mrot(Vector3.RIGHT, 0.28)
+		targets[&"chest"] = _mrot(Vector3.UP, -0.35)
+		targets[&"head"] = _mrot(Vector3.UP, 0.85) * _mrot(Vector3.RIGHT, -0.18)
+		targets[&"arm_r"] = _mrot(Vector3.BACK, 0.85) * _mrot(Vector3.RIGHT, 0.65)
+		targets[&"forearm_r"] = _mrot(Vector3.UP, 0.95)
+		targets[&"arm_l"] = _mrot(Vector3.BACK, -0.42) * _mrot(Vector3.UP, -0.95)
+		targets[&"thigh_l"] = _mrot(Vector3.RIGHT, -0.52)
+		targets[&"leg_l"] = _mrot(Vector3.RIGHT, 0.82)
+		targets[&"thigh_r"] = _mrot(Vector3.RIGHT, 0.42)
+		targets[&"leg_r"] = _mrot(Vector3.RIGHT, 0.45)
+		return -0.14
+	elif ph == &"thrust":
+		# High-speed one-handed straight piercing lunge forward!
+		targets[&"waist"] = _mrot(Vector3.UP, 0.58) * _mrot(Vector3.RIGHT, 0.36)
+		targets[&"chest"] = _mrot(Vector3.UP, 0.34)
+		targets[&"head"] = _mrot(Vector3.UP, -0.68) * _mrot(Vector3.RIGHT, -0.22)
+		targets[&"arm_r"] = _mrot(Vector3.BACK, 0.08) * _mrot(Vector3.UP, 1.48)
+		targets[&"forearm_r"] = _mrot(Vector3.UP, 0.05)
+		targets[&"wrist_r"] = _mrot(Vector3.UP, -0.28)
+		targets[&"arm_l"] = _mrot(Vector3.BACK, -0.78) * _mrot(Vector3.RIGHT, 0.55)
+		targets[&"thigh_l"] = _mrot(Vector3.RIGHT, -0.65)
+		targets[&"leg_l"] = _mrot(Vector3.RIGHT, 0.72)
+		targets[&"thigh_r"] = _mrot(Vector3.RIGHT, 0.62)
+		return -0.18
+	else:
+		targets[&"waist"] = _mrot(Vector3.UP, 0.25) * _mrot(Vector3.RIGHT, 0.15)
+		targets[&"arm_r"] = _mrot(Vector3.BACK, 0.35) * _mrot(Vector3.UP, 1.05)
+		targets[&"arm_l"] = _mrot(Vector3.BACK, -1.05)
+		return -0.05
+
+
+func _pose_ultimate(targets: Dictionary) -> float:
+	var st := _player.state_machine.get_node_or_null(^"Ultimate")
+	var ph := int(st.get("phase")) if st != null else 1
+	var pt := float(st.get("phase_time")) if st != null else 0.0
+	if ph == 1:
+		# Phase 1: Iconic two-handed vertical Excalibur held squarely in front of Saber's face!
+		var rise := clampf(pt / 0.55, 0.0, 1.0)
+		var tremor := sin(_time * 22.0) * 0.015 * rise
+		targets[&"waist"] = _mrot(Vector3.RIGHT, -0.04)
+		targets[&"chest"] = _mrot(Vector3.RIGHT, -0.04 + tremor)
+		targets[&"head"] = _mrot(Vector3.RIGHT, lerpf(0.18, -0.04, clampf((pt - 0.65) / 0.4, 0.0, 1.0)))
+		targets[&"arm_r"] = _mrot(Vector3.BACK, 0.45) * _mrot(Vector3.UP, 1.08) * _mrot(Vector3.RIGHT, -0.35 * rise)
+		targets[&"forearm_r"] = _mrot(Vector3.UP, 1.12)
+		targets[&"wrist_r"] = _mrot(Vector3.RIGHT, -1.10) * _mrot(Vector3.UP, -0.45)
+		targets[&"arm_l"] = _mrot(Vector3.BACK, -0.45) * _mrot(Vector3.UP, -1.08) * _mrot(Vector3.RIGHT, -0.35 * rise)
+		targets[&"forearm_l"] = _mrot(Vector3.UP, -1.12)
+		targets[&"thigh_l"] = _mrot(Vector3.RIGHT, -0.10)
+		targets[&"thigh_r"] = _mrot(Vector3.RIGHT, 0.10)
+		return 0.0
+	elif ph == 2:
+		# Phase 2: Pulls radiant Excalibur high overhead/back -> full-force downward forward slash!
+		var u := clampf(pt / 0.85, 0.0, 1.0)
+		var swing := clampf((u - 0.35) / 0.45, 0.0, 1.0)
+		var pitch := lerpf(-1.85, 1.12, swing)
+		targets[&"waist"] = _mrot(Vector3.RIGHT, lerpf(-0.28, 0.42, swing)) * _mrot(Vector3.UP, lerpf(-0.25, 0.35, swing))
+		targets[&"chest"] = _mrot(Vector3.RIGHT, lerpf(-0.18, 0.24, swing))
+		targets[&"arm_r"] = _mrot(Vector3.BACK, 0.25) * _mrot(Vector3.RIGHT, pitch)
+		targets[&"forearm_r"] = _mrot(Vector3.UP, lerpf(0.65, 0.18, swing))
+		targets[&"arm_l"] = _mrot(Vector3.BACK, -0.35) * _mrot(Vector3.RIGHT, pitch * 0.85)
+		targets[&"forearm_l"] = _mrot(Vector3.UP, -0.55)
+		targets[&"thigh_l"] = _mrot(Vector3.RIGHT, lerpf(-0.20, -0.58, swing))
+		targets[&"leg_l"] = _mrot(Vector3.RIGHT, lerpf(0.25, 0.72, swing))
+		targets[&"thigh_r"] = _mrot(Vector3.RIGHT, lerpf(0.18, 0.48, swing))
+		return lerpf(0.02, -0.15, swing)
+	else:
+		# Phase 3: Heroic follow-through lunge stance as the 28m golden Sky Pillar erupts!
+		targets[&"waist"] = _mrot(Vector3.RIGHT, 0.28) * _mrot(Vector3.UP, 0.28)
+		targets[&"chest"] = _mrot(Vector3.RIGHT, 0.14)
+		targets[&"head"] = _mrot(Vector3.RIGHT, -0.22) * _mrot(Vector3.UP, -0.22)
+		targets[&"arm_r"] = _mrot(Vector3.BACK, 0.28) * _mrot(Vector3.RIGHT, 0.92)
+		targets[&"forearm_r"] = _mrot(Vector3.UP, 0.18)
+		targets[&"arm_l"] = _mrot(Vector3.BACK, -0.88) * _mrot(Vector3.RIGHT, 0.45)
+		targets[&"thigh_l"] = _mrot(Vector3.RIGHT, -0.48)
+		targets[&"leg_l"] = _mrot(Vector3.RIGHT, 0.58)
+		targets[&"thigh_r"] = _mrot(Vector3.RIGHT, 0.42)
+		return -0.10
 
 
 func _mrot(axis: Vector3, angle: float) -> Quaternion:

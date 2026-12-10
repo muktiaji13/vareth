@@ -30,6 +30,11 @@ godot --headless --path . --import   # first time on a fresh checkout: builds .g
 | Spell slot 4 — Void Blink (wall-safe teleport + pulse) | C | D-pad Down |
 | Magic & Spellbook (all 6 elements, slot swaps, Rank 1–3 upgrades, combos) | G | - |
 | Quick Health / Mana Potion | 1 / 2 | D-pad Left / Right |
+| Saber Skill 1 — Command of the King (+35% ATK buff) | 3 | - |
+| Saber Skill 2 — Dragon's Core (+60% Ult damage + golden blade) | 4 | - |
+| Saber Skill 3 — Shining Path (+50% Ultimate Energy) | 5 | - |
+| Saber Ultimate — Excalibur (100% Gauge, Global Time Freeze + 3-Phase Cinematic) | V | - |
+| Extra Attack — Invisible Air Thrust (Wind vortex lunge & detonation) | Auto after Light Attack | Auto after Light Attack |
 | Inventory | Tab | - |
 | Quest Journal | J | - |
 | Character Sheet & Skill Tree | K | - |
